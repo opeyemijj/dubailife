@@ -74,27 +74,9 @@ function BigMissionsSheet({ data, username, onClose }: { data: MyBigMissions | n
           <div className="relative px-5 pt-6 pb-4 text-center">
             <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 w-9 h-9 rounded-full bg-white/10 flex items-center justify-center"><X className="w-4 h-4" /></button>
             <p className="text-5xl">💰</p>
-            {!invite.paid ? (
-              <>
-                {/* The headline offer: invite 5 friends on WhatsApp, AED 2M as each one joins, AED 10M for five. */}
-                <p className="mt-1 text-xs font-black tracking-[0.25em] text-amber-300">INVITE 5 FRIENDS</p>
-                <h2 className="mt-1 text-3xl font-black leading-tight">Get <span className="text-amber-300">{millions(invite.total)}</span></h2>
-                <p className="mt-1 text-sm text-slate-300">Invite 5 friends on WhatsApp. You get <b className="text-white">{millions(PER_FRIEND)}</b> for each friend who joins with your link.</p>
-                <div className="mt-3 flex justify-center gap-1.5">
-                  {Array.from({ length: invite.target }, (_, i) => (
-                    <span key={i} className={`w-10 h-10 rounded-full flex items-center justify-center text-lg font-black ${i < invite.n ? "bg-emerald-400 text-slate-950" : "bg-white/10 text-white/40"}`}>{i < invite.n ? "✓" : i + 1}</span>
-                  ))}
-                </div>
-                <p className="mt-2 text-xs font-bold text-slate-400">{invite.n} of {invite.target} friends joined · earned {millions(invite.earned)} so far</p>
-                <div className="mt-3"><WhatsAppButton onClick={() => send()} label="Invite friends on WhatsApp" /></div>
-              </>
-            ) : (
-              <>
-                <p className="mt-1 text-xs font-black tracking-[0.25em] text-amber-300">BIG MISSIONS</p>
-                <h2 className="mt-1 text-3xl font-black leading-tight">Earn <span className="text-amber-300">{millions(left > 0 ? left : BIG_TOTAL)}</span></h2>
-                <p className="mt-1 text-sm text-slate-300">{left > 0 ? "You brought in 5 friends! Keep going: two more missions, paid straight into your account." : "All three done. You're a Dubai Life legend! 🏆"}</p>
-              </>
-            )}
+            <p className="mt-1 text-xs font-black tracking-[0.25em] text-amber-300">BIG MISSIONS</p>
+            <h2 className="mt-1 text-3xl font-black leading-tight">Earn <span className="text-amber-300">{millions(left > 0 ? left : BIG_TOTAL)}</span></h2>
+            <p className="mt-1 text-sm text-slate-300">{left > 0 ? "Three missions, paid straight into your game account." : "All three done. You're a Dubai Life legend! 🏆"}</p>
             {data && !data.verified && <p className="mt-3 text-xs font-bold rounded-xl bg-amber-400/15 text-amber-200 px-3 py-2">Verify your email so you can be paid.</p>}
             {data && data.verified && !data.eligible && <p className="mt-3 text-xs font-bold rounded-xl bg-amber-400/15 text-amber-200 px-3 py-2">Your rewards are paid once your account is 3 days old. Start inviting now!</p>}
           </div>
