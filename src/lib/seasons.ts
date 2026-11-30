@@ -6,6 +6,9 @@
 import { supabase } from "@/lib/supabase/client";
 import { refreshCitizen } from "@/lib/citizenStore";
 import SEASONS from "@/data/seasons/seasons.json";
+import ENG from "@/data/engagement/engagement.json";
+
+const SHOP = ENG.items as Record<string, { name: string; look?: { color?: string } }>;
 
 export { SEASONS };
 export type Season = (typeof SEASONS.seasons)[number];
@@ -26,8 +29,10 @@ export function rewardFor(seasonId: string, level: number, track: "free" | "prem
 }
 
 /** Human name for a cosmetic id. */
-export function cosmeticName(id: string): { kind: "title" | "frame" | "badge"; name: string } {
+export function cosmeticName(id: string): { kind: "title" | "frame" | "badge" | "tag" | "paint"; name: string } {
   const [kind, sid, n] = id.split(":") as ["title" | "frame" | "badge", string, string?];
+  // Store items (src/data/engagement/engagement.json).
+  if (SHOP[id]) return { kind: kind as "title", name: SHOP[id].name };
   if (sid === "plus") return { kind, name: kind === "badge" ? SEASONS.plus.badge : `${SEASONS.plus.monthlyFrame} ${n ? `${n.slice(4)}/${n.slice(0, 4)}` : ""}`.trim() };
   const s = seasonById(sid);
   if (!s) return { kind, name: id };
@@ -41,6 +46,7 @@ export const FRAME_RINGS = ["#f59e0b", "#f97316", "#0ea5e9", "#d946ef", "#94a3b8
 export const frameColour = (id?: string | null) => {
   if (!id) return null;
   const [, sid, n] = id.split(":");
+  if (SHOP[id]?.look?.color) return SHOP[id].look!.color!;
   return sid === "plus" ? "#10b981" : FRAME_RINGS[Number(n) % FRAME_RINGS.length];
 };
 

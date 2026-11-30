@@ -1,5 +1,6 @@
 import { BigMissionsHost } from "@/components/missions/BigMissions";
 import { DrawPopupHost } from "@/components/draw/DrawPopup";
+import { DailyLoginHost } from "@/components/engagement/DailyLogin";
 import { TripInviteHost } from "@/components/trips/TripInviteHost";
 import type { Metadata, Viewport } from "next";
 import { PhoneFab } from "@/components/layout/PhoneFab";
@@ -329,6 +330,7 @@ export default function RootLayout({
           <PartySheetHost />
           <BigMissionsHost />
           <DrawPopupHost />
+          <DailyLoginHost />
           <TripInviteHost />
           <TapLayer />
           <HudSheets />

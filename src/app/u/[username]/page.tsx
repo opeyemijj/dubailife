@@ -4,6 +4,8 @@
 // followers and friends, where they rank, and what they've been doing. Message them, add them as a friend, follow
 // them. Data: public.public_profile (nothing if either has blocked the other; where they are now is never shown).
 
+import { tagStyle, usePlayerStyles } from "@/lib/gems";
+import { cosmeticName, frameColour } from "@/lib/seasons";
 import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -49,6 +51,8 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const router = useRouter();
   const [p, setP] = useState<Profile | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+  // What they wear from the Store: a frame, a styled name tag and a title (cosmetics are public).
+  const style = usePlayerStyles(p?.id ? [p.id] : [])[p?.id ?? ""] ?? {};
 
   // Stamps in the Abu Dhabi Passport: a full book is the Abu Dhabi Explorer title.
   const [stamps, setStamps] = useState(0);
@@ -83,12 +87,14 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       <section className="rounded-[28px] bg-gradient-to-br from-fuchsia-600/30 via-slate-900 to-slate-900 border border-white/10 p-5 text-center space-y-3">
         <div className="relative mx-auto w-28 h-28">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={rosterThumb(presetFor(p.look ?? { gender: "woman" }))} alt="" className="w-28 h-28 rounded-full object-cover object-top bg-slate-700 ring-4 ring-white/10" />
+          <img src={rosterThumb(presetFor(p.look ?? { gender: "woman" }))} alt="" className="w-28 h-28 rounded-full object-cover object-top bg-slate-700 ring-4 ring-white/10"
+            style={style.frame ? { boxShadow: `0 0 0 5px ${frameColour(style.frame)}, 0 0 24px ${frameColour(style.frame)}66` } : undefined} />
           {p.online && <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500 ring-4 ring-slate-900" />}
         </div>
         <div>
           <h1 className="text-2xl font-black leading-tight">{p.name || `@${p.username}`}</h1>
-          <p className="text-sm text-white/60">@{p.username}{seen ? ` · ${seen}` : ""}</p>
+          <p className="text-sm text-white/60"><span className={tagStyle(style.tag) ? "rounded-full px-2 py-0.5 font-black" : ""} style={tagStyle(style.tag) ?? undefined}>@{p.username}</span>{seen ? ` · ${seen}` : ""}</p>
+          {style.title && <p className="mt-1 text-sm font-black text-amber-300">🎖️ {cosmeticName(style.title).name}</p>}
         </div>
         <div className="flex flex-wrap justify-center gap-1.5">
           {p.topRank && <Link href="/top" className="rounded-full bg-amber-400/20 text-amber-200 px-2.5 py-1 text-xs font-black">🏆 #{p.topRank} top user</Link>}

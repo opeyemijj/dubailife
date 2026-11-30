@@ -18,6 +18,8 @@ import { POPUP, usePopupTurn } from "@/lib/popups";
 import { gameAudio } from "@/utils/gameAudio";
 import { ModalPortal } from "@/components/ui/modal-portal";
 import { checkRewardsNow } from "@/components/social/RewardCelebration";
+import { tagStyle, usePlayerStyles } from "@/lib/gems";
+import { cosmeticName, frameColour } from "@/lib/seasons";
 
 export type TopTab = "week" | "rich" | "givers" | "online";
 type FriendStatus = "friends" | "requested" | "incoming" | null;
@@ -105,6 +107,8 @@ export function TopUsersList({ start = "week", dark = false, onAdded }: { start?
 
   // Everyone on the list, you included, in your real place (the chat tab is only others: the server leaves you out).
   const others = rows ?? [];
+  // What each player wears from the Store: a frame round their picture, a styled name tag, a title.
+  const styles = usePlayerStyles(others.map((r) => r.id));
   const add = async (id: string) => {
     setBusy(id);
     gameAudio.playClickSound();
@@ -145,12 +149,13 @@ export function TopUsersList({ start = "week", dark = false, onAdded }: { start?
               {tab !== "online" && <span className={`w-5 text-center text-sm font-black ${i < 3 ? "text-amber-500" : muted}`}>{i + 1}</span>}
               <Link href={`/u/${r.username}`} className="relative shrink-0" aria-label={`@${r.username}'s profile`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={rosterThumb(presetFor(r.look ?? { gender: "woman" }))} alt="" className="w-10 h-10 rounded-full object-cover object-top bg-slate-300" />
+                <img src={rosterThumb(presetFor(r.look ?? { gender: "woman" }))} alt="" className="w-10 h-10 rounded-full object-cover object-top bg-slate-300"
+                  style={styles[r.id]?.frame ? { boxShadow: `0 0 0 2.5px ${frameColour(styles[r.id]?.frame)}` } : undefined} />
                 {tab === "online" && <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" />}
               </Link>
               <span className="flex-1 min-w-0">
-                <Link href={`/u/${r.username}`} className="block font-black truncate hover:underline">@{r.username}{tab === "givers" && i < 3 && r.period === "this_week" && <span className="ml-1.5 align-middle rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800">💛 Generous</span>}</Link>
-                <span className={`block text-xs truncate ${muted}`}>{reason(r, tab)}</span>
+                <Link href={`/u/${r.username}`} className="block font-black truncate hover:underline"><span className={tagStyle(styles[r.id]?.tag) ? "rounded-full px-2 py-0.5" : ""} style={tagStyle(styles[r.id]?.tag) ?? undefined}>@{r.username}</span>{tab === "givers" && i < 3 && r.period === "this_week" && <span className="ml-1.5 align-middle rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800">💛 Generous</span>}</Link>
+                <span className={`block text-xs truncate ${muted}`}>{styles[r.id]?.title ? <b className="text-amber-500">{cosmeticName(styles[r.id]!.title!).name} · </b> : null}{reason(r, tab)}</span>
               </span>
               {r.id === citizen?.id ? <span className="h-9 px-3 rounded-full text-xs font-black flex items-center bg-amber-400 text-slate-950">You</span>
                 : r.friend === "friends" ? <span className={pill}><Check className="w-3.5 h-3.5" /> Friends</span>

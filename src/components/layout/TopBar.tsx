@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useGems } from "@/lib/gems";
 import { useEffect, useState } from "react";
-import { Bell, Eye, ChevronDown, ChevronRight, ChevronUp, Flame, Frown, Gift, Laugh, ListChecks, MapPin, Meh, Plus, Smile, Smartphone, Sun, Moon, Thermometer, User, Users, Volume2, Wallet, X, Sparkles, Lightbulb } from "lucide-react";
+import { Bell, Eye, ChevronDown, ChevronRight, ChevronUp, Flame, Frown, Gift, Laugh, ListChecks, MapPin, Meh, Plus, Smile, Smartphone, Sun, Moon, Thermometer, User, Users, Volume2, Wallet, X, Sparkles, Lightbulb, Gem } from "lucide-react";
 import { useCitizen } from "@/lib/citizenStore";
 import { presetFor, rosterThumb } from "@/components/avatar/roster";
 import { useOnlineCount, formatOnline } from "@/lib/presence";
@@ -42,6 +43,7 @@ export function TopBar({ walletBalance: walletOverride, cities = false }: TopBar
   const t = now ? dubaiTime(now) : null;
   const mood = moodOf(citizen, !!useServices(citizen?.id)?.illness);
   const life = useLifeLoop();
+  const gems = useGems(!!citizen?.id);
   const [open, setOpen] = useState(false);
   // Shown beside the chevron on wider screens (as on Home); phones keep the bar compact.
   const onlineCount = useOnlineCount();
@@ -110,6 +112,11 @@ export function TopBar({ walletBalance: walletOverride, cities = false }: TopBar
           <Link href="/phone?tab=alerts" aria-label="Notifications" className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center active:scale-90">
             <Bell className="w-4 h-4" />
           </Link>
+          {citizen?.id && (
+            <Link href="/store" aria-label={`Store: ${gems ?? 0} Gems`} className="flex items-center gap-1 h-8 px-2 rounded-full bg-fuchsia-50 border border-fuchsia-200 text-[13px] font-black tabular-nums text-fuchsia-800 active:scale-95">
+              <Gem className="w-3.5 h-3.5 text-fuchsia-600" />{gems === null ? "" : short(gems)}
+            </Link>
+          )}
           <div className="flex items-center gap-1 h-8 pl-2.5 pr-0.5 rounded-full bg-amber-50 border border-amber-200">
             <Link href="/wallet" aria-label={`Wallet: AED ${walletBalance.toLocaleString()}`} className="text-[13px] font-black tabular-nums text-amber-900">
               <span className="text-[9px] font-bold text-amber-700 mr-0.5">AED</span>{short(walletBalance)}

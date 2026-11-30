@@ -1,0 +1,325 @@
+"use client";
+
+// The Store (engagement Phase 1, S-1…S-8, R-1/R-2): Gems, today's shop (6 rotating items, new each game day), items you
+// can always buy (some with game AED too), Gem packs and the starter pack through the usual checkout, the monthly spending
+// limit, and this week's quests. Every price and what you own comes from the server (store_state); Gems are virtual and
+// can't be cashed out (G-4). Nothing here is random (G-1).
+
+import { Suspense, useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, Check, Gem, Heart, Lock } from "lucide-react";
+import { useRequireCitizen } from "@/lib/citizenStore";
+import { BottomNav } from "@/components/layout/BottomNav";
+import { Checkout } from "@/components/commerce/Checkout";
+import { presetFor, rosterThumb } from "@/components/avatar/roster";
+import {
+  GEM_PACKS, ITEMS, KIND_ICON, KIND_LABEL, QUEST_INFO, RARITY, STARTER, buyItem, claimWeeklyQuest, itemById, loadStore,
+  loadWeeklyQuests, orderGems, orderStarter, tagStyle, timeLeft, toggleWish, wear, type StoreItem, type StoreState, type WeeklyQuest,
+} from "@/lib/gems";
+import { gameAudio } from "@/utils/gameAudio";
+
+type Tab = "shop" | "gems" | "quests";
+
+export default function StoreRoute() {
+  return <Suspense fallback={null}><StorePage /></Suspense>;
+}
+
+function StorePage() {
+  const { citizen } = useRequireCitizen();
+  const params = useSearchParams();
+  const [tab, setTab] = useState<Tab>((params.get("tab") as Tab) || "shop");
+  const [s, setS] = useState<StoreState | null>(null);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [open, setOpen] = useState<StoreItem | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const load = useCallback(async () => setS(await loadStore()), []);
+  useEffect(() => { if (citizen?.id) { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); } }, [citizen?.id, load]);
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
+  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 3500); return () => clearTimeout(t); }, [note]);
+
+  const say = (ok: boolean, text: string) => setNote({ ok, text });
+
+  return (
+    <main className="relative min-h-[100dvh] bg-zinc-950 text-white pb-28">
+      <div className="absolute top-0 inset-x-0 h-72 bg-gradient-to-b from-fuchsia-500/20 to-transparent pointer-events-none" />
+      <div className="relative max-w-md mx-auto px-4 pt-6 space-y-5">
+        <header className="flex items-center gap-3">
+          <Link href="/explore" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back to the map"><ArrowLeft className="w-4 h-4" /></Link>
+          <h1 className="text-2xl font-black flex-1">Store</h1>
+          <button onClick={() => setTab("gems")} className="h-10 pl-3 pr-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-violet-600 font-black flex items-center gap-1.5 shadow-lg shadow-fuchsia-900/40">
+            <Gem className="w-4 h-4" /> {s ? s.gems.toLocaleString() : "…"}
+          </button>
+        </header>
+
+        <nav className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white/5" aria-label="Store sections">
+          {([["shop", "Shop"], ["gems", "Gems"], ["quests", "Quests"]] as const).map(([id, label]) => (
+            <button key={id} onClick={() => { gameAudio.playClickSound(); setTab(id); }} aria-pressed={tab === id}
+              className={`h-10 rounded-xl text-sm font-black ${tab === id ? "bg-white text-zinc-950" : "text-white/70"}`}>{label}</button>
+          ))}
+        </nav>
+
+        {note && <p role="status" className={`rounded-2xl px-4 py-2.5 text-sm font-bold ${note.ok ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>{note.text}</p>}
+
+        {!s ? <p className="text-center text-white/50 py-16">Opening the store…</p>
+          : tab === "shop" ? <ShopTab s={s} now={now} onOpen={setOpen} />
+          : tab === "gems" ? <GemsTab s={s} reload={load} />
+          : <QuestsTab now={now} say={say} />}
+      </div>
+
+      {open && s && (
+        <ItemSheet item={open} s={s} look={citizen?.look} onClose={() => setOpen(null)}
+          onDone={(t) => { if (t) say(true, t); void load(); }} onError={(t) => say(false, t)} />
+      )}
+      <BottomNav />
+    </main>
+  );
+}
+
+// ---------------------------------------------------------------- shop
+
+function ShopTab({ s, now, onOpen }: { s: StoreState; now: number; onOpen: (i: StoreItem) => void }) {
+  const today = s.today.map(itemById).filter(Boolean) as StoreItem[];
+  const always = ITEMS.filter((i) => i.availability === "always");
+  const wished = s.wishlist.map(itemById).filter((i): i is StoreItem => !!i);
+  return (
+    <div className="space-y-6">
+      <section>
+        <div className="flex items-end justify-between mb-2">
+          <h2 className="font-black text-lg">Today&apos;s shop</h2>
+          <span className="text-xs font-bold text-amber-300">New items in {timeLeft(s.nextAt, now)}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          {today.map((i, n) => <ItemCard key={i.id} item={i} s={s} big={n === 0} onOpen={onOpen} />)}
+        </div>
+      </section>
+      {wished.length > 0 && (
+        <section>
+          <h2 className="font-black mb-2 flex items-center gap-1.5"><Heart className="w-4 h-4 text-rose-400" /> Your wish list</h2>
+          <p className="text-xs text-white/50 mb-2">Rotating items come back to the shop now and then. They&apos;re marked here when they&apos;re in today.</p>
+          <div className="grid grid-cols-2 gap-2.5">{wished.map((i) => <ItemCard key={i.id} item={i} s={s} onOpen={onOpen} />)}</div>
+        </section>
+      )}
+      {(["tag", "title", "frame", "paint"] as const).map((kind) => (
+        <section key={kind}>
+          <h2 className="font-black mb-2">{KIND_ICON[kind]} {KIND_LABEL[kind]} · always in stock</h2>
+          <div className="grid grid-cols-2 gap-2.5">{always.filter((i) => i.kind === kind).map((i) => <ItemCard key={i.id} item={i} s={s} onOpen={onOpen} />)}</div>
+        </section>
+      ))}
+      <p className="text-[11px] text-white/40 text-center">Everything in the store is for looks: it never changes your wages, visa, points or rankings.</p>
+    </div>
+  );
+}
+
+function Preview({ item, look, size = "md" }: { item: StoreItem; look?: Parameters<typeof presetFor>[0]; size?: "md" | "lg" }) {
+  const big = size === "lg";
+  if (item.kind === "tag") {
+    return <span className={`inline-block rounded-full font-black px-3 ${big ? "py-1.5 text-base" : "py-1 text-sm"} ${item.look?.shine ? "shadow-[0_0_18px_rgba(250,204,21,0.45)]" : ""}`} style={tagStyle(item.id) ?? undefined}>@you</span>;
+  }
+  if (item.kind === "frame") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={rosterThumb(presetFor(look ?? { gender: "woman" }))} alt="" className={`${big ? "w-24 h-24" : "w-14 h-14"} rounded-full object-cover object-top bg-slate-700`}
+        style={{ boxShadow: `0 0 0 ${big ? 5 : 3}px ${item.look?.color}${item.look?.shine ? `, 0 0 20px ${item.look?.color}` : ""}` }} />
+    );
+  }
+  if (item.kind === "paint") {
+    return <span className={`block ${big ? "w-24 h-24" : "w-14 h-14"} rounded-full border-2 border-white/30 shadow-inner`} style={{ background: `radial-gradient(circle at 30% 30%, #ffffffaa, ${item.look?.color} 45%, #00000055)` }} />;
+  }
+  return <span className={`inline-block rounded-xl bg-white/10 px-3 ${big ? "py-2 text-lg" : "py-1.5 text-sm"} font-black text-amber-200`}>🎖️ {item.name}</span>;
+}
+
+function ItemCard({ item, s, big = false, onOpen }: { item: StoreItem; s: StoreState; big?: boolean; onOpen: (i: StoreItem) => void }) {
+  const r = RARITY[item.rarity];
+  const owned = s.owned.includes(item.id);
+  const inShop = item.availability === "always" || s.today.includes(item.id);
+  const price = item.gems - Math.floor((item.gems * s.discountPct) / 100);
+  return (
+    <button onClick={() => { gameAudio.playClickSound(); onOpen(item); }}
+      className={`relative text-left rounded-3xl p-3 bg-white/[0.06] border-2 flex flex-col gap-2 active:scale-[0.98] transition-transform ${big ? "col-span-2" : ""}`}
+      style={{ borderColor: `${r.color}aa`, background: item.rarity === "legendary" ? "linear-gradient(160deg, rgba(217,119,6,0.18), rgba(255,255,255,0.04))" : undefined }}>
+      <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: r.color }}>{r.label}</span>
+      <span className="min-h-16 flex items-center justify-center"><Preview item={item} /></span>
+      <span className="text-sm font-black leading-tight">{item.name}</span>
+      {owned ? <span className="text-xs font-black text-emerald-300 flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Owned</span>
+        : !inShop ? <span className="text-xs font-bold text-white/40">Not in the shop today</span>
+        : <span className="text-xs font-black flex items-center gap-2"><span className="flex items-center gap-1 text-fuchsia-300"><Gem className="w-3.5 h-3.5" />{price.toLocaleString()}</span>{item.aed ? <span className="text-amber-300">or AED {item.aed.toLocaleString()}</span> : null}</span>}
+      {s.wishlist.includes(item.id) && <Heart className="absolute top-3 right-3 w-4 h-4 fill-rose-400 text-rose-400" />}
+    </button>
+  );
+}
+
+function ItemSheet({ item, s, look, onClose, onDone, onError }: {
+  item: StoreItem; s: StoreState; look?: Parameters<typeof presetFor>[0]; onClose: () => void; onDone: (t: string | null) => void; onError: (t: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const owned = s.owned.includes(item.id);
+  const wearing = s.equipped.includes(item.id);
+  const canBuy = item.availability === "always" || s.today.includes(item.id);
+  const price = item.gems - Math.floor((item.gems * s.discountPct) / 100);
+  const wearable = ["tag", "title", "frame"].includes(item.kind);
+  const r = RARITY[item.rarity];
+  const act = async (fn: () => Promise<string | null>, ok: string) => {
+    setBusy(true);
+    const e = await fn();
+    setBusy(false);
+    if (e) { onError(e); return; }
+    gameAudio.playCoinSound();
+    onDone(ok);
+    onClose();
+  };
+  return (
+    <div className="fixed inset-0 z-[260] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={item.name}>
+      <div className="absolute inset-0 bg-black/70" onClick={onClose} aria-hidden />
+      <div className="relative w-full sm:max-w-md rounded-t-[2rem] sm:rounded-[2rem] bg-zinc-900 text-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-4 border-t-4" style={{ borderColor: r.color }}>
+        <div className="text-center space-y-3">
+          <p className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: r.color }}>{r.label} · {KIND_LABEL[item.kind] ?? item.kind}</p>
+          <div className="flex justify-center"><Preview item={item} look={look} size="lg" /></div>
+          <h2 className="text-2xl font-black">{item.name}</h2>
+          <p className="text-sm text-white/60">
+            {item.kind === "paint" ? "Choose it at any car dealer, or respray your car at the paint shop (Phone → Cars)."
+              : item.kind === "tag" ? "Your name in this style on your profile, the top lists and Gram."
+              : item.kind === "frame" ? "A ring round your picture that other players see."
+              : "Shown under your name for everyone to see."}
+          </p>
+        </div>
+        {owned ? (
+          wearable ? (
+            <button disabled={busy} onClick={() => act(() => wear(item.kind, wearing ? null : item.id), wearing ? "Taken off." : "You're wearing it ✨")}
+              className={`w-full h-12 rounded-2xl font-black ${wearing ? "bg-white/10" : "bg-emerald-500 text-zinc-950"}`}>{wearing ? "Take it off" : "Wear it"}</button>
+          ) : <p className="text-center font-black text-emerald-300">You own this ✓</p>
+        ) : !canBuy ? (
+          <p className="text-center text-sm font-bold text-white/50 flex items-center justify-center gap-1.5"><Lock className="w-4 h-4" /> {item.availability === "rotation" ? "Not in today's shop. Add it to your wish list and check back." : "You get this one as a reward."}</p>
+        ) : (
+          <div className="space-y-2">
+            <button disabled={busy || s.gems < price} onClick={() => act(() => buyItem(item.id, "gems"), `${item.name} is yours!`)}
+              className="w-full h-12 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-violet-600 font-black flex items-center justify-center gap-2 disabled:opacity-40">
+              <Gem className="w-4 h-4" /> Buy for {price.toLocaleString()} Gems
+            </button>
+            {s.gems < price && <p className="text-xs text-center text-white/50">You have {s.gems.toLocaleString()} Gems. <Link href="/store?tab=gems" onClick={onClose} className="underline text-fuchsia-300">Get more</Link> or earn them from logins and quests.</p>}
+            {item.aed ? (
+              <button disabled={busy} onClick={() => act(() => buyItem(item.id, "aed"), `${item.name} is yours!`)}
+                className="w-full h-12 rounded-2xl bg-amber-400 text-zinc-950 font-black">Buy for AED {item.aed.toLocaleString()} (game money)</button>
+            ) : null}
+          </div>
+        )}
+        {!owned && (
+          <button onClick={async () => { const v = await toggleWish(item.id); if (v !== null) onDone(v ? "Added to your wish list ❤️" : "Taken off your wish list."); onClose(); }}
+            className="w-full h-11 rounded-2xl bg-white/5 font-bold text-sm flex items-center justify-center gap-1.5">
+            <Heart className={`w-4 h-4 ${s.wishlist.includes(item.id) ? "fill-rose-400 text-rose-400" : ""}`} /> {s.wishlist.includes(item.id) ? "On your wish list" : "Add to wish list"}
+          </button>
+        )}
+        <button onClick={onClose} className="w-full text-sm font-bold text-white/50">Close</button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Gems
+
+function GemsTab({ s, reload }: { s: StoreState; reload: () => void }) {
+  const [buying, setBuying] = useState<{ kind: "pack"; id: string } | { kind: "starter" } | null>(null);
+  const sp = s.spending;
+  const used = sp.cap > 0 ? Math.round(((sp.spent + sp.pending) / sp.cap) * 100) : 100;
+  const warn = [...(sp.warnPct ?? [])].sort((a, b) => b - a).find((p) => used >= p);
+  const pack = buying?.kind === "pack" ? GEM_PACKS.find((p) => p.id === buying.id) : null;
+  return (
+    <div className="space-y-5">
+      <section className="rounded-3xl bg-gradient-to-br from-fuchsia-500 to-violet-700 p-5 shadow-xl">
+        <p className="text-xs font-black uppercase tracking-wider text-white/70">Gems · virtual, never cashed out</p>
+        <p className="mt-1 text-4xl font-black flex items-center gap-2"><Gem className="w-8 h-8" /> {s.gems.toLocaleString()}</p>
+        <p className="mt-2 text-xs font-bold text-white/80">Earned {s.earned.toLocaleString()} · bought {s.bought.toLocaleString()}. Spend them on looks in the shop. Earn them free from your daily login and weekly quests.</p>
+      </section>
+
+      {s.pending.length > 0 && (
+        <section className="rounded-2xl bg-amber-400/10 border border-amber-300/30 p-3 text-sm">
+          <p className="font-black text-amber-200">Waiting for payment</p>
+          {s.pending.map((p) => <p key={p.id} className="text-white/70">{p.purpose === "starter" ? STARTER.name : GEM_PACKS.find((g) => g.id === p.ref)?.name ?? p.ref} · AED {Number(p.amount).toFixed(2)}</p>)}
+          <p className="text-xs text-white/50 mt-1">Your Gems arrive as soon as the payment is confirmed.</p>
+        </section>
+      )}
+
+      {s.starter && (
+        <button onClick={() => setBuying({ kind: "starter" })} className="w-full text-left rounded-3xl p-4 bg-gradient-to-r from-teal-500 to-amber-500 shadow-lg">
+          <p className="text-xs font-black uppercase tracking-wider text-white/80">One time only</p>
+          <p className="text-xl font-black">{STARTER.name} · AED {STARTER.priceAed}</p>
+          <p className="text-sm font-bold text-white/90">{STARTER.gems} Gems + the {itemById(STARTER.items[0])?.name} + the {itemById(STARTER.items[1])?.name}</p>
+        </button>
+      )}
+
+      <section className="space-y-2">
+        <h2 className="font-black">Gem packs</h2>
+        {s.firstDouble && <p className="rounded-full bg-amber-300 text-zinc-950 text-xs font-black px-3 py-1.5 inline-block">Your first pack is double Gems</p>}
+        {GEM_PACKS.map((p) => (
+          <button key={p.id} onClick={() => setBuying({ kind: "pack", id: p.id })}
+            className="w-full flex items-center gap-3 rounded-2xl bg-white/[0.06] border border-white/10 p-3 text-left active:scale-[0.99]">
+            <span className="w-11 h-11 rounded-2xl bg-fuchsia-500/20 flex items-center justify-center"><Gem className="w-5 h-5 text-fuchsia-300" /></span>
+            <span className="flex-1">
+              <span className="block font-black">{((p.gems + p.bonus) * (s.firstDouble ? 2 : 1)).toLocaleString()} Gems</span>
+              <span className="block text-xs text-white/50">{p.name}{p.bonus ? ` · includes ${p.bonus} bonus` : ""}{p.tag ? ` · ${p.tag}` : ""}</span>
+            </span>
+            <span className="font-black text-emerald-300">AED {p.priceAed}</span>
+          </button>
+        ))}
+        <p className="text-[11px] text-white/40">Prices in real AED including VAT. What you get is shown before you pay: nothing is random.</p>
+      </section>
+
+      <section className="rounded-2xl bg-white/5 p-4 space-y-2">
+        <div className="flex justify-between text-sm"><span className="font-black">Your monthly spending limit</span><span className="font-bold">AED {Number(sp.cap).toLocaleString()}</span></div>
+        <div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className={`h-full rounded-full ${warn ? "bg-amber-400" : "bg-emerald-400"}`} style={{ width: `${Math.min(100, used)}%` }} /></div>
+        <p className="text-xs text-white/60">AED {(Number(sp.spent) + Number(sp.pending)).toFixed(2)} used this month{warn ? ` · you've used over ${warn}% of your limit` : ""}. To change your limit, contact support.</p>
+      </section>
+
+      {buying && (
+        <Checkout
+          title={buying.kind === "starter" ? STARTER.name : pack?.name ?? "Gems"}
+          amount={buying.kind === "starter" ? STARTER.priceAed : pack?.priceAed ?? 0}
+          lines={buying.kind === "starter"
+            ? [{ label: "Gems", value: String(STARTER.gems) }, { label: "Items", value: STARTER.items.map((i) => itemById(i)?.name).join(", ") }]
+            : [{ label: "Gems", value: ((pack!.gems + pack!.bonus) * (s.firstDouble ? 2 : 1)).toLocaleString() }, ...(s.firstDouble ? [{ label: "First pack", value: "Double Gems" }] : [])]}
+          note="Gems are virtual: they can't be cashed out or transferred outside the game. Refunds go back to your payment method and take back what's left of these Gems."
+          onConfirm={() => (buying.kind === "starter" ? orderStarter() : orderGems(buying.id))}
+          onClose={() => { setBuying(null); reload(); }}
+        />
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- weekly quests
+
+function QuestsTab({ now, say }: { now: number; say: (ok: boolean, t: string) => void }) {
+  const [q, setQ] = useState<{ endsAt: string; quests: WeeklyQuest[] } | null>(null);
+  const load = useCallback(async () => setQ(await loadWeeklyQuests()), []);
+  useEffect(() => { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); }, [load]);
+  if (!q) return <p className="text-center text-white/50 py-10">Loading this week&apos;s quests…</p>;
+  const done = q.quests.filter((x) => x.claimed).length;
+  return (
+    <div className="space-y-3">
+      <div className="flex items-end justify-between">
+        <h2 className="font-black text-lg">This week&apos;s quests</h2>
+        <span className="text-xs font-bold text-amber-300">New quests in {timeLeft(q.endsAt, now)}</span>
+      </div>
+      <p className="text-xs text-white/50">{done} of {q.quests.length} done. Each one pays Gems and season XP. Daily missions are on the map&apos;s right-hand column.</p>
+      {q.quests.map((x) => {
+        const info = QUEST_INFO[x.id];
+        return (
+          <div key={x.id} className={`rounded-2xl p-3 border ${x.claimed ? "bg-emerald-500/10 border-emerald-400/30" : "bg-white/[0.06] border-white/10"}`}>
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">{info?.icon}</span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-black text-sm">{info?.label ?? x.id}</span>
+                <span className="block text-xs text-white/50">+{x.gems} Gems · +{x.xp} season XP</span>
+              </span>
+              {x.claimed ? <span className="text-xs font-black text-emerald-300">Done ✓</span>
+                : x.done ? <button onClick={async () => { const e = await claimWeeklyQuest(x.id); if (e) say(false, e); else { gameAudio.playCoinSound(); say(true, `+${x.gems} Gems`); void load(); } }}
+                    className="h-9 px-3 rounded-full bg-amber-400 text-zinc-950 text-xs font-black animate-pulse">Collect</button>
+                : <span className="text-xs font-black tabular-nums text-white/60">{x.count}/{x.target}</span>}
+            </div>
+            {!x.claimed && <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-amber-400 rounded-full" style={{ width: `${(x.count / x.target) * 100}%` }} /></div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

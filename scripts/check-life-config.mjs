@@ -464,5 +464,16 @@ if (!hallSql.includes(`p_type not in (${halls.types.map((t) => `'${t.id}'`).join
   if (top !== pp.stamps.length || !sizeSql.includes(`select ${pp.stamps.length} `)) { bad++; console.error("passport: size differs (last reward, stamps, passport_size)"); }
 }
 
-console.log(bad ? `${bad} mismatch(es)` : "Life, scam, venture, season, system-job, city-service, love, marathon, car, driving, parking, goals, missions, fun, decorator, penalty, arcade, maternity, hall, social reward, hotel, flight, visa, quick course, Abu Dhabi Passport and Autodrome prize config match the database.");
+// Engagement config (src/data/engagement/engagement.json vs the newest copy in app_settings 'engagement').
+{
+  const MARK = "$" + "eng" + "$";
+  const file = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort()
+    .filter((f) => readFileSync(`supabase/migrations/${f}`, "utf8").includes(`('engagement', ${MARK}`)).pop();
+  const text = file ? readFileSync(`supabase/migrations/${file}`, "utf8") : "";
+  const copy = text.slice(text.indexOf(`('engagement', ${MARK}`) + 15 + MARK.length, text.lastIndexOf(`${MARK}::jsonb`));
+  const want = JSON.stringify(JSON.parse(readFileSync("src/data/engagement/engagement.json", "utf8")));
+  if (copy !== want) { bad++; console.error(`engagement: src/data/engagement/engagement.json differs from ${file ?? "any migration"} (run node scripts/engagement-sql.mjs into a new migration)`); }
+}
+
+console.log(bad ? `${bad} mismatch(es)` : "Engagement, life, scam, venture, season, system-job, city-service, love, marathon, car, driving, parking, goals, missions, fun, decorator, penalty, arcade, maternity, hall, social reward, hotel, flight, visa, quick course, Abu Dhabi Passport and Autodrome prize config match the database.");
 process.exit(bad ? 1 : 0);
