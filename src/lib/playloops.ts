@@ -212,8 +212,7 @@ export interface MyCreator { supporting: { code: string; creator: string } | nul
 export const loadCreator = () => call<MyCreator>("my_creator");
 export const setCreatorCode = (code: string) => call<string>("set_creator_code", { p_code: code });
 
-export const loadLandmarks = () => call<Record<string, number>>("my_landmarks");
-export const buildLandmark = async (city: string, landmark: string) => { const r = await call<{ stage: number; gems: number; cityDone: boolean }>("build_landmark", { p_city: city, p_landmark: landmark }); if (!r.error) { emitGems(); refreshCitizen(); } return r; };
+export const loadLandmarks = () => call<Record<string, { stage: number; best: number }>>("my_landmarks");
 
 export const homeLikes = (owner: string) => call<{ hasHome: boolean; week: number; total: number; liked: boolean }>("home_likes_info", { p_owner: owner });
 export const likeHome = (owner: string) => call<number>("like_home", { p_owner: owner });

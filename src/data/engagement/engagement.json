@@ -3070,24 +3070,24 @@
   "landmarks": {
     "stages": [
       {
-        "aed": 20000,
-        "gems": 10
+        "floors": 8,
+        "gems": 100000
       },
       {
-        "aed": 50000,
-        "gems": 15
+        "floors": 12,
+        "gems": 150000
       },
       {
-        "aed": 100000,
-        "gems": 20
+        "floors": 16,
+        "gems": 200000
       },
       {
-        "aed": 200000,
-        "gems": 30
+        "floors": 20,
+        "gems": 300000
       },
       {
-        "aed": 400000,
-        "gems": 50
+        "floors": 25,
+        "gems": 500000
       }
     ],
     "cities": [
@@ -3099,17 +3099,32 @@
           {
             "id": "burj",
             "name": "Burj Khalifa",
-            "icon": "🏙️"
+            "icon": "🏙️",
+            "look": {
+              "color": "#cbd5e1",
+              "glass": "#7dd3fc",
+              "w": 3.2
+            }
           },
           {
             "id": "frame",
             "name": "Dubai Frame",
-            "icon": "🖼️"
+            "icon": "🖼️",
+            "look": {
+              "color": "#eab308",
+              "glass": "#fde68a",
+              "w": 3.0
+            }
           },
           {
             "id": "future",
             "name": "Museum of the Future",
-            "icon": "🔮"
+            "icon": "🔮",
+            "look": {
+              "color": "#e5e7eb",
+              "glass": "#a5b4fc",
+              "w": 3.4
+            }
           }
         ]
       },
@@ -3121,12 +3136,22 @@
           {
             "id": "mosque",
             "name": "Grand Mosque",
-            "icon": "🕌"
+            "icon": "🕌",
+            "look": {
+              "color": "#f8fafc",
+              "glass": "#fef3c7",
+              "w": 3.4
+            }
           },
           {
             "id": "louvre",
             "name": "Louvre dome",
-            "icon": "🏛️"
+            "icon": "🏛️",
+            "look": {
+              "color": "#94a3b8",
+              "glass": "#e0f2fe",
+              "w": 3.6
+            }
           }
         ]
       },
@@ -3138,16 +3163,29 @@
           {
             "id": "mia",
             "name": "Museum of Islamic Art",
-            "icon": "🏺"
+            "icon": "🏺",
+            "look": {
+              "color": "#f5f5f4",
+              "glass": "#d6d3d1",
+              "w": 3.2
+            }
           },
           {
             "id": "souq",
             "name": "Souq Waqif",
-            "icon": "🏮"
+            "icon": "🏮",
+            "look": {
+              "color": "#d6b77a",
+              "glass": "#fbbf24",
+              "w": 3.0
+            }
           }
         ]
       }
-    ]
+    ],
+    "_note": "Build the Burj (src/components/tower3d/BuildTower.tsx): each landmark is built in stages; a stage is passed by stacking at least `floors` floors in one run, and pays `gems` (game AED). Runs are checked on the server (secondsPerFloor bounds how many floors a run's length allows). Every floor also counts toward your crew's weekly build.",
+    "secondsPerFloor": 0.55,
+    "perfectAed": 5000
   },
   "homeLikes": {
     "perOwnerPerWeek": 1
