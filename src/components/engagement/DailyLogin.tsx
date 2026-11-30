@@ -74,7 +74,7 @@ export function DailyLoginHost() {
               return (
                 <li key={i} className={`rounded-2xl py-2 flex flex-col items-center gap-0.5 text-center ${done ? "bg-emerald-100 text-emerald-800" : today ? "bg-orange-400 text-white ring-4 ring-orange-200 animate-pulse" : i === 6 ? "bg-amber-100" : "bg-slate-100"}`}>
                   <span className="text-[10px] font-black">Day {day}</span>
-                  <span className="text-lg leading-none">{done ? "✓" : r.item ? "🖼️" : r.gems ? "💎" : "💵"}</span>
+                  <span className="text-lg leading-none">{done ? "✓" : r.item ? "🖼️" : r.aed ? "💵" : "💎"}</span>
                   <span className="text-[10px] font-black leading-tight">{rewardShort(r)}</span>
                 </li>
               );
@@ -108,10 +108,12 @@ export function DailyLoginHost() {
   );
 }
 
+/** "AED 1M + 5 Gems". Login AED is paid in full ("login:" is on earnings.json's full-pay list); otherwise it's scaled. */
 function rewardShort(r?: LoginReward) {
   if (!r) return "";
-  if (r.gems) return `${r.gems} Gems`;
-  // Game AED rewards are paid at the earnings factor (src/data/life/earnings.json), so show what actually arrives.
-  if (r.aed) { const a = Math.max(1, Math.round(r.aed * EARN.factor)); return `AED ${a >= 1000 ? `${a / 1000}k` : a.toLocaleString()}`; }
-  return r.item ? "Frame" : "";
+  const full = EARN.fullPay.includes("login:");
+  const a = r.aed ? (full ? r.aed : Math.max(1, Math.round(r.aed * EARN.factor))) : 0;
+  const money = a ? `AED ${a >= 1_000_000 ? `${+(a / 1_000_000).toFixed(1)}M` : a >= 1000 ? `${a / 1000}k` : a.toLocaleString()}` : "";
+  const gems = r.gems ? `${r.gems} Gems` : "";
+  return [money, gems].filter(Boolean).join(" + ") || (r.item ? "Frame" : "");
 }

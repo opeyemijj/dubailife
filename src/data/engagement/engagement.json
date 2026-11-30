@@ -798,30 +798,34 @@
   "dailyLogin": {
     "cycle": [
       {
+        "aed": 1000000,
         "gems": 5,
         "xp": 15
       },
       {
-        "aed": 5000,
+        "aed": 1500000,
         "xp": 15
       },
       {
+        "aed": 2000000,
         "gems": 10,
         "xp": 15
       },
       {
-        "aed": 10000,
+        "aed": 2500000,
         "xp": 15
       },
       {
+        "aed": 3000000,
         "gems": 15,
         "xp": 15
       },
       {
-        "aed": 20000,
+        "aed": 4000000,
         "xp": 15
       },
       {
+        "aed": 5000000,
         "gems": 40,
         "xp": 40,
         "item": "frame:shop:weekly-star"
