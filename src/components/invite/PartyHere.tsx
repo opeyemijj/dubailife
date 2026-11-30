@@ -3,6 +3,7 @@
 // A party on where you are: its decorations (for the 3D room), music, a banner with who's here, a mute switch and an
 // invite button, and checking you in when you arrive as a guest.
 
+import { PRIVATE_PARTY, makePartyPrivate } from "@/lib/playloops";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { arriveAt, endParty, isPartyEnded, markPartyEnded, partyHere, pingParty, PARTIES, kindOf, type PartyHere } from "@/lib/invites";
@@ -402,6 +403,7 @@ export function PartyBanner({ party, hostAway, className = "" }: { party: PartyH
       {mode === "radio" && <button onClick={nextStation} aria-label="Next station" className="shrink-0 w-7 h-7 rounded-full bg-white/20 text-[11px] font-black">⏭</button>}
       <button onClick={() => setInviting(true)} className="shrink-0 h-7 px-3 rounded-full bg-white text-fuchsia-700 text-[11px] font-black">Invite</button>
       <RainButton code={party.code} />
+      {party.isHost && <PrivateButton code={party.code} />}
       <CashDropBubble code={party.code} />
       {party.isHost && (ending === "ask" ? (
         <span className="shrink-0 flex items-center gap-1 pl-1">
@@ -416,5 +418,19 @@ export function PartyBanner({ party, hostAway, className = "" }: { party: PartyH
       ))}
       {inviting && <InviteSheet code={party.code} title={party.title} onClose={() => setInviting(false)} />}
     </div>
+  );
+}
+
+/** The host can keep the party off Gram's live list for a few Gems (R-7). Guests with the link still get in. */
+function PrivateButton({ code }: { code: string }) {
+  const [done, setDone] = useState(false);
+  if (done) return <span className="shrink-0 h-7 px-2 rounded-full bg-white/20 text-[11px] font-black flex items-center">🔒</span>;
+  return (
+    <button onClick={async () => {
+      if (!window.confirm(`Make this party private for ${PRIVATE_PARTY.gems} Gems? It won't show on Gram's live list; people with your link still get in.`)) return;
+      const r = await makePartyPrivate(code);
+      window.dispatchEvent(new CustomEvent("dubai:toast", { detail: r.error ?? "🔒 Your party is private now." }));
+      if (!r.error) setDone(true);
+    }} aria-label="Make the party private" className="shrink-0 h-7 px-2 rounded-full bg-white/20 text-[11px] font-black">🔓</button>
   );
 }

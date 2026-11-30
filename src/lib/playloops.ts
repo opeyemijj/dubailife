@@ -220,3 +220,32 @@ export const homesOfTheWeek = () => call<Array<{ id: string; username: string; l
 
 export const loadLadder = () => call<{ joined: number; rungs: typeof LADDER; claimed: number[] }>("my_referral_ladder");
 export const claimRung = async (n: number) => { const r = await call<unknown>("claim_referral_rung", { p_n: n }); if (!r.error) emitGems(); return r; };
+
+// ---------------------------------------------------------------- outfits, café races and events, season recap, private parties
+
+Object.assign(ERRORS, {
+  no_slot: "Buy another outfit slot first.",
+  purchases_locked: "Purchases are paused on your account. Contact support.",
+  not_host: "Only the host can do that.",
+});
+
+export interface SavedLook { slot: number; name: string; look: import("@/components/avatar/roster").AvatarLookProps; worn: string[] }
+export const loadLooks = () => call<{ slots: number; max: number; slotGems: number; looks: SavedLook[] }>("my_looks");
+export const saveLook = (slot: number, name: string, look: unknown, worn: string[]) => call<null>("save_look", { p_slot: slot, p_name: name, p_look: look, p_worn: worn });
+export const deleteLook = (slot: number) => call<null>("delete_look", { p_slot: slot });
+export const buyLookSlot = async () => { const r = await call<number>("buy_look_slot"); if (!r.error) emitGems(); return r; };
+
+export const CAFE_RACE = ENG.cafeRace;
+export interface CafeRace { id: number; endsAt: string; target: number; prizes: number[]; racers: Array<{ username: string; me: boolean; place: number | null; orders: number }>; mine: { place: number | null; claimed: boolean } }
+export const loadCafeRace = () => call<CafeRace | null>("my_cafe_race");
+export const joinCafeRace = () => call<CafeRace>("join_cafe_race");
+export const claimCafeRace = async () => { const r = await call<number>("claim_cafe_race"); if (!r.error) emitGems(); return r; };
+export type CafeEvent = (typeof ENG.cafeEvents)[number] & { orders: number; claimed: number[] };
+export const loadCafeEvent = () => call<CafeEvent | null>("my_cafe_event");
+export const claimCafeEvent = async (id: string, k: number) => { const r = await call<unknown>("claim_cafe_event", { p_event: id, p_milestone: k }); if (!r.error) emitGems(); return r; };
+
+export interface Recap { season: string; xp: number; rewards: number; premium: boolean; logins: number; quests: number; cafe: number; parties: number; flights: number; games: number; crashes: number; gifts: number; stickers: number; friends: number }
+export const loadRecap = (season: string) => call<Recap>("season_recap", { p_season: season });
+
+export const PRIVATE_PARTY = ENG.privateParty;
+export const makePartyPrivate = async (code: string) => { const r = await call<null>("make_party_private", { p_code: code }); if (!r.error) emitGems(); return r; };

@@ -21,7 +21,12 @@ export async function POST(req: Request) {
 
     // Engagement nudges (crashes, gifts, stickers: tag "eng-…") keep quiet at night, 23:00 to 08:00 Dubai time (N-2).
     const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Dubai" }).format(new Date()));
-    if (typeof n.tag === "string" && n.tag.startsWith("eng-") && (hour >= 23 || hour < 8)) return NextResponse.json({ ok: true, skipped: "quiet_hours" });
+    if (typeof n.tag === "string" && n.tag.startsWith("eng-")) {
+      if (hour >= 23 || hour < 8) return NextResponse.json({ ok: true, skipped: "quiet_hours" });
+      // And at most a few a day per player (the database counts them).
+      const { data: ok } = await supabase.rpc("push_ok", { p_to: toUserId, p_tag: n.tag });
+      if (ok !== true) return NextResponse.json({ ok: true, skipped: "daily_cap" });
+    }
 
     // Short text, and tapping it can only open a page in the game (never another site).
     const url = typeof n.url === "string" && n.url.startsWith("/") && !n.url.startsWith("//") && !n.url.includes("\\") ? n.url : "/phone";

@@ -3239,5 +3239,82 @@
       "gems": 400,
       "item": "tag:ref:25"
     }
-  ]
+  ],
+  "outfits": {
+    "freeSlots": 5,
+    "maxSlots": 10,
+    "slotGems": 40,
+    "nameMax": 20
+  },
+  "cafeRace": {
+    "size": 5,
+    "target": 10,
+    "hours": 24,
+    "fillMinutes": 60,
+    "prizes": [
+      60,
+      30,
+      15
+    ]
+  },
+  "cafeEvents": [
+    {
+      "id": "dsf-kitchen",
+      "name": "Shopping Festival kitchen",
+      "icon": "🛍️",
+      "starts": "2026-12-14T05:00:00Z",
+      "ends": "2026-12-24T05:00:00Z",
+      "milestones": [
+        {
+          "orders": 5,
+          "gems": 10
+        },
+        {
+          "orders": 15,
+          "gems": 25
+        },
+        {
+          "orders": 30,
+          "gems": 40
+        },
+        {
+          "orders": 50,
+          "item": "emote:s2:confetti"
+        }
+      ]
+    },
+    {
+      "id": "winter-karak",
+      "name": "Winter karak week",
+      "icon": "❄️",
+      "starts": "2027-01-11T05:00:00Z",
+      "ends": "2027-01-18T05:00:00Z",
+      "milestones": [
+        {
+          "orders": 5,
+          "gems": 10
+        },
+        {
+          "orders": 15,
+          "gems": 25
+        },
+        {
+          "orders": 30,
+          "gems": 40
+        },
+        {
+          "orders": 50,
+          "gems": 80
+        }
+      ]
+    }
+  ],
+  "push": {
+    "engagementPerDay": 3,
+    "quietFrom": 23,
+    "quietTo": 8
+  },
+  "privateParty": {
+    "gems": 50
+  }
 }

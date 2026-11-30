@@ -1,5 +1,6 @@
 "use client";
 
+import { OutfitSlots } from "@/components/avatar/OutfitSlots";
 import { loadOwnedCloset, saveOwnedCloset } from "@/lib/closet";
 import React, { useState, useEffect, useMemo, Suspense, useRef } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -2072,6 +2073,8 @@ export function WardrobeModal({ open, onOpenChange }: WardrobeModalProps) {
           </button>
         )}
 
+        {/* Saved outfits: save what you're trying on, or put one back on. */}
+        <OutfitSlots look={selectedLook} worn={selectedWorn} onApply={(l, w) => { setSelectedLook(l); setSelectedWorn(w); }} />
         {/* Footer Confirmation Bar */}
         <div className="p-4 sm:p-5 border-t border-white/10 bg-slate-950/80 flex items-center justify-between gap-3">
           <button

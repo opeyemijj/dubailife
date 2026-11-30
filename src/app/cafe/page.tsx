@@ -19,6 +19,7 @@ import {
   giveHelp, helpInfo, itemIcon, itemName, loadCafe, newBoard, orderPiggy, type Board, type Cell, type Chain, type MyCafe, type Order,
 } from "@/lib/playloops";
 import { gameAudio } from "@/utils/gameAudio";
+import { CafeExtras } from "@/components/engagement/CafeExtras";
 
 type Tab = "board" | "story" | "renovate";
 // Used only in tap handlers and effects (item drops, bubbles, recharge times).
@@ -310,6 +311,7 @@ function CafePage() {
             </button>
           </div>
 
+          <CafeExtras say={say} ordersDone={cafe.ordersDone} />
           <Cookbook seen={board.seen} />
         </>
       )}

@@ -6,6 +6,7 @@
 // Dubai Plus) is cosmetic only: frames, titles and the season badge. Nothing here affects visas,
 // wages or tournament points.
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Gem, Lock } from "lucide-react";
 import { itemById } from "@/lib/gems";
@@ -88,6 +89,7 @@ export function SeasonTab() {
             {pass && me.premium && <p className="mt-2 text-[11px] text-white/80">Premium pays back over 1,000 Gems by tier 100: enough for next season&apos;s pass.</p>}
           </section>
           {note && <p className="text-sm font-bold text-center text-emerald-700">{note}</p>}
+          <Link href={`/recap?season=${me.season}`} className="block text-center text-xs font-black text-indigo-700 underline">📊 See your season recap</Link>
 
           <div className="grid grid-cols-[2.5rem_1fr_1fr] gap-1.5 text-[11px] font-black text-slate-500 px-1"><span>Lvl</span><span>Free</span><span>Premium</span></div>
           <ol className="space-y-1.5">

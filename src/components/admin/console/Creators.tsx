@@ -54,6 +54,8 @@ export function Creators() {
         })}
       </Table>
 
+      <PurchaseLocks />
+
       <Card title="Name-tag designs">
         {!designs ? <p className="text-sm text-slate-500">Loading…</p> : !designs.length ? <p className="text-sm text-slate-500">No designs yet.</p> : (
           <ul className="space-y-2">
@@ -71,5 +73,33 @@ export function Creators() {
         )}
       </Card>
     </Page>
+  );
+}
+
+/** Pause purchases on an account (after a chargeback, S-10), and lift it again. */
+function PurchaseLocks() {
+  const [rows, setRows] = useState<Array<{ username: string; reason: string | null; at: string }> | null>(null);
+  const [user, setUser] = useState(""), [reason, setReason] = useState("chargeback");
+  const [msg, setMsg] = useState<string | null>(null);
+  const load = useCallback(() => { void db().rpc("admin_purchase_locks").then(({ data }) => setRows((data as typeof rows) ?? [])); }, []);
+  useEffect(() => { const t = setTimeout(load, 0); return () => clearTimeout(t); }, [load]);
+  return (
+    <Card title="Paused purchases (chargebacks)">
+      <div className="flex flex-wrap gap-2 items-center">
+        <input value={user} onChange={(e) => setUser(e.target.value)} placeholder="Player username" className="h-9 rounded-xl border border-slate-200 px-3 text-sm" />
+        <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason" className="h-9 rounded-xl border border-slate-200 px-3 text-sm" />
+        <Button tone="danger" disabled={!user} onClick={async () => { setMsg(await act(() => db().rpc("admin_lock_purchases", { p_username: user, p_lock: true, p_reason: reason })) ?? "Purchases paused."); load(); }}>Pause purchases</Button>
+      </div>
+      {msg && <p className="mt-2 text-xs font-bold text-slate-600">{msg}</p>}
+      <ul className="mt-3 space-y-1 text-sm">
+        {(rows ?? []).map((r) => (
+          <li key={r.username} className="flex items-center gap-2">
+            <span className="flex-1">@{r.username} · {r.reason} · {when(r.at)}</span>
+            <Button tone="secondary" onClick={async () => { setMsg(await act(() => db().rpc("admin_lock_purchases", { p_username: r.username, p_lock: false, p_reason: null })) ?? "Purchases allowed again."); load(); }}>Lift</Button>
+          </li>
+        ))}
+        {rows?.length === 0 && <li className="text-slate-500">No accounts paused.</li>}
+      </ul>
+    </Card>
   );
 }
