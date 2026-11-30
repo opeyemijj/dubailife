@@ -127,7 +127,7 @@ export async function lgFinish(game: PuzzleGame, run: number, won: boolean, star
     if (!o) fail("no_run");
     s.open = null;
     const rew = amount(g.reward, o!.level);
-    const fine = o!.paid && !o!.boosters.includes("insurance") ? Math.min(rew, amount(g.mistake, o!.level) * Math.max(0, mistakes)) : 0;
+    const fine = o!.paid && !o!.boosters.some((b) => b === "insurance" || b === "rollcage") ? Math.min(rew, amount(g.mistake, o!.level) * Math.max(0, mistakes)) : 0;
     let pay = 0, st = 0, nxt = false, chest = null;
     if (won) {
       st = Math.min(3, Math.max(1, stars));

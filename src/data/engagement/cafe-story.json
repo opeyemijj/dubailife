@@ -6,7 +6,10 @@
     "karim": { "name": "Karim", "icon": "🧔", "about": "Supercar dealer. Always in a hurry, always on the phone." },
     "lina": { "name": "Lina", "icon": "👩‍🦱", "about": "Wedding planner. Her clients' secrets are her business." },
     "omar": { "name": "Uncle Omar", "icon": "👴", "about": "Owned the café for 30 years. Gave you the keys." },
-    "zara": { "name": "Zara", "icon": "💃", "about": "Influencer. 2 million followers, no idea how to make karak." }
+    "zara": { "name": "Zara", "icon": "💃", "about": "Influencer. 2 million followers, no idea how to make karak." },
+    "maya": { "name": "Maya", "icon": "👰", "about": "The bride. Quiet, clever, and done being lied to." },
+    "faisal": { "name": "Faisal", "icon": "🕶️", "about": "Owns half the supercars on Sheikh Zayed Road, including Karim's gold one." },
+    "dana": { "name": "Dana", "icon": "👩‍💼", "about": "Opened Brew Bros across the street. Smiles a lot. Prices a lot lower." }
   },
   "chapters": [
     {
@@ -39,6 +42,70 @@
         { "title": "Uncle Omar returns", "lines": [["omar", "I leave for one month and my café is a soap opera."], ["omar", "Good. The best cafés always are. Make the man a karak."]] },
         { "title": "The bride", "lines": [["noor", "She's here. She's walking straight to the window table."], ["lina", "She's carrying something. Is that... the ring?"]] },
         { "title": "To be continued", "lines": [["you", "She put the ring on the table and ordered two karaks."], ["noor", "Two? Who's the second one for?"], ["zara", "OMG. Look who just parked outside."]] }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "The second karak",
+      "scenes": [
+        { "title": "Who parked outside", "lines": [["noor", "A gold supercar. The same gold supercar. But Karim's sitting right there."], ["zara", "So who's driving it?!"]] },
+        { "title": "Faisal", "lines": [["faisal", "I'm here for my car. And for the man who's been driving it to weddings."], ["karim", "Faisal. I can explain."]] },
+        { "title": "Maya speaks", "lines": [["maya", "Sit down, both of you. The second karak is for Faisal."], ["maya", "I invited him. I wanted to see your face, Karim."]] },
+        { "title": "The deal", "lines": [["faisal", "Karim sells my cars, I pay him well. He wanted a wedding he couldn't afford."], ["maya", "So the dealership isn't broke. Just the groom."]] },
+        { "title": "Noor takes notes", "lines": [["noor", "Don't mind me. I'm just... arranging tulips. Very slowly."], ["you", "Noor."]] },
+        { "title": "A new offer", "lines": [["maya", "I won't marry a liar. But I might hire one."], ["karim", "Hire?"], ["maya", "My family's hotel needs a car fleet. You'll sell honestly or not at all."]] },
+        { "title": "Lina's bill", "lines": [["lina", "Somebody owes me for 400 roses and a cake shaped like a falcon."], ["faisal", "Send it to me. Best show I've seen all year."]] },
+        { "title": "Zara's comeback", "lines": [["zara", "My live stream got 3 million views. Your café is famous, habibi."], ["you", "Famous for crying grooms."], ["zara", "Famous is famous!"]] },
+        { "title": "The queue", "lines": [["omar", "There's a queue to the metro. I need more cups, more kettles, more you."], ["you", "Then I'll open earlier."]] },
+        { "title": "To be continued", "lines": [["noor", "Bad news. Somebody's renting the shop across the street."], ["noor", "Big sign. Cheap karak. It's called Brew Bros."]] }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Brew Bros",
+      "scenes": [
+        { "title": "The grand opening", "lines": [["dana", "Free karak for everyone! Opening day!"], ["noor", "Free? Nobody gives anything free in the Marina."]] },
+        { "title": "Empty tables", "lines": [["omar", "Look at my window table. Empty. On a Friday."], ["you", "They'll come back. Their karak tastes like boiled carpet."]] },
+        { "title": "Dana says hello", "lines": [["dana", "No hard feelings, neighbour. The Marina's big enough for two cafés."], ["dana", "For now."]] },
+        { "title": "A strange review", "lines": [["zara", "Someone posted 40 one-star reviews of you in one night."], ["you", "Forty? In one night?"], ["zara", "All from accounts with zero followers."]] },
+        { "title": "Noor investigates", "lines": [["noor", "My cousin's friend's neighbour works at Brew Bros. They have a review room."], ["you", "A what?"]] },
+        { "title": "The secret recipe", "lines": [["omar", "Thirty years ago I wrote my recipe on one card. It's in the safe."], ["omar", "If they want to beat us, that's what they'll come for."]] },
+        { "title": "The break-in", "lines": [["you", "The back door's open. The safe's open."], ["omar", "...and the card is still here. They took the wrong card. They took my shopping list."]] },
+        { "title": "Dana's karak", "lines": [["noor", "Brew Bros has a new special. Lentils, tomatoes, and dish soap karak."], ["zara", "I'm going live. This is too good."]] },
+        { "title": "Face to face", "lines": [["dana", "Fine. Your karak is better. Teach me and I'll stop the reviews."], ["you", "Or I tell everyone about the review room."]] },
+        { "title": "To be continued", "lines": [["dana", "You don't understand. Brew Bros isn't mine. I just run it."], ["dana", "The owner wants your café. He always gets what he wants."]] }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "The offer from Abu Dhabi",
+      "scenes": [
+        { "title": "A letter", "lines": [["omar", "A letter, hand-delivered. Ten million for the café. Signed: F."], ["noor", "F? Faisal?!"]] },
+        { "title": "Faisal denies it", "lines": [["faisal", "Not my letter. I buy cars, not cafés."], ["faisal", "But I know whose handwriting that is. Pack a bag. We're going to Abu Dhabi."]] },
+        { "title": "The Corniche", "lines": [["maya", "My family's hotel is on the Corniche. Stay with us."], ["karim", "I'll drive. Honestly. In my own car."]] },
+        { "title": "Uncle Omar's past", "lines": [["omar", "There's something you should know. I didn't start this café alone."], ["omar", "My partner was Farouk. We fell out over a karak."]] },
+        { "title": "Farouk", "lines": [["noor", "Farouk owns forty cafés. Brew Bros is one of them."], ["you", "So this is about Uncle Omar."]] },
+        { "title": "The meeting", "lines": [["faisal", "He'll see you at the Grand Mosque at sunset. Be respectful. Be early."], ["you", "Should I bring karak?"], ["omar", "Always bring karak."]] },
+        { "title": "Sunset", "lines": [["omar", "Farouk. Thirty years."], ["omar", "You still drink it with too much sugar."]] },
+        { "title": "The real reason", "lines": [["omar", "He doesn't want the café. He wants me to say sorry."], ["you", "For what?"], ["omar", "For being right about the cardamom."]] },
+        { "title": "Two old men", "lines": [["noor", "They're laughing. They're actually laughing. Somebody film this."], ["zara", "Already live!"]] },
+        { "title": "To be continued", "lines": [["omar", "Farouk will close Brew Bros. But he wants one thing."], ["omar", "A karak contest. You against his best barista. In Ramadan. In front of everyone."]] }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Ramadan nights",
+      "scenes": [
+        { "title": "The lanterns", "lines": [["noor", "I put lanterns on every table. You're welcome. Flowers are extra."], ["you", "Thank you, Noor. Really."]] },
+        { "title": "Iftar for the street", "lines": [["omar", "Every Ramadan this café fed the street at sunset. We start again tonight."], ["karim", "I'll bring the dates. Paid for. With my own money."]] },
+        { "title": "Practice", "lines": [["you", "Faster stoves, calmer customers, no burnt kunafa. I'm ready."], ["omar", "Nobody is ready. That's why it's a contest."]] },
+        { "title": "Dana switches sides", "lines": [["dana", "Farouk's barista is me. But I want to learn from you first."], ["you", "Then pour. Slowly. Taste it every time."]] },
+        { "title": "The judges", "lines": [["lina", "Three judges: a grandmother, a food blogger and a very hungry taxi driver."], ["noor", "The taxi driver is my uncle. He'll be fair. Mostly."]] },
+        { "title": "Contest night", "lines": [["zara", "Half the Marina is here. The other half is watching me."], ["faisal", "Good luck. I bet my gold car on you."], ["you", "Please don't bet cars."]] },
+        { "title": "The tasting", "lines": [["maya", "Hers is good. Yours is... home."], ["omar", "That's the secret. It was never the cardamom."]] },
+        { "title": "The winner", "lines": [["lina", "The judges say it's a tie. The taxi driver asked for both, twice."], ["omar", "A tie is a good ending. Farouk, sit. Have a karak."]] },
+        { "title": "Partners", "lines": [["dana", "Farouk is giving Brew Bros to me. I want it to be a sister café. Ours."], ["you", "Uncle Omar's Karak, Marina. And Uncle Omar's Karak, across the street."]] },
+        { "title": "To be continued", "lines": [["noor", "Big news. A film crew wants to shoot a show in your café."], ["zara", "Not a show, Noor. A reality show. About us."], ["you", "...more cups. We need more cups."]] }
       ]
     }
   ]

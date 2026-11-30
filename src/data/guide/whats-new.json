@@ -1,6 +1,51 @@
 {
   "items": [
     {
+      "id": "2026-12-01-dune",
+      "date": "2026-12-01",
+      "icon": "🏜️",
+      "title": "Dune Bash",
+      "text": "Race a buggy over the dunes to camp. Grab the gold, mind your fuel.",
+      "cta": "Drive",
+      "href": "/dune"
+    },
+    {
+      "id": "2026-12-01-dice",
+      "date": "2026-12-01",
+      "icon": "🎲",
+      "title": "Dubai Dice Board",
+      "text": "Roll round the city, dodge the tolls, build landmarks for AED.",
+      "cta": "Roll",
+      "href": "/dice"
+    },
+    {
+      "id": "2026-12-01-match",
+      "date": "2026-12-01",
+      "icon": "💎",
+      "title": "Gold Souk Match",
+      "text": "Match gold, pearls and gems. Rockets, bombs, hundreds of levels.",
+      "cta": "Play",
+      "href": "/match"
+    },
+    {
+      "id": "2026-12-01-jam",
+      "date": "2026-12-01",
+      "icon": "🚗",
+      "title": "Traffic Jam",
+      "text": "Tap cars out of jammed junctions. Crash and you pay repairs.",
+      "cta": "Play",
+      "href": "/jam"
+    },
+    {
+      "id": "2026-12-01-karak-money",
+      "date": "2026-12-01",
+      "icon": "☕",
+      "title": "Karak Rush pays and costs",
+      "text": "Buy stock, serve well to profit. Burnt food and walk-outs cost you.",
+      "cta": "Open the café",
+      "href": "/cafe?play=1"
+    },
+    {
       "id": "2026-11-30-3d-games",
       "date": "2026-11-30",
       "icon": "🎮",

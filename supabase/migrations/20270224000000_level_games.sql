@@ -243,7 +243,7 @@ begin
   if v_won and extract(epoch from now() - s.started_at) < (g ->> 'minSeconds')::numeric then raise exception 'too_short'; end if;
   r := lg_row(me, s.game);
   rew := lg_amount(g -> 'reward', s.level);
-  if s.paid and not (s.boosters ? 'insurance') then fine := least(rew, lg_amount(g -> 'mistake', s.level) * m); end if;
+  if s.paid and not (s.boosters ?| array['insurance', 'rollcage']) then fine := least(rew, lg_amount(g -> 'mistake', s.level) * m); end if;
   if v_won then
     st := least(3, greatest(1, coalesce(p_stars, 1)));
     if s.paid then
