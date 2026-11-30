@@ -1,4 +1,5 @@
 "use client";
+import { EmoteButton, emoteFx } from "@/components/engagement/EmoteWheel";
 import { ProfileLink } from "@/components/social/ProfileLink";
 
 // Inside a venue: the 3D room plus everything you can do there — browse each station, inspect and
@@ -641,6 +642,7 @@ export function VenueExperience({ place, venue: baseVenue }: { place: Place; ven
       walkThen([me.x, me.z], () => { setPlayerAnimation("dance"); boostNeed("fun", 10); }, Math.atan2(sx - me.x, sz - me.z));
     }
     if (e.type === "wave") bubble(e.from.userId, "👋");
+    if (e.type === "emote") { const fx = emoteFx(e.emote); if (fx) bubble(e.from.userId, fx); }
     if (e.type === "money") gameAudio.playCoinSound();
     if (e.type === "gift") boostNeed("social", 10);
     if (e.type === "boxing_challenge" && (e.targetId === myId || e.targetUsername === citizen?.username)) {
@@ -1752,6 +1754,13 @@ export function VenueExperience({ place, venue: baseVenue }: { place: Place; ven
           </button>
           {/* 📸 Photograph the scene and post it to the City. */}
           <SnapButton place={place.id} placeName={venue.name} className="!w-14 !h-14 !rounded-[18px]" />
+          {/* 💃 Emotes: the move plays on your avatar and its emoji floats over you for everyone here. */}
+          <EmoteButton userId={citizen?.id} onEmote={(em) => {
+            setPlayerAnimation(em.look.clip);
+            setTimeout(() => setPlayerAnimation((a) => (a === em.look.clip ? "idle" : a)), 4000);
+            bubble("me", `${em.look.fx} ${em.name}`);
+            emit({ type: "emote", emote: em.id });
+          }} />
         </div>
       )}
       {/* Bottom right, opposite the stick: what this place is for (its activities), and the way outside. */}

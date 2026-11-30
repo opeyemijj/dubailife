@@ -10,15 +10,15 @@ import ENG from "@/data/engagement/engagement.json";
 
 export { ENG };
 export type Rarity = "common" | "rare" | "epic" | "legendary";
-export interface ItemLook { bg?: string; fg?: string; border?: string; color?: string; shine?: boolean }
+export interface ItemLook { bg?: string; fg?: string; border?: string; color?: string; shine?: boolean; clip?: "dance" | "clap" | "wave"; fx?: string }
 export interface StoreItem { id: string; name: string; kind: string; rarity: Rarity; gems: number; aed?: number; availability: string; look?: ItemLook }
 
 const RAW = ENG.items as Record<string, Omit<StoreItem, "id" | "kind">>;
 export const ITEMS: StoreItem[] = Object.entries(RAW).map(([id, v]) => ({ id, kind: id.split(":")[0], ...v }) as StoreItem);
 export const itemById = (id: string | null | undefined): StoreItem | null => (id ? ITEMS.find((i) => i.id === id) ?? null : null);
 export const RARITY = ENG.rarities as Record<Rarity, { label: string; color: string }>;
-export const KIND_LABEL: Record<string, string> = { tag: "Name tags", title: "Titles", frame: "Frames", paint: "Car paints" };
-export const KIND_ICON: Record<string, string> = { tag: "🏷️", title: "🎖️", frame: "🖼️", paint: "🎨" };
+export const KIND_LABEL: Record<string, string> = { tag: "Name tags", title: "Titles", frame: "Frames", emote: "Emotes", paint: "Car paints" };
+export const KIND_ICON: Record<string, string> = { tag: "🏷️", title: "🎖️", frame: "🖼️", emote: "💃", paint: "🎨" };
 
 export interface Spending { spent: number; pending: number; cap: number; warnPct: number[] }
 export interface StoreState {
@@ -46,6 +46,9 @@ const STORE_ERRORS: Record<string, string> = {
   starter_unavailable: "The starter pack isn't available on your account.",
   already_claimed: "Already collected.",
   not_done: "Not finished yet.",
+  friends_only: "You can only send gifts to friends.",
+  they_own_it: "They already have that one.",
+  invalid_recipient: "You can't send a gift to them.",
 };
 export const storeError = (m: string) => STORE_ERRORS[Object.keys(STORE_ERRORS).find((k) => m.includes(k)) ?? ""] ?? "Something went wrong. Try again.";
 
@@ -65,6 +68,45 @@ export async function wear(kind: string, id: string | null): Promise<string | nu
   const { error } = await supabase().rpc("equip_cosmetic", { p_kind: kind, p_item: id });
   if (!error) styleCache.clear();
   return error ? "Couldn't change it." : null;
+}
+
+// ---------------------------------------------------------------- gifts (F-10)
+
+export interface Friend { id: string; username: string; look?: Parameters<typeof import("@/components/avatar/roster").presetFor>[0] | null }
+export async function loadFriends(): Promise<Friend[]> {
+  const { data } = await supabase().rpc("my_friends_list");
+  return (data as Friend[]) ?? [];
+}
+export async function giftItem(id: string, to: string, note: string): Promise<string | null> {
+  const { error } = await supabase().rpc("gift_store_item", { p_item: id, p_to: to, p_note: note || null });
+  if (error) return storeError(error.message);
+  emitGems();
+  return null;
+}
+export interface NewGift { id: number; item: string; note: string | null; from: string; at: string }
+export async function loadNewGifts(): Promise<NewGift[]> {
+  const { data } = await supabase().rpc("my_new_gifts");
+  return (data as NewGift[]) ?? [];
+}
+export const openGifts = () => supabase().rpc("open_gifts");
+
+// ---------------------------------------------------------------- emotes (F-6)
+
+/** Every emote a player can use: two everyone has, plus the ones they own. */
+export const FREE_EMOTES = [
+  { id: "free:wave", name: "Wave", look: { clip: "wave" as const, fx: "👋" } },
+  { id: "free:clap", name: "Clap", look: { clip: "clap" as const, fx: "👏" } },
+];
+export function useMyEmotes(userId: string | null | undefined) {
+  const [owned, setOwned] = useState<StoreItem[]>([]);
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    void supabase().from("player_cosmetics").select("item_id").eq("user_id", userId).like("item_id", "emote:%")
+      .then(({ data }) => { if (live) setOwned((data ?? []).map((r) => itemById(r.item_id)).filter((i): i is StoreItem => !!i)); });
+    return () => { live = false; };
+  }, [userId]);
+  return [...FREE_EMOTES, ...owned.map((i) => ({ id: i.id, name: i.name, look: { clip: i.look?.clip ?? "dance", fx: i.look?.fx ?? "✨" } }))];
 }
 
 // ---------------------------------------------------------------- the Gem count in the top bar

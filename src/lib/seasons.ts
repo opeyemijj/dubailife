@@ -17,6 +17,28 @@ export interface MySeason {
   claimed: Array<{ level: number; track: "free" | "premium" }>;
   cosmetics: Array<{ id: string; equipped: boolean }>;
   prices: { season_pass_aed: number; plus_monthly_aed: number };
+  /** A season on the config pass (Season 2 on): tiers, XP per tier, prices in Gems. Null: the original 20 levels. */
+  pass?: { tiers: number; xpPerTier: number; passGems: number; skipGems: number; maxSkips: number } | null;
+  skips?: number;
+  gems?: number;
+}
+export interface PassReward { gems?: number; aed?: number; item?: string }
+type PassCfg = { free: Array<PassReward & { tier: number }>; premium: Array<PassReward & { tier: number }> };
+/** A config season's reward for a tier (null: none on that track). */
+export function passRewardFor(seasonId: string, tier: number, track: "free" | "premium"): PassReward | null {
+  const cfg = (ENG as unknown as { seasonPass?: Record<string, PassCfg> }).seasonPass?.[seasonId];
+  const r = cfg?.[track].find((x) => x.tier === tier);
+  if (!r) return null;
+  const { tier: _t, ...rest } = r; void _t;
+  return rest;
+}
+export async function buyPassWithGems(): Promise<string | null> {
+  const { error } = await supabase().rpc("buy_season_pass_gems");
+  return error ? (/not_enough_gems/.test(error.message) ? "Not enough Gems." : /already_premium/.test(error.message) ? "You already have the premium track." : "Couldn't buy it. Try again.") : null;
+}
+export async function buySkips(n: number): Promise<string | null> {
+  const { error } = await supabase().rpc("buy_tier_skips", { p_tiers: n });
+  return error ? (/not_enough_gems/.test(error.message) ? "Not enough Gems." : /too_many/.test(error.message) ? "That's more skips than this season allows." : "Couldn't skip. Try again.") : null;
 }
 export const seasonById = (id: string | null) => SEASONS.seasons.find((s) => s.id === id) ?? null;
 

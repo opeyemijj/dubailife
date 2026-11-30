@@ -55,6 +55,8 @@ export type RoomEvent =
   | { type: "chat"; text: string }
   | { type: "typing" }
   | { type: "wave" }
+  /** An emote (F-6): the id of a known emote; the emoji shown is looked up, never sent. */
+  | { type: "emote"; emote: string }
   | { type: "money"; amount: number }
   | { type: "gift"; gift: Gift }
   | { type: "invite"; kind: "join" | "dance" | "table"; table?: string }

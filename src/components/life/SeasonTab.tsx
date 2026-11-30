@@ -1,15 +1,17 @@
 "use client";
 
 // The season pass and Dubai Plus (design spec 19.5, US-7.4). Season XP is the league points scored this
-// season; 20 levels. The free track pays titles and AED; the premium track (season pass, or included with
+// season, plus logins and weekly quests. Season 1: 20 levels. From Season 2 the pass comes from config (F-2): 100 tiers,
+// the premium track for Gems or AED, tier skips with Gems, rewards in Gems, AED and items (passRewardFor). The free track pays titles and AED; the premium track (season pass, or included with
 // Dubai Plus) is cosmetic only: frames, titles and the season badge. Nothing here affects visas,
 // wages or tournament points.
 
 import { useCallback, useEffect, useState } from "react";
-import { Lock } from "lucide-react";
+import { Gem, Lock } from "lucide-react";
+import { itemById } from "@/lib/gems";
 import { supabase } from "@/lib/supabase/client";
 import { Checkout } from "@/components/commerce/Checkout";
-import { claimPlusFrame, claimReward, cosmeticName, equip, frameColour, mySeason, rewardFor, seasonById, SEASONS, type MySeason } from "@/lib/seasons";
+import { buyPassWithGems, buySkips, claimPlusFrame, claimReward, cosmeticName, equip, frameColour, mySeason, passRewardFor, rewardFor, seasonById, SEASONS, type MySeason, type PassReward } from "@/lib/seasons";
 import { gameAudio } from "@/utils/gameAudio";
 
 export function SeasonTab() {
@@ -22,8 +24,13 @@ export function SeasonTab() {
 
   if (!me) return <p className="text-sm text-slate-500 py-8 text-center">Loading the season…</p>;
   const season = seasonById(me.season);
-  const level = Math.min(SEASONS.levels, Math.floor(me.xp / SEASONS.xpPerLevel));
-  const into = me.xp - level * SEASONS.xpPerLevel;
+  const pass = me.pass ?? null;
+  const levels = pass?.tiers ?? SEASONS.levels, perLevel = pass?.xpPerTier ?? SEASONS.xpPerLevel;
+  const level = Math.min(levels, Math.floor(me.xp / perLevel));
+  const into = me.xp - level * perLevel;
+  /** The reward for a level on a track (config seasons may have none on the free track). */
+  const rewardAt = (l: number, t: "free" | "premium"): PassReward | null => (pass ? passRewardFor(me.season!, l, t) : rewardFor(me.season!, l, t));
+  const gemAct = async (fn: () => Promise<string | null>, ok: string) => { const e = await fn(); if (e) return setNote(e); gameAudio.playCoinSound(); setNote(ok); void load(); };
   const claimed = (l: number, t: "free" | "premium") => me.claimed.some((c) => c.level === l && c.track === t);
   const owned = (kind: string) => me.cosmetics.filter((c) => c.id.startsWith(`${kind}:`));
   const daysLeft = season ? Math.max(0, Math.ceil((Date.parse(season.ends) - now) / 86_400_000)) : 0;
@@ -32,12 +39,16 @@ export function SeasonTab() {
     const e = await claimReward(l, t);
     if (e) return setNote(e);
     gameAudio.playCoinSound();
-    const r = rewardFor(me.season!, l, t);
-    setNote(r.aed ? `+AED ${r.aed}` : `Unlocked: ${cosmeticName(r.item!).name}`);
+    const r = rewardAt(l, t);
+    setNote(r?.gems ? `+${r.gems} Gems` : r?.aed ? `+AED ${r.aed}` : r?.item ? `Unlocked: ${itemById(r.item)?.name ?? cosmeticName(r.item).name}` : "Collected");
     void load();
   };
   const wear = async (kind: "title" | "frame" | "badge", id: string | null) => { await equip(kind, id); gameAudio.playClickSound(); void load(); };
-  const label = (r: { item?: string; aed?: number }) => (r.aed ? `AED ${r.aed}` : (() => { const c = cosmeticName(r.item!); return `${c.kind === "title" ? "🏷️" : c.kind === "frame" ? "🖼️" : "🎖️"} ${c.name}`; })());
+  const label = (r: PassReward) => (r.gems ? `💎 ${r.gems} Gems` : r.aed ? `AED ${r.aed}` : (() => {
+    const shop = itemById(r.item);
+    if (shop) return `${{ tag: "🏷️", title: "🎖️", frame: "🖼️", emote: "💃", paint: "🎨" }[shop.kind] ?? "🎁"} ${shop.name}`;
+    const c = cosmeticName(r.item!); return `${c.kind === "title" ? "🏷️" : c.kind === "frame" ? "🖼️" : "🎖️"} ${c.name}`;
+  })());
 
   return (
     <div className="space-y-4 pt-1">
@@ -50,21 +61,39 @@ export function SeasonTab() {
             <div className="mt-3 flex items-center gap-3">
               <span className="text-3xl font-black">{level}</span>
               <div className="flex-1">
-                <div className="h-2 rounded-full bg-white/20 overflow-hidden"><div className="h-full bg-white rounded-full" style={{ width: `${level >= SEASONS.levels ? 100 : (into / SEASONS.xpPerLevel) * 100}%` }} /></div>
-                <p className="text-[11px] text-white/80 mt-1">{level >= SEASONS.levels ? "Max level!" : `${into}/${SEASONS.xpPerLevel} XP to level ${level + 1}`} · XP = league points</p>
+                <div className="h-2 rounded-full bg-white/20 overflow-hidden"><div className="h-full bg-white rounded-full" style={{ width: `${level >= levels ? 100 : (into / perLevel) * 100}%` }} /></div>
+                <p className="text-[11px] text-white/80 mt-1">{level >= levels ? "Max level!" : `${into}/${perLevel} XP to ${pass ? "tier" : "level"} ${level + 1} of ${levels}`} · XP from league points, logins and quests</p>
               </div>
             </div>
             {!me.premium && <button onClick={() => setBuying("pass")} className="mt-3 w-full h-11 rounded-2xl bg-white text-slate-900 font-black text-sm">Unlock the premium track · AED {me.prices.season_pass_aed}</button>}
+            {!me.premium && pass && (
+              <button onClick={() => void gemAct(buyPassWithGems, "Premium track unlocked 🎉")} disabled={(me.gems ?? 0) < pass.passGems}
+                className="mt-2 w-full h-11 rounded-2xl bg-fuchsia-500 text-white font-black text-sm flex items-center justify-center gap-1.5 disabled:opacity-50">
+                <Gem className="w-4 h-4" /> Or unlock it for {pass.passGems} Gems (you have {(me.gems ?? 0).toLocaleString()})
+              </button>
+            )}
+            {pass && level < levels && (me.skips ?? 0) < pass.maxSkips && (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {[1, 5].filter((n) => n <= pass.maxSkips - (me.skips ?? 0)).map((n) => (
+                  <button key={n} onClick={() => void gemAct(() => buySkips(n), `Skipped ${n} tier${n > 1 ? "s" : ""} ⏩`)} disabled={(me.gems ?? 0) < n * pass.skipGems}
+                    className="h-10 rounded-2xl bg-white/15 text-white text-xs font-black flex items-center justify-center gap-1 disabled:opacity-40">
+                    ⏩ Skip {n} · <Gem className="w-3.5 h-3.5" />{n * pass.skipGems}
+                  </button>
+                ))}
+              </div>
+            )}
+            {pass && me.premium && <p className="mt-2 text-[11px] text-white/80">Premium pays back over 1,000 Gems by tier 100: enough for next season&apos;s pass.</p>}
           </section>
           {note && <p className="text-sm font-bold text-center text-emerald-700">{note}</p>}
 
           <div className="grid grid-cols-[2.5rem_1fr_1fr] gap-1.5 text-[11px] font-black text-slate-500 px-1"><span>Lvl</span><span>Free</span><span>Premium</span></div>
           <ol className="space-y-1.5">
-            {Array.from({ length: SEASONS.levels }, (_, i) => i + 1).map((l) => (
+            {Array.from({ length: levels }, (_, i) => i + 1).map((l) => (
               <li key={l} className="grid grid-cols-[2.5rem_1fr_1fr] gap-1.5 items-stretch">
                 <span className={`rounded-xl flex items-center justify-center font-black text-sm ${l <= level ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-400"}`}>{l}</span>
                 {(["free", "premium"] as const).map((t) => {
-                  const r = rewardFor(me.season!, l, t);
+                  const r = rewardAt(l, t);
+                  if (!r) return <span key={t} className="rounded-xl border border-dashed border-slate-100" />;
                   const done = claimed(l, t), reached = l <= level, locked = t === "premium" && !me.premium;
                   return (
                     <button key={t} disabled={done || !reached || locked} onClick={() => claim(l, t)}

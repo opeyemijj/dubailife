@@ -8,14 +8,14 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, Gem, Heart, Lock } from "lucide-react";
+import { ArrowLeft, Check, Gem, Gift, Heart, Lock } from "lucide-react";
 import { useRequireCitizen } from "@/lib/citizenStore";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Checkout } from "@/components/commerce/Checkout";
 import { presetFor, rosterThumb } from "@/components/avatar/roster";
 import {
   GEM_PACKS, ITEMS, KIND_ICON, KIND_LABEL, QUEST_INFO, RARITY, STARTER, buyItem, claimWeeklyQuest, itemById, loadStore,
-  loadWeeklyQuests, orderGems, orderStarter, tagStyle, timeLeft, toggleWish, wear, type StoreItem, type StoreState, type WeeklyQuest,
+  giftItem, loadFriends, loadWeeklyQuests, orderGems, orderStarter, tagStyle, timeLeft, toggleWish, wear, type Friend, type StoreItem, type StoreState, type WeeklyQuest,
 } from "@/lib/gems";
 import { gameAudio } from "@/utils/gameAudio";
 
@@ -100,7 +100,7 @@ function ShopTab({ s, now, onOpen }: { s: StoreState; now: number; onOpen: (i: S
           <div className="grid grid-cols-2 gap-2.5">{wished.map((i) => <ItemCard key={i.id} item={i} s={s} onOpen={onOpen} />)}</div>
         </section>
       )}
-      {(["tag", "title", "frame", "paint"] as const).map((kind) => (
+      {(["tag", "title", "frame", "emote", "paint"] as const).map((kind) => (
         <section key={kind}>
           <h2 className="font-black mb-2">{KIND_ICON[kind]} {KIND_LABEL[kind]} · always in stock</h2>
           <div className="grid grid-cols-2 gap-2.5">{always.filter((i) => i.kind === kind).map((i) => <ItemCard key={i.id} item={i} s={s} onOpen={onOpen} />)}</div>
@@ -122,6 +122,9 @@ function Preview({ item, look, size = "md" }: { item: StoreItem; look?: Paramete
       <img src={rosterThumb(presetFor(look ?? { gender: "woman" }))} alt="" className={`${big ? "w-24 h-24" : "w-14 h-14"} rounded-full object-cover object-top bg-slate-700`}
         style={{ boxShadow: `0 0 0 ${big ? 5 : 3}px ${item.look?.color}${item.look?.shine ? `, 0 0 20px ${item.look?.color}` : ""}` }} />
     );
+  }
+  if (item.kind === "emote") {
+    return <span className={`${big ? "text-6xl" : "text-4xl"} inline-block animate-bounce`}>{item.look?.fx ?? "✨"}</span>;
   }
   if (item.kind === "paint") {
     return <span className={`block ${big ? "w-24 h-24" : "w-14 h-14"} rounded-full border-2 border-white/30 shadow-inner`} style={{ background: `radial-gradient(circle at 30% 30%, #ffffffaa, ${item.look?.color} 45%, #00000055)` }} />;
@@ -178,6 +181,7 @@ function ItemSheet({ item, s, look, onClose, onDone, onError }: {
           <h2 className="text-2xl font-black">{item.name}</h2>
           <p className="text-sm text-white/60">
             {item.kind === "paint" ? "Choose it at any car dealer, or respray your car at the paint shop (Phone → Cars)."
+              : item.kind === "emote" ? `Your avatar does a ${item.look?.clip ?? "dance"} with ${item.look?.fx ?? "✨"} over your head, for everyone in the room to see. Use it from the 💃 button in any venue or party.`
               : item.kind === "tag" ? "Your name in this style on your profile, the top lists and Gram."
               : item.kind === "frame" ? "A ring round your picture that other players see."
               : "Shown under your name for everyone to see."}
@@ -203,6 +207,7 @@ function ItemSheet({ item, s, look, onClose, onDone, onError }: {
             ) : null}
           </div>
         )}
+        {canBuy && item.gems > 0 && <GiftPicker item={item} price={price} gems={s.gems} onDone={(t) => { onDone(t); onClose(); }} onError={onError} />}
         {!owned && (
           <button onClick={async () => { const v = await toggleWish(item.id); if (v !== null) onDone(v ? "Added to your wish list ❤️" : "Taken off your wish list."); onClose(); }}
             className="w-full h-11 rounded-2xl bg-white/5 font-bold text-sm flex items-center justify-center gap-1.5">
@@ -211,6 +216,37 @@ function ItemSheet({ item, s, look, onClose, onDone, onError }: {
         )}
         <button onClick={onClose} className="w-full text-sm font-bold text-white/50">Close</button>
       </div>
+    </div>
+  );
+}
+
+/** Send this item to a friend for Gems (F-10). */
+function GiftPicker({ item, price, gems, onDone, onError }: { item: StoreItem; price: number; gems: number; onDone: (t: string) => void; onError: (t: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [friends, setFriends] = useState<Friend[] | null>(null);
+  const [to, setTo] = useState<Friend | null>(null);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (open && !friends) void loadFriends().then(setFriends); }, [open, friends]);
+  if (!open) return <button onClick={() => setOpen(true)} className="w-full h-11 rounded-2xl bg-white/5 font-bold text-sm flex items-center justify-center gap-1.5"><Gift className="w-4 h-4" /> Send it to a friend</button>;
+  return (
+    <div className="rounded-2xl bg-white/5 p-3 space-y-2">
+      <p className="text-sm font-black">Gift {item.name} · <Gem className="inline w-3.5 h-3.5" /> {price.toLocaleString()}</p>
+      {!friends ? <p className="text-xs text-white/50">Loading your friends…</p> : !friends.length ? <p className="text-xs text-white/50">Add friends first: gifts go to friends only.</p> : (
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {friends.map((f) => (
+            <button key={f.id} onClick={() => setTo(f)} aria-pressed={to?.id === f.id}
+              className={`shrink-0 flex flex-col items-center gap-1 rounded-xl p-1.5 w-16 ${to?.id === f.id ? "bg-fuchsia-500/30 ring-2 ring-fuchsia-400" : ""}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={rosterThumb(presetFor(f.look ?? { gender: "woman" }))} alt="" className="w-10 h-10 rounded-full object-cover object-top bg-slate-700" />
+              <span className="text-[10px] font-bold truncate w-full text-center">@{f.username}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {to && <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 80))} placeholder={`A note for @${to.username} (optional)`} className="w-full h-10 rounded-xl bg-white text-zinc-900 px-3 text-sm outline-none" />}
+      <button disabled={!to || busy || gems < price} onClick={async () => { setBusy(true); const e = await giftItem(item.id, to!.id, note); setBusy(false); if (e) onError(e); else { gameAudio.playCoinSound(); onDone(`Sent to @${to!.username} 🎁`); } }}
+        className="w-full h-11 rounded-2xl bg-fuchsia-500 font-black text-sm disabled:opacity-40">{to ? `Send to @${to.username}` : "Choose a friend"}</button>
     </div>
   );
 }
