@@ -10,7 +10,8 @@
 // Like every scene here, it moves three.js objects (and the camera) frame by frame, outside React's render.
 /* eslint-disable react-hooks/immutability */
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
+import { dropBody, putBody, separate, stepClear } from "@/lib/crowd";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -350,14 +351,18 @@ function Locals({ from, to }: { from: number; to: number }) {
 }
 function LocalWalker({ x, z0, span, speed, phase, look }: { x: number; z0: number; span: number; speed: number; phase: number; look: AvatarLookProps }) {
   const g = useRef<THREE.Group>(null);
+  const id = useId();
+  useEffect(() => () => dropBody(id), [id]);
   useFrame(({ clock }) => {
     const o = g.current;
     if (!o) return;
-    // Back and forth along their stretch of pavement, turning at each end.
+    // Back and forth along their stretch of pavement, turning at each end; round anyone in their way.
     const t = (clock.elapsedTime * speed) / span + phase;
     const f = t % 2, along = f < 1 ? f : 2 - f;
-    o.position.z = z0 - along * span;
+    const [px, pz] = separate(id, x, z0 - along * span);
+    o.position.x = px; o.position.z = pz;
     o.rotation.y = f < 1 ? Math.PI : 0;
+    putBody(id, px, pz);
   });
   return (
     <group ref={g} position={[x, 0.17, z0]}>
@@ -374,6 +379,8 @@ function LocalWalker({ x, z0, span, speed, phase, look }: { x: number; z0: numbe
 function Walker({ peer }: { peer: Peer }) {
   const g = useRef<THREE.Group>(null);
   const [moving, setMoving] = useState(false);
+  const id = `peer:${peer.userId}`;
+  useEffect(() => () => dropBody(id), [id]);
   useFrame((_, dt) => {
     const o = g.current;
     if (!o) return;
@@ -381,9 +388,12 @@ function Walker({ peer }: { peer: Peer }) {
     if (d > 0.05) {
       const step = d > 30 ? d : Math.min(d, (peer.animation === "run" ? RUN : WALK) * 1.1 * dt);
       o.position.x += (dx / d) * step; o.position.z += (dz / d) * step;
+      // Round anyone in the way, not through them.
+      if (step < d) { const [sx, sz] = separate(id, o.position.x, o.position.z); o.position.x = sx; o.position.z = sz; }
       o.rotation.y = Math.atan2(dx, dz);
       if (!moving) setMoving(true);
     } else if (moving) setMoving(false);
+    putBody(id, o.position.x, o.position.z);
   });
   return (
     <group ref={g} position={[peer.x, 0.17, peer.z]}>
@@ -408,6 +418,7 @@ function Me({ look, dirty, controls, run, auto, start, limits, onMove, onNear, d
 }) {
   const g = useRef<THREE.Group>(null);
   const pos = useRef({ x: start[0], z: start[1], yaw: Math.PI });
+  useEffect(() => () => dropBody("me"), []);
   const vel = useRef({ x: 0, z: 0 });
   const [anim, setAnim] = useState<AvatarAnimation>("idle");
   const keys = useRef(new Set<string>());
@@ -480,8 +491,10 @@ function Me({ look, dirty, controls, run, auto, start, limits, onMove, onNear, d
     const moving = Math.hypot(vx, vz) > 0.02;
 
     const ox = P.x, oz = P.z;
-    P.x = THREE.MathUtils.clamp(P.x + vx * dt, -STREET_LIMIT_X, STREET_LIMIT_X);
-    P.z = THREE.MathUtils.clamp(P.z + vz * dt, limits[1], limits[0]);
+    // Along the street, and round anyone on the pavement rather than through them.
+    [P.x, P.z] = stepClear("me", ox, oz, THREE.MathUtils.clamp(P.x + vx * dt, -STREET_LIMIT_X, STREET_LIMIT_X), THREE.MathUtils.clamp(P.z + vz * dt, limits[1], limits[0]),
+      (x, z) => Math.abs(x) <= STREET_LIMIT_X && z >= limits[1] && z <= limits[0]);
+    putBody("me", P.x, P.z);
     if (moving) {
       const want = Math.atan2(vx, vz);
       let diff = Math.atan2(Math.sin(want - P.yaw), Math.cos(want - P.yaw));

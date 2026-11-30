@@ -170,6 +170,11 @@ function Scene({ live, controls, keys, look, snap, active }: {
         const ref = guardRefs.current[s.guards.indexOf(g)];
         if (ref) { ref.position.set(g.x, 0, g.z); ref.rotation.y = g.face; }
       }
+      // Guards are solid: walk into one and you're pushed aside, not through them.
+      for (const g of s.guards) {
+        const dx = s.x - g.x, dz = s.z - g.z, d = Math.hypot(dx, dz), min = R + 0.3;
+        if (d < min && d > 1e-3) { const px = g.x + (dx / d) * min, pz = g.z + (dz / d) * min; if (!blocked(px, pz)) { s.x = px; s.z = pz; } }
+      }
       // Spotted: fills faster up close; drains when you're out of sight.
       const nearest = Math.min(...s.guards.map((g) => (g.sees ? Math.hypot(s.x - g.x, s.z - g.z) : 99)));
       s.spotted = seen ? Math.min(1, s.spotted + dt * (1.1 + (RANGE - nearest) * 0.35)) : Math.max(0, s.spotted - dt * 0.5);

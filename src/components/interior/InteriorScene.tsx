@@ -9,7 +9,8 @@ import { InteriorEye } from "./viewContext";
 import { Flies } from "@/components/avatar/Flies";
 import { VenueLuxury } from "./VenueLuxury";
 import { canvasQuality } from "@/lib/device";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
+import { dropBody, putBody, separate, stepClear } from "@/lib/crowd";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -441,6 +442,23 @@ function LabelTracker({ labels, nodes, follow }: { labels: Label[]; nodes: React
   return null;
 }
 
+/** Someone who stands still (staff, shoppers): in the way, like anyone else. */
+function StillBody({ at }: { at: [number, number] }) {
+  const id = useId();
+  useEffect(() => { putBody(id, at[0], at[1]); return () => dropBody(id); }, [id, at[0], at[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
+/** Someone walking (a host, another player, a Local): where they are, and pushed round anyone they'd walk into. */
+function useWalkingBody() {
+  const id = useId();
+  useEffect(() => () => dropBody(id), [id]);
+  return (g: THREE.Object3D, walking: boolean) => {
+    if (walking) { const [x, z] = separate(id, g.position.x, g.position.z); g.position.set(x, g.position.y, z); }
+    putBody(id, g.position.x, g.position.z);
+  };
+}
+
 /** Turns smoothly toward a heading, the short way round. */
 function turnToward(g: THREE.Object3D, heading: number, dt: number) {
   const delta = Math.atan2(Math.sin(heading - g.rotation.y), Math.cos(heading - g.rotation.y));
@@ -471,6 +489,7 @@ function Host({ preset, from, stand, face, delay, onPlaced, onGone }: { preset: 
   const [phase, setPhase] = useState<HostPhase>("wait");
   // The frame loop reads and advances the phase; state mirrors it for rendering.
   const live = useRef<{ phase: HostPhase; since: number | null }>({ phase: "wait", since: null });
+  const body = useWalkingBody();
 
   useFrame((state, dt) => {
     const g = group.current;
@@ -493,6 +512,7 @@ function Host({ preset, from, stand, face, delay, onPlaced, onGone }: { preset: 
         break;
       case "out": if (stepToward(g, from, dt)) { go("gone"); onGone(); } break;
     }
+    if (l.phase === "in" || l.phase === "out" || l.phase === "present" || l.phase === "cheer") body(g, l.phase === "in" || l.phase === "out");
   });
 
   const carrying = phase === "in" || phase === "present";
@@ -659,11 +679,13 @@ function RemotePeer({ peer, follow, followKey, onClick, ring = "#38bdf8", carryi
   const group = useRef<THREE.Group>(null);
   const [walking, setWalking] = useState(false);
   const moving = useRef(false);
+  const body = useWalkingBody();
   useFollowable(follow, followKey, group);
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
     const there = stepToward(g, [peer.x, peer.z], dt);
+    body(g, !there);
     if (there && peer.face !== undefined) turnToward(g, peer.face, dt);
     if (moving.current === there) { moving.current = !there; setWalking(!there); }
   });
@@ -693,6 +715,9 @@ function RemotePeer({ peer, follow, followKey, onClick, ring = "#38bdf8", carryi
     </group>
   );
 }
+
+/** You, in the crowd (lib/crowd). */
+const ME = "me";
 
 /** Moves the citizen toward the walk target; reports arrival once. */
 function Player({
@@ -752,6 +777,8 @@ function Player({
   const [actionAnim, setActionAnim] = useState<AvatarAnimation | null>(null);
   const lastReport = useRef({ t: 0, moving: false });
   const lastAutoReport = useRef({ t: 0 });
+  const blockedFor = useRef(0);
+  useEffect(() => () => dropBody(ME), []);
 
   useEffect(() => {
     const onRoomAction = (ev: Event) => {
@@ -821,10 +848,11 @@ function Player({
         if (bounds && (Math.abs(x) > bounds[0] / 2 - 0.35 || Math.abs(z) > bounds[1] / 2 - 0.35)) return false;
         return !obstacles.some(([ox, oz, r]) => Math.hypot(x - ox, z - oz) < r);
       };
-      const nx = g.position.x + vx * dt, nz = g.position.z + vz * dt;
-      if (free(nx, nz)) { g.position.x = nx; g.position.z = nz; }
-      else if (free(nx, g.position.z)) g.position.x = nx;   // slide along it
-      else if (free(g.position.x, nz)) g.position.z = nz;
+      const x0 = g.position.x, z0 = g.position.z, nx = x0 + vx * dt, nz = z0 + vz * dt;
+      // Walls and furniture slide you along them; people you step round (or stop at).
+      const to: [number, number] = free(nx, nz) ? [nx, nz] : free(nx, z0) ? [nx, z0] : free(x0, nz) ? [x0, nz] : [x0, z0];
+      [g.position.x, g.position.z] = stepClear(ME, x0, z0, to[0], to[1], free);
+      putBody(ME, g.position.x, g.position.z);
       turnToward(g, Math.atan2(vx, vz), dt);
       if (steer !== "walk") setSteer("walk");
       const now = performance.now();
@@ -855,9 +883,22 @@ function Player({
     }
     const speed = t.anim === "angry_walk" ? WALK_SPEED * 1.35 : WALK_SPEED;
     const step = Math.min(dist, speed * dt);
-    g.position.x += (dx / dist) * step;
-    g.position.z += (dz / dist) * step;
+    const x0 = g.position.x, z0 = g.position.z;
+    [g.position.x, g.position.z] = stepClear(ME, x0, z0, x0 + (dx / dist) * step, z0 + (dz / dist) * step);
+    putBody(ME, g.position.x, g.position.z);
     turnToward(g, Math.atan2(dx, dz), dt);
+    // Someone's standing where you're going (or won't let you by): stop beside them rather than walk through.
+    if (g.position.x === x0 && g.position.z === z0) {
+      blockedFor.current += dt;
+      if (dist < 0.9 || blockedFor.current > 2.5) {
+        blockedFor.current = 0;
+        target.current = null;
+        setArrivedKey(t.key);
+        onArrive(t.key);
+        onAutoWalkStep?.(g.position.x, g.position.z, g.rotation.y, false, t.anim);
+        return;
+      }
+    } else blockedFor.current = 0;
     const now = performance.now();
     if (now - lastAutoReport.current.t > 160) {
       lastAutoReport.current.t = now;
@@ -1036,6 +1077,8 @@ export function InteriorScene({
           <CitizenAvatar look={{ gender: venue.staff.gender, preset: venue.staff.preset }} animation={staffAnimation} />
         </Suspense>
       </group>
+      <StillBody at={plan.staff.position as [number, number]} />
+      {shoppers.map((s, i) => <StillBody key={`b${i}`} at={[s.position[0], s.position[1]]} />)}
       {shoppers.map((s, i) => (
         <Suspense key={i} fallback={null}>
           <CitizenAvatar look={{ gender: s.gender, preset: s.preset }} animation="idle" position={[s.position[0], 0, s.position[1]]} rotation={[0, s.position[2], 0]} />

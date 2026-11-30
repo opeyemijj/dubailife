@@ -1,5 +1,6 @@
 "use client";
 
+import { PERSON_R, dropBody, putBody, separate, stepClear } from "@/lib/crowd";
 import { Ceiling, type CeilingHole } from "@/components/interior/Ceiling";
 import { Flies } from "@/components/avatar/Flies";
 import { PartyDecor } from "@/components/invite/PartyDecor";
@@ -193,6 +194,8 @@ export interface Person {
 }
 
 type LabelNodes = React.RefObject<Map<string, HTMLDivElement>>;
+/** You, in the crowd (lib/crowd). */
+const ME = "me";
 
 /** Someone in the room, tappable, with their name tag kept over their head. */
 /** The time now (ms), for tap markers. */
@@ -200,6 +203,8 @@ const nowMs = () => performance.now();
 
 function PersonAvatar({ p, id, labels }: { p: Person; id: string; labels: LabelNodes }) {
   const group = useRef<THREE.Group>(null);
+  const bodyId = `person:${id}`;
+  useEffect(() => () => dropBody(bodyId), [bodyId]);
   const cradleRig = useCradleRig();
   // Where they first appear; after that they move live (below).
   const [initial] = useState(p.position);
@@ -217,10 +222,13 @@ function PersonAvatar({ p, id, labels }: { p: Person; id: string; labels: LabelN
       g.position.z += (dz / dist) * step;
       g.rotation.y = Math.atan2(dx, dz);
       if (!moving && dist > 0.15) setMoving(true);
+      // Walking: round anyone in the way, not through them.
+      if (step < dist) { const [sx, sz] = separate(bodyId, g.position.x, g.position.z, PERSON_R * (p.scale ?? 1)); g.position.x = sx; g.position.z = sz; }
     } else {
       if (moving) setMoving(false);
       g.rotation.y += ((p.rotation ?? g.rotation.y) - g.rotation.y) * Math.min(1, dt * 6);
     }
+    putBody(bodyId, g.position.x, g.position.z, PERSON_R * (p.scale ?? 1));
     // On a seat: raised to it once they've stopped (on the floor while walking).
     g.position.y = dist > 0.15 ? 0 : p.position[1];
     const v = new THREE.Vector3();
@@ -1762,6 +1770,8 @@ function RoomScene({
   // Steering with the stick right now, and when the room was last told where I am.
   const steering = useRef(false);
   const stickVel = useRef({ x: 0, z: 0 });
+  const blockedFor = useRef(0);
+  useEffect(() => () => dropBody(ME), []);
   const lastSteerReport = useRef(0);
   const poseRef = useRef(pose);
   useEffect(() => { poseRef.current = pose; }, [pose]);
@@ -1908,6 +1918,8 @@ function RoomScene({
 
   // Smooth frame locomotion update
   useFrame(({ camera }, dt) => {
+    // Where I am, for everyone else in the room to keep clear of.
+    if (!steering.current && !walkTarget) putBody(ME, pose.position[0], pose.position[2]);
     // The stick: steer the way it points (relative to the camera); blocked by furniture or a wall, slide along it.
     const sx = stick?.current.x ?? 0, sy = stick?.current.y ?? 0, mag = Math.min(1, Math.hypot(sx, sy));
     let targetVx = 0, targetVz = 0;
@@ -1946,13 +1958,17 @@ function RoomScene({
       // speed without stepping through a wall; a long hitch (a tab switch) is cut short.
       const span = Math.min(dt, 0.25), n = Math.max(1, Math.ceil(span / 0.04)), h = span / n;
       let px = cx, pz = cz;
+      const ok = (x: number, z: number) => walkable(nav, x, z);
       for (let k = 0; k < n; k++) {
         const nx = px + vx * h, nz = pz + vz * h;
-        if (walkable(nav, nx, nz)) { px = nx; pz = nz; }
-        else if (walkable(nav, nx, pz)) px = nx;
-        else if (walkable(nav, px, nz)) pz = nz;
-        else break;
+        // Walls and furniture slide you along them; people you step round, or stop at.
+        const c: [number, number] | null = ok(nx, nz) ? [nx, nz] : ok(nx, pz) ? [nx, pz] : ok(px, nz) ? [px, nz] : null;
+        if (!c) break;
+        const [qx, qz] = stepClear(ME, px, pz, c[0], c[1], ok);
+        if (qx === px && qz === pz) break;
+        px = qx; pz = qz;
       }
+      putBody(ME, px, pz);
       const want = Math.atan2(vx, vz);
       const diff = Math.atan2(Math.sin(want - pose.yaw), Math.cos(want - pose.yaw));
       const yaw = pose.yaw + diff * Math.min(1, dt * 12);
@@ -2041,8 +2057,14 @@ function RoomScene({
         const jog = left > 9;
         const walkSpeed = jog ? HOME_JOG : HOME_WALK;
         const step = Math.min(dist, Math.min(dt, 0.25) * walkSpeed);
-        const nextX = curX + (dx / dist) * step;
-        const nextZ = curZ + (dz / dist) * step;
+        const [nextX, nextZ] = stepClear(ME, curX, curZ, curX + (dx / dist) * step, curZ + (dz / dist) * step);
+        putBody(ME, nextX, nextZ);
+        // Someone's in the way: wait a moment for them to move; standing where you're going, or still there after a
+        // while, stop beside them (the route ends here) rather than walk through.
+        if (nextX === curX && nextZ === curZ && step > 0) {
+          blockedFor.current += dt;
+          if (left < 0.9 || blockedFor.current > 2.5) { blockedFor.current = 0; routeRef.current.points = [[curX, curZ]]; }
+        } else blockedFor.current = 0;
 
         setPose({ position: [nextX, 0, nextZ], yaw: newYaw });
         const gait = jog ? "run" : "walk";
