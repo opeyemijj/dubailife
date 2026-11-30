@@ -2540,7 +2540,17 @@
     "receivedPerDay": 3,
     "shieldCap": 3,
     "shieldEveryHours": 24,
-    "friendsOnly": true
+    "friendsOnly": true,
+    "sneak": {
+      "_note": "The 3D sneak-in game (src/components/crash3d/SneakIn.tsx): guards = baseGuards + the friend's shields (max maxGuards); the server needs at least minSeconds for a run and pays favorAed per party favour picked up (at most maxFavors).",
+      "baseGuards": 2,
+      "maxGuards": 5,
+      "seconds": 90,
+      "minSeconds": 6,
+      "favorAed": 2000,
+      "maxFavors": 6,
+      "attemptsPerTargetPerDay": 1
+    }
   },
   "cafe": {
     "board": {

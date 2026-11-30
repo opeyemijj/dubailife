@@ -4,38 +4,24 @@
 // AED (2% of their cash, capped). A shield blocks it; you get one back every day, up to 3. The crashed friend sees who did
 // it and can crash back.
 
-import { sendPushNotification } from "@/lib/push/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCitizen } from "@/lib/citizenStore";
 import { POPUP, usePopupTurn } from "@/lib/popups";
 import { ModalPortal } from "@/components/ui/modal-portal";
-import { CRASH, crashPlayer, loadCrashes, seenCrashes, type MyCrashes } from "@/lib/playloops";
+import { loadCrashes, seenCrashes, type MyCrashes } from "@/lib/playloops";
+import { SneakIn } from "@/components/crash3d/SneakIn";
 import { gameAudio } from "@/utils/gameAudio";
 
 export function CrashButton({ id, username }: { id: string; username: string }) {
-  const me = useCitizen().citizen?.username ?? "someone";
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const go = async () => {
-    if (!window.confirm(`Crash @${username}'s party? If they have no shield up, you take ${CRASH.pctOfCash}% of their cash (up to AED ${CRASH.maxAed.toLocaleString()}). They'll see it was you.`)) return;
-    setBusy(true);
-    const r = await crashPlayer(id);
-    setBusy(false);
-    if (r.error || !r.data) return setMsg({ ok: false, text: r.error ?? "Couldn't crash it." });
-    gameAudio.playCoinSound();
-    void sendPushNotification(id, { title: r.data.shielded ? "🛡️ Your shield blocked a party crash" : "🥧 Your party got crashed!",
-      body: r.data.shielded ? `@${me} tried to crash your party. Your security turned them away.` : `@${me} crashed your party${r.data.amount ? ` and took AED ${r.data.amount.toLocaleString()}` : ""}. Crash back?`,
-      url: `/u/${me}`, tag: `eng-crash-${me}` });
-    setMsg(r.data.shielded ? { ok: false, text: `🛡️ @${username}'s security turned you away. Their shield blocked it.` }
-      : { ok: true, text: r.data.amount > 0 ? `🎉 You crashed @${username}'s party and took AED ${r.data.amount.toLocaleString()}!` : `🎉 You crashed @${username}'s party, but their wallet was empty.` });
-  };
+  const [open, setOpen] = useState(false);
   return (
     <div className="pt-1 space-y-1.5">
-      <button onClick={() => void go()} disabled={busy} className="w-full h-11 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 text-white font-black text-sm disabled:opacity-60">
+      <button onClick={() => { gameAudio.playClickSound(); setOpen(true); }} className="w-full h-11 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 text-white font-black text-sm">
         🥧 Crash their party
       </button>
-      {msg && <p className={`text-xs font-bold ${msg.ok ? "text-emerald-300" : "text-amber-200"}`}>{msg.text}</p>}
+      {/* The sneak-in game (src/components/crash3d/SneakIn.tsx). */}
+      {open && <SneakIn targetId={id} targetName={username} onClose={() => setOpen(false)} />}
     </div>
   );
 }
