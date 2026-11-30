@@ -3,12 +3,14 @@
 // On the café board: the café race (GH-13: 5 players race to serve 10 orders in a day; the first three win Gems) and,
 // while one is on, the café event track (GH-11: rewards for orders served during the event).
 
+import { useMoney } from "@/lib/money";
 import { useCallback, useEffect, useState } from "react";
 import { itemById, timeLeft } from "@/lib/gems";
 import { CAFE_RACE, claimCafeEvent, claimCafeRace, joinCafeRace, loadCafeEvent, loadCafeRace, type CafeEvent, type CafeRace } from "@/lib/playloops";
 import { gameAudio } from "@/utils/gameAudio";
 
 export function CafeExtras({ say, ordersDone }: { say: (ok: boolean, t: string) => void; ordersDone: number }) {
+  const money = useMoney();
   const [race, setRace] = useState<CafeRace | null | undefined>(undefined);
   const [ev, setEv] = useState<CafeEvent | null>(null);
   const [now, setNow] = useState(0);
@@ -32,7 +34,7 @@ export function CafeExtras({ say, ordersDone }: { say: (ok: boolean, t: string) 
               return (
                 <button key={k} disabled={!ready || got} onClick={async () => { const r = await claimCafeEvent(ev.id, k); if (r.error) say(false, r.error); else { gameAudio.playCoinSound(); say(true, "Event reward collected 🎉"); void load(); } }}
                   className={`rounded-xl p-1.5 text-[10px] font-black text-center ${got ? "bg-emerald-500/30" : ready ? "bg-amber-400 text-zinc-950 animate-pulse" : "bg-black/20 text-white/60"}`}>
-                  {m.orders} orders<br />{got ? "✓" : "gems" in m && m.gems ? `${m.gems} 💎` : itemById("item" in m ? m.item : "")?.name ?? "🎁"}
+                  {m.orders} orders<br />{got ? "✓" : "gems" in m && m.gems ? `${money(m.gems)}` : itemById("item" in m ? m.item : "")?.name ?? "🎁"}
                 </button>
               );
             })}
@@ -42,7 +44,7 @@ export function CafeExtras({ say, ordersDone }: { say: (ok: boolean, t: string) 
       <section className="rounded-2xl bg-white/[0.06] p-3 space-y-2">
         {race === undefined ? null : !race || Date.parse(race.endsAt) < now && !(place && !race.mine.claimed) ? (
           <div className="flex items-center gap-3">
-            <p className="flex-1 text-sm"><b>🏁 Café race:</b> {CAFE_RACE.size} players race to serve {CAFE_RACE.target} orders within a day. Top 3 win {CAFE_RACE.prizes.join(" / ")} Gems.</p>
+            <p className="flex-1 text-sm"><b>🏁 Café race:</b> {CAFE_RACE.size} players race to serve {CAFE_RACE.target} orders within a day. Top 3 win {CAFE_RACE.prizes.map((x) => money(x)).join(" / ")}.</p>
             <button onClick={async () => { const r = await joinCafeRace(); if (r.error) say(false, r.error); else { gameAudio.playConfirmSound(); setRace(r.data); } }} className="h-10 px-4 rounded-full bg-amber-400 text-zinc-950 font-black text-sm">Race</button>
           </div>
         ) : (
@@ -57,8 +59,8 @@ export function CafeExtras({ say, ordersDone }: { say: (ok: boolean, t: string) 
             ))}
             {race.racers.length < CAFE_RACE.size && <p className="text-[11px] text-white/50">Waiting for more racers to join…</p>}
             {place && !race.mine.claimed && place <= race.prizes.length && (
-              <button onClick={async () => { const r = await claimCafeRace(); if (r.error) say(false, r.error); else { gameAudio.playCoinSound(); say(true, `+${r.data} Gems for #${place}!`); void load(); } }}
-                className="w-full h-10 rounded-xl bg-emerald-500 text-zinc-950 font-black text-sm">You came #{place}! Collect {race.prizes[place - 1]} Gems</button>
+              <button onClick={async () => { const r = await claimCafeRace(); if (r.error) say(false, r.error); else { gameAudio.playCoinSound(); say(true, `+${money(r.data ?? 0)} for #${place}!`); void load(); } }}
+                className="w-full h-10 rounded-xl bg-emerald-500 text-zinc-950 font-black text-sm">You came #{place}! Collect {money(race.prizes[place - 1])}</button>
             )}
           </>
         )}

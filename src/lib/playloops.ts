@@ -19,7 +19,8 @@ export const ENERGY = ENG.energy;
 
 const ERRORS: Record<string, string> = {
   not_enough_energy: "Out of energy. It refills over time, or ask friends for some.",
-  not_enough_gems: "Not enough Gems.",
+  not_enough_gems: "Not enough money.",
+  not_enough_aed: "Not enough money in your wallet.",
   not_enough_stars: "Not enough stars yet. Serve more orders.",
   not_made: "Make the items on the board first.",
   not_open: "That order is gone.",
@@ -172,7 +173,7 @@ Object.assign(ERRORS, {
   sold_out: "Sold out: every one of these has an owner.",
   not_tradeable: "That can't change hands yet (items must be yours for 24 hours, and rewards can't be traded).",
   already_listed: "It's already for sale.",
-  invalid_price: "Choose a price between 10 and 100,000 Gems.",
+  invalid_price: "Choose a price between AED 100k and AED 1B.",
   own_listing: "That's your own listing.",
   invalid_colour: "Pick the colours again.",
   too_many_pending: "You have 3 designs waiting for review already.",

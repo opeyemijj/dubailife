@@ -4,6 +4,7 @@
 // their members' points (crew wars: the top 3 crews' members collect Gems after the week), and build a landmark together
 // with energy (milestone rewards for everyone in the crew).
 
+import { useMoney } from "@/lib/money";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Send } from "lucide-react";
@@ -47,6 +48,7 @@ export default function CrewsPage() {
 }
 
 function NoCrew({ say, reload }: { say: (ok: boolean, t: string) => void; reload: () => void }) {
+  const money = useMoney();
   const [list, setList] = useState<CrewRow[] | null>(null);
   const [q, setQ] = useState("");
   const [name, setName] = useState("");
@@ -57,7 +59,7 @@ function NoCrew({ say, reload }: { say: (ok: boolean, t: string) => void; reload
     <div className="space-y-4">
       <section className="rounded-3xl bg-gradient-to-br from-indigo-500 to-violet-700 p-4">
         <p className="font-black text-lg">Play together, win together</p>
-        <p className="text-sm text-white/85">Crews of up to {CREWS.maxMembers}: a crew chat, a weekly build you finish together, and weekly crew wars. The top 3 crews&apos; members win {CREWS.warPrizes.join(", ")} Gems.</p>
+        <p className="text-sm text-white/85">Crews of up to {CREWS.maxMembers}: a crew chat, a weekly build you finish together, and weekly crew wars. The top 3 crews&apos; members win {CREWS.warPrizes.map((x) => money(x)).join(", ")}.</p>
       </section>
       <section className="space-y-2">
         <h2 className="font-black">Join a crew</h2>
@@ -85,9 +87,10 @@ function NoCrew({ say, reload }: { say: (ok: boolean, t: string) => void; reload
 }
 
 function CrewView({ crew, me, say, reload }: { crew: MyCrew; me: string; say: (ok: boolean, t: string) => void; reload: () => void }) {
+  const money = useMoney();
   const [msg, setMsg] = useState("");
   const top = crew.build.milestones.at(-1)?.energy ?? 1;
-  const claim = async (what: string) => { const r = await crewClaim(what); if (r.error) say(false, r.error); else { gameAudio.playCoinSound(); say(true, `+${r.data} Gems`); reload(); } };
+  const claim = async (what: string) => { const r = await crewClaim(what); if (r.error) say(false, r.error); else { gameAudio.playCoinSound(); say(true, `+${money(r.data ?? 0)}`); reload(); } };
   const lastPrize = crew.lastWar && crew.lastWar.rank <= CREWS.warPrizes.length ? CREWS.warPrizes[crew.lastWar.rank - 1] : null;
   return (
     <div className="space-y-4">
@@ -101,7 +104,7 @@ function CrewView({ crew, me, say, reload }: { crew: MyCrew; me: string; say: (o
       </section>
 
       {lastPrize && !crew.lastWar!.claimed && (
-        <button onClick={() => void claim("war")} className="w-full rounded-2xl bg-amber-400 text-zinc-950 p-3 font-black animate-pulse">Last week your crew finished #{crew.lastWar!.rank}! Collect {lastPrize} Gems</button>
+        <button onClick={() => void claim("war")} className="w-full rounded-2xl bg-amber-400 text-zinc-950 p-3 font-black animate-pulse">Last week your crew finished #{crew.lastWar!.rank}! Collect {money(lastPrize)}</button>
       )}
 
       <section className="rounded-3xl bg-white/[0.06] p-4 space-y-2">
@@ -113,7 +116,7 @@ function CrewView({ crew, me, say, reload }: { crew: MyCrew; me: string; say: (o
             return (
               <button key={k} disabled={!reached || got} onClick={() => void claim(`build:${k}`)}
                 className={`rounded-xl p-1.5 text-center text-[10px] font-black ${got ? "bg-emerald-500/20 text-emerald-300" : reached ? "bg-amber-400 text-zinc-950 animate-pulse" : "bg-white/5 text-white/40"}`}>
-                {m.energy} ⚡<br />{got ? "✓" : `+${m.gems} 💎`}
+                {m.energy} ⚡<br />{got ? "✓" : `+${money(m.gems)}`}
               </button>
             );
           })}

@@ -5,10 +5,11 @@
 // (Uncle Omar's café and the Marina's gossip) and renovate the café. Energy, orders and rewards are the server's; the board
 // is saved as you play.
 
+import { useMoney } from "@/lib/money";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Gem, Star, Zap } from "lucide-react";
+import { ArrowLeft, Star, Zap } from "lucide-react";
 import { useRequireCitizen } from "@/lib/citizenStore";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Checkout } from "@/components/commerce/Checkout";
@@ -33,6 +34,7 @@ export default function CafeRoute() {
 }
 
 function CafePage() {
+  const money = useMoney();
   const { citizen } = useRequireCitizen();
   const params = useSearchParams();
   const helpId = Number(params.get("help")) || null;
@@ -117,7 +119,7 @@ function CafePage() {
     if (g?.k !== "gen") return;
     const mins = Math.max(1, Math.ceil((g.readyAt - clock()) / 60_000));
     const price = Math.ceil(mins / 10) * CAFE.skipGemsPer10Min;
-    if (!window.confirm(`The ${CAFE.chains[g.chain].generator.toLowerCase()} is recharging (${mins} min). Skip it for ${price} Gem${price === 1 ? "" : "s"}?`)) return;
+    if (!window.confirm(`The ${CAFE.chains[g.chain].generator.toLowerCase()} is recharging (${mins} min). Skip it for ${money(price)}?`)) return;
     const r = await cafeBuy("skip", mins);
     if (r.error) return say(false, r.error);
     setBoard((b) => b && ({ ...b, cells: b.cells.map((c, j) => (j === i && c?.k === "gen" ? { ...c, readyAt: 0, charges: CAFE.generatorCharges } : c)) }));
@@ -130,7 +132,7 @@ function CafePage() {
     if (c?.k === "gen") return tapGenerator(i);
     if (c?.k === "bubble") {
       const price = c.level * CAFE.bubble.gemsPerLevel;
-      if (!window.confirm(`${itemName(c.chain, c.level)} in a bubble: keep it for ${price} Gems? (It pops in ${Math.max(0, Math.ceil((c.until - now) / 1000))}s.)`)) return;
+      if (!window.confirm(`${itemName(c.chain, c.level)} in a bubble: keep it for ${money(price)}? (It pops in ${Math.max(0, Math.ceil((c.until - now) / 1000))}s.)`)) return;
       const r = await cafeBuy("bubble", c.level);
       if (r.error) return say(false, r.error);
       setBoard((b) => b && ({ ...b, cells: b.cells.map((x, j) => (j === i && x?.k === "bubble" ? { k: "item", chain: x.chain, level: x.level } : x)) }));
@@ -211,7 +213,7 @@ function CafePage() {
   const ask = async () => {
     const r = await askForEnergy();
     if (r.error || !r.data) return say(false, r.error ?? "Couldn't ask.");
-    openWhatsApp(`I'm out of energy at my karak café in Dubai Life ☕ Tap to send me ${HELP.energyPerHelp} (you get Gems for helping): ${SITE.url}/cafe?help=${r.data}\nNot playing yet? Join here:`, citizen?.username ?? "");
+    openWhatsApp(`I'm out of energy at my karak café in Dubai Life ☕ Tap to send me ${HELP.energyPerHelp} (you get paid for helping): ${SITE.url}/cafe?help=${r.data}\nNot playing yet? Join here:`, citizen?.username ?? "");
   };
 
   const energyLeft = useMemo(() => {
@@ -276,7 +278,7 @@ function CafePage() {
                   {c?.k === "gen" ? <span className={recharging ? "opacity-40" : ""}>{CAFE.chains[c.chain].icons[2]}</span> : c ? itemIcon(c.chain, c.level) : null}
                   {c?.k === "gen" && <span className="absolute bottom-0.5 inset-x-0 text-[8px] font-black text-orange-100">{recharging ? `${Math.ceil((c.readyAt - now) / 60_000)}m` : `⚡${c.charges}`}</span>}
                   {c?.k === "item" && <span className="absolute top-0.5 right-1 text-[8px] font-black text-white/60">{c.level}</span>}
-                  {c?.k === "bubble" && <span className="absolute bottom-0.5 inset-x-0 text-[8px] font-black text-sky-100">💎{c.level * CAFE.bubble.gemsPerLevel}</span>}
+                  {c?.k === "bubble" && <span className="absolute bottom-0.5 inset-x-0 text-[8px] font-black text-sky-100">{money(c.level * CAFE.bubble.gemsPerLevel)}</span>}
                 </button>
               );
             })}
@@ -291,7 +293,7 @@ function CafePage() {
           <div className="rounded-2xl bg-white/5 p-2">
             <div className="flex items-center justify-between mb-1">
               <p className="text-xs font-black text-white/60">📦 Storage · {board.store.length}/{cafe.slots}</p>
-              {cafe.slots < CAFE.maxSlots && <button onClick={async () => { const r = await cafeBuy("slot", 1); if (r.error) say(false, r.error); else { say(true, "Extra slot added"); void load(); } }} className="text-[11px] font-black text-fuchsia-300 flex items-center gap-1">+1 slot · <Gem className="w-3 h-3" />{CAFE.slotGems}</button>}
+              {cafe.slots < CAFE.maxSlots && <button onClick={async () => { const r = await cafeBuy("slot", 1); if (r.error) say(false, r.error); else { say(true, "Extra slot added"); void load(); } }} className="text-[11px] font-black text-fuchsia-300 flex items-center gap-1">+1 slot · {money(CAFE.slotGems)}</button>}
             </div>
             <div className="flex gap-1.5 flex-wrap">
               {board.store.length === 0 && <p className="text-[11px] text-white/40">Select an item and tap Store to keep it for later.</p>}
@@ -306,8 +308,8 @@ function CafePage() {
               <p className="text-[11px] text-white/85">Each friend who taps your link sends you {HELP.energyPerHelp}.</p>
             </button>
             <button onClick={() => cafe.piggy >= CAFE.piggy.minToBreak && !cafe.piggyPending && setPiggyBuy(true)} className="rounded-2xl bg-pink-500/20 border border-pink-300/30 p-3 text-left">
-              <p className="font-black text-sm">🐷 Piggy bank · {cafe.piggy} Gems</p>
-              <p className="text-[11px] text-white/70">{cafe.piggyPending ? "Waiting for your payment." : cafe.piggy >= CAFE.piggy.minToBreak ? `Break it for AED ${CAFE.piggy.priceAed} and keep them all.` : `Fills ${CAFE.piggy.gemsPerOrder} Gems an order. Break it from ${CAFE.piggy.minToBreak}.`}</p>
+              <p className="font-black text-sm">🐷 Piggy bank · {money(cafe.piggy)}</p>
+              <p className="text-[11px] text-white/70">{cafe.piggyPending ? "Waiting for your payment." : cafe.piggy >= CAFE.piggy.minToBreak ? `Break it for AED ${CAFE.piggy.priceAed} and keep them all.` : `Fills ${money(CAFE.piggy.gemsPerOrder)} an order. Break it from ${CAFE.piggy.minToBreak}.`}</p>
             </button>
           </div>
 
@@ -321,8 +323,8 @@ function CafePage() {
 
       {piggyBuy && (
         <Checkout title="Break the piggy bank" amount={CAFE.piggy.priceAed}
-          lines={[{ label: "Gems inside", value: String(cafe.piggy) }]}
-          note="You get exactly the Gems shown. Gems are virtual and can't be cashed out."
+          lines={[{ label: "Game money inside", value: money(cafe.piggy, true) }]}
+          note="You get exactly the game money shown. It's virtual and can't be cashed out."
           onConfirm={() => orderPiggy()} onClose={() => { setPiggyBuy(false); void load(); }} />
       )}
     </Shell>
@@ -340,6 +342,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function HelpBanner({ id, say }: { id: number; say: (ok: boolean, t: string) => void }) {
+  const money = useMoney();
   const [info, setInfo] = useState<{ username: string; mine: boolean; helped: boolean; full: boolean; energy: number } | null>(null);
   const [done, setDone] = useState(false);
   useEffect(() => { void helpInfo(id).then((r) => setInfo(r.data)); }, [id]);
@@ -349,7 +352,7 @@ function HelpBanner({ id, say }: { id: number; say: (ok: boolean, t: string) => 
   return (
     <div className="rounded-2xl bg-[#25D366]/20 border border-[#25D366]/40 p-3 flex items-center gap-3">
       <p className="flex-1 text-sm font-bold">@{info.username} is out of energy at their café.</p>
-      <button onClick={async () => { const r = await giveHelp(id); if (r.error) say(false, r.error); else { setDone(true); say(true, `Sent ${info.energy} ⚡${r.data?.gems ? ` · +${r.data.gems} Gems for you` : ""}`); } }}
+      <button onClick={async () => { const r = await giveHelp(id); if (r.error) say(false, r.error); else { setDone(true); say(true, `Sent ${info.energy} ⚡${r.data?.gems ? ` · +${money(r.data.gems)} for you` : ""}`); } }}
         className="h-10 px-4 rounded-full bg-[#25D366] text-white font-black text-sm">Send {info.energy} ⚡</button>
     </div>
   );

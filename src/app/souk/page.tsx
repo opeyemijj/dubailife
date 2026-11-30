@@ -4,9 +4,10 @@
 // Gems (the game keeps a 30% fee), and swap items with friends. An item must be yours for 24 hours before it can change
 // hands; rewards and pass items never do. Gems are virtual and can't be cashed out (G-4).
 
+import { useMoney } from "@/lib/money";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Gem } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useRequireCitizen } from "@/lib/citizenStore";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { RARITY, itemById, loadFriends, type Friend } from "@/lib/gems";
@@ -17,6 +18,7 @@ type Tab = "buy" | "sell" | "trade";
 const nameOf = (id: string, serial?: number | null) => `${itemById(id)?.name ?? id}${serial ? ` #${serial}` : ""}`;
 
 export default function SoukPage() {
+  const money = useMoney();
   const { citizen } = useRequireCitizen();
   const [s, setS] = useState<Souk | null>(null);
   const [tab, setTab] = useState<Tab>("buy");
@@ -33,7 +35,7 @@ export default function SoukPage() {
       <div className="relative max-w-md mx-auto px-4 pt-5 space-y-4">
         <header className="flex items-center gap-2">
           <Link href="/store" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back to the Store"><ArrowLeft className="w-4 h-4" /></Link>
-          <div className="flex-1"><h1 className="text-xl font-black leading-tight">The Souk</h1><p className="text-[11px] text-white/50">Buy and sell with other players, for Gems</p></div>
+          <div className="flex-1"><h1 className="text-xl font-black leading-tight">The Souk</h1><p className="text-[11px] text-white/50">Buy and sell with other players, for game money</p></div>
         </header>
         <nav className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white/5">
           {([["buy", "Buy"], ["sell", "Sell"], ["trade", "Trade"]] as const).map(([id, label]) => (
@@ -51,15 +53,15 @@ export default function SoukPage() {
               return (
                 <div key={l.id} className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3 border-l-4" style={{ borderColor: it ? RARITY[it.rarity].color : undefined }}>
                   <span className="flex-1 min-w-0"><span className="block font-black text-sm truncate">{nameOf(l.item, l.serial)}</span><span className="text-xs text-white/50">from @{l.seller}</span></span>
-                  <button onClick={() => { if (window.confirm(`Buy ${nameOf(l.item, l.serial)} for ${l.price.toLocaleString()} Gems?`)) void act(buyListing(l.id), `${nameOf(l.item, l.serial)} is yours!`); }}
-                    className="h-9 px-3 rounded-full bg-amber-400 text-zinc-950 text-xs font-black flex items-center gap-1"><Gem className="w-3.5 h-3.5" />{l.price.toLocaleString()}</button>
+                  <button onClick={() => { if (window.confirm(`Buy ${nameOf(l.item, l.serial)} for ${money(l.price, true)}?`)) void act(buyListing(l.id), `${nameOf(l.item, l.serial)} is yours!`); }}
+                    className="h-9 px-3 rounded-full bg-amber-400 text-zinc-950 text-xs font-black flex items-center gap-1">{money(l.price)}</button>
                 </div>
               );
             })}
             {s.sales.length > 0 && (
               <section className="pt-2">
                 <p className="text-xs font-black text-white/60 mb-1">Recent sales</p>
-                {s.sales.slice(0, 15).map((x, k) => <p key={k} className="text-xs text-white/50">{nameOf(x.item, x.serial)} · {x.price.toLocaleString()} Gems</p>)}
+                {s.sales.slice(0, 15).map((x, k) => <p key={k} className="text-xs text-white/50">{nameOf(x.item, x.serial)} · {money(x.price)}</p>)}
               </section>
             )}
           </div>
@@ -78,7 +80,7 @@ function SellTab({ s, act }: { s: Souk; act: (p: Promise<{ error: string | null 
   const [price, setPrice] = useState<Record<string, string>>({});
   return (
     <div className="space-y-2">
-      <p className="text-xs text-white/50">Set a price in Gems. When it sells you get the price less the Souk&apos;s {MARKET.feePct}% fee. Items must be yours for {MARKET.holdHours} hours first.</p>
+      <p className="text-xs text-white/50">Set a price in AED. When it sells you get the price less the Souk&apos;s {MARKET.feePct}% fee. Items must be yours for {MARKET.holdHours} hours first.</p>
       {s.mine.length === 0 && <p className="text-sm text-white/50 text-center py-6">Nothing to sell yet. Items from the Store, limited drops and player designs can be resold.</p>}
       {s.mine.map((m) => {
         const listing = s.open.find((l) => l.mine && l.item === m.item);
@@ -92,7 +94,7 @@ function SellTab({ s, act }: { s: Souk; act: (p: Promise<{ error: string | null 
               </>
             ) : !m.tradeable ? <span className="text-xs text-white/40">Not yet (24h hold)</span> : (
               <>
-                <input inputMode="numeric" value={price[m.item] ?? ""} onChange={(e) => setPrice({ ...price, [m.item]: e.target.value.replace(/\D/g, "") })} placeholder="Gems" className="w-20 h-9 rounded-xl bg-white text-zinc-900 px-2 text-sm outline-none" />
+                <input inputMode="numeric" value={price[m.item] ?? ""} onChange={(e) => setPrice({ ...price, [m.item]: e.target.value.replace(/\D/g, "") })} placeholder="AED" className="w-20 h-9 rounded-xl bg-white text-zinc-900 px-2 text-sm outline-none" />
                 <button disabled={!price[m.item]} onClick={() => act(listForSale(m.item, Number(price[m.item])), "Up for sale in the Souk.")} className="h-9 px-3 rounded-xl bg-amber-400 text-zinc-950 text-xs font-black disabled:opacity-40">Sell</button>
               </>
             )}

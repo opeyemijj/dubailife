@@ -1,22 +1,26 @@
 "use client";
 
-// The Store (engagement Phase 1, S-1…S-8, R-1/R-2): Gems, today's shop (6 rotating items, new each game day), items you
-// can always buy (some with game AED too), Gem packs and the starter pack through the usual checkout, the monthly spending
-// limit, and this week's quests. Every price and what you own comes from the server (store_state); Gems are virtual and
+// The Store (engagement Phase 1, S-1…S-8, R-1/R-2): today's shop (6 rotating items, new each game day), items you can
+// always buy, game money packs and the starter pack through the usual checkout, the monthly spending limit, and this
+// week's quests. One money: game AED (shown in the local currency in Doha). Prices and what you own come from the server
+// (store_state); game money is virtual and
 // can't be cashed out (G-4). Nothing here is random (G-1).
 
 import { sendPushNotification } from "@/lib/push/client";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, Gem, Gift, Heart, Lock } from "lucide-react";
+import { ArrowLeft, Check, Coins, Gift, Heart, Lock } from "lucide-react";
+import { useMoney } from "@/lib/money";
+import { supabase } from "@/lib/supabase/client";
+import { commerceError, useSettings } from "@/lib/commerce";
 import { useRequireCitizen } from "@/lib/citizenStore";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Checkout } from "@/components/commerce/Checkout";
 import { presetFor, rosterThumb } from "@/components/avatar/roster";
 import {
-  GEM_PACKS, ITEMS, KIND_ICON, KIND_LABEL, QUEST_INFO, RARITY, STARTER, buyItem, claimWeeklyQuest, itemById, loadStore,
-  giftItem, loadFriends, registerItems, loadWeeklyQuests, orderGems, orderStarter, tagStyle, timeLeft, toggleWish, wear, type Friend, type StoreItem, type StoreState, type WeeklyQuest,
+  ITEMS, KIND_ICON, KIND_LABEL, QUEST_INFO, RARITY, STARTER, buyItem, claimWeeklyQuest, itemById, loadStore,
+  giftItem, loadFriends, registerItems, loadWeeklyQuests, orderStarter, tagStyle, timeLeft, toggleWish, wear, type Friend, type StoreItem, type StoreState, type WeeklyQuest,
 } from "@/lib/gems";
 import { gameAudio } from "@/utils/gameAudio";
 import { openWhatsApp } from "@/lib/bigMissions";
@@ -29,6 +33,7 @@ export default function StoreRoute() {
 }
 
 function StorePage() {
+  const money = useMoney();
   const { citizen } = useRequireCitizen();
   const params = useSearchParams();
   const [tab, setTab] = useState<Tab>((params.get("tab") as Tab) || "shop");
@@ -51,12 +56,12 @@ function StorePage() {
           <Link href="/explore" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back to the map"><ArrowLeft className="w-4 h-4" /></Link>
           <h1 className="text-2xl font-black flex-1">Store</h1>
           <button onClick={() => setTab("gems")} className="h-10 pl-3 pr-4 rounded-full bg-gradient-to-r from-fuchsia-500 to-violet-600 font-black flex items-center gap-1.5 shadow-lg shadow-fuchsia-900/40">
-            <Gem className="w-4 h-4" /> {s ? s.gems.toLocaleString() : "…"}
+            <Coins className="w-4 h-4" /> {s ? money(s.gems) : "…"}
           </button>
         </header>
 
         <nav className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white/5" aria-label="Store sections">
-          {([["shop", "Shop"], ["gems", "Gems"], ["quests", "Quests"]] as const).map(([id, label]) => (
+          {([["shop", "Shop"], ["gems", "Buy AED"], ["quests", "Quests"]] as const).map(([id, label]) => (
             <button key={id} onClick={() => { gameAudio.playClickSound(); setTab(id); }} aria-pressed={tab === id}
               className={`h-10 rounded-xl text-sm font-black ${tab === id ? "bg-white text-zinc-950" : "text-white/70"}`}>{label}</button>
           ))}
@@ -66,7 +71,7 @@ function StorePage() {
 
         {!s ? <p className="text-center text-white/50 py-16">Opening the store…</p>
           : tab === "shop" ? <ShopTab s={s} now={now} onOpen={setOpen} />
-          : tab === "gems" ? <GemsTab s={s} reload={load} />
+          : tab === "gems" ? <BuyAedTab s={s} reload={load} />
           : <QuestsTab now={now} say={say} />}
       </div>
 
@@ -138,6 +143,7 @@ function Preview({ item, look, size = "md" }: { item: StoreItem; look?: Paramete
 }
 
 function ItemCard({ item, s, big = false, onOpen }: { item: StoreItem; s: StoreState; big?: boolean; onOpen: (i: StoreItem) => void }) {
+  const money = useMoney();
   const r = RARITY[item.rarity];
   const owned = s.owned.includes(item.id);
   const inShop = ["always", "limited", "ugc"].includes(item.availability) || s.today.includes(item.id);
@@ -151,7 +157,7 @@ function ItemCard({ item, s, big = false, onOpen }: { item: StoreItem; s: StoreS
       <span className="text-sm font-black leading-tight">{item.name}</span>
       {owned ? <span className="text-xs font-black text-emerald-300 flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Owned</span>
         : !inShop ? <span className="text-xs font-bold text-white/40">Not in the shop today</span>
-        : <span className="text-xs font-black flex items-center gap-2"><span className="flex items-center gap-1 text-fuchsia-300"><Gem className="w-3.5 h-3.5" />{price.toLocaleString()}</span>{item.aed ? <span className="text-amber-300">or AED {item.aed.toLocaleString()}</span> : null}</span>}
+        : <span className="text-xs font-black flex items-center gap-2"><span className="flex items-center gap-1 text-amber-300"><Coins className="w-3.5 h-3.5" />{money(price)}</span></span>}
       {s.wishlist.includes(item.id) && <Heart className="absolute top-3 right-3 w-4 h-4 fill-rose-400 text-rose-400" />}
     </button>
   );
@@ -160,6 +166,7 @@ function ItemCard({ item, s, big = false, onOpen }: { item: StoreItem; s: StoreS
 function ItemSheet({ item, s, look, onClose, onDone, onError }: {
   item: StoreItem; s: StoreState; look?: Parameters<typeof presetFor>[0]; onClose: () => void; onDone: (t: string | null) => void; onError: (t: string) => void;
 }) {
+  const money = useMoney();
   const [busy, setBusy] = useState(false);
   const owned = s.owned.includes(item.id);
   const wearing = s.equipped.includes(item.id);
@@ -204,9 +211,9 @@ function ItemSheet({ item, s, look, onClose, onDone, onError }: {
           <div className="space-y-2">
             <button disabled={busy || s.gems < price} onClick={() => act(() => buyItem(item.id, "gems"), `${item.name} is yours!`)}
               className="w-full h-12 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-violet-600 font-black flex items-center justify-center gap-2 disabled:opacity-40">
-              <Gem className="w-4 h-4" /> Buy for {price.toLocaleString()} Gems
+              <Coins className="w-4 h-4" /> Buy for {money(price, true)}
             </button>
-            {s.gems < price && <p className="text-xs text-center text-white/50">You have {s.gems.toLocaleString()} Gems. <Link href="/store?tab=gems" onClick={onClose} className="underline text-fuchsia-300">Get more</Link> or earn them from logins and quests.</p>}
+            {s.gems < price && <p className="text-xs text-center text-white/50">You have {money(s.gems, true)}. <Link href="/store?tab=gems" onClick={onClose} className="underline text-fuchsia-300">Get more</Link>, or earn it from logins, quests, the café and inviting friends.</p>}
             {item.aed ? (
               <button disabled={busy} onClick={() => act(() => buyItem(item.id, "aed"), `${item.name} is yours!`)}
                 className="w-full h-12 rounded-2xl bg-amber-400 text-zinc-950 font-black">Buy for AED {item.aed.toLocaleString()} (game money)</button>
@@ -226,8 +233,9 @@ function ItemSheet({ item, s, look, onClose, onDone, onError }: {
   );
 }
 
-/** Send this item to a friend for Gems (F-10). */
+/** Send this item to a friend, paid with your game money (F-10). */
 function GiftPicker({ item, price, gems, onDone, onError }: { item: StoreItem; price: number; gems: number; onDone: (t: string) => void; onError: (t: string) => void }) {
+  const money = useMoney();
   const [open, setOpen] = useState(false);
   const [friends, setFriends] = useState<Friend[] | null>(null);
   const [to, setTo] = useState<Friend | null>(null);
@@ -237,7 +245,7 @@ function GiftPicker({ item, price, gems, onDone, onError }: { item: StoreItem; p
   if (!open) return <button onClick={() => setOpen(true)} className="w-full h-11 rounded-2xl bg-white/5 font-bold text-sm flex items-center justify-center gap-1.5"><Gift className="w-4 h-4" /> Send it to a friend</button>;
   return (
     <div className="rounded-2xl bg-white/5 p-3 space-y-2">
-      <p className="text-sm font-black">Gift {item.name} · <Gem className="inline w-3.5 h-3.5" /> {price.toLocaleString()}</p>
+      <p className="text-sm font-black">Gift {item.name} · {money(price)}</p>
       {!friends ? <p className="text-xs text-white/50">Loading your friends…</p> : !friends.length ? <p className="text-xs text-white/50">Add friends first: gifts go to friends only.</p> : (
         <div className="flex gap-2 overflow-x-auto pb-1">
           {friends.map((f) => (
@@ -257,72 +265,79 @@ function GiftPicker({ item, price, gems, onDone, onError }: { item: StoreItem; p
   );
 }
 
-// ---------------------------------------------------------------- Gems
+// ---------------------------------------------------------------- buying game AED
 
-function GemsTab({ s, reload }: { s: StoreState; reload: () => void }) {
+/** Game AED for real money: the wallet's AED packs, the one-time starter pack, and the monthly spending limit. */
+function BuyAedTab({ s, reload }: { s: StoreState; reload: () => void }) {
+  const money = useMoney();
+  const settings = useSettings();
+  const packs = settings?.coin_packages ?? [];
   const [buying, setBuying] = useState<{ kind: "pack"; id: string } | { kind: "starter" } | null>(null);
   const sp = s.spending;
   const used = sp.cap > 0 ? Math.round(((sp.spent + sp.pending) / sp.cap) * 100) : 100;
   const warn = [...(sp.warnPct ?? [])].sort((a, b) => b - a).find((p) => used >= p);
-  const pack = buying?.kind === "pack" ? GEM_PACKS.find((p) => p.id === buying.id) : null;
+  const pack = buying?.kind === "pack" ? packs.find((p) => p.id === buying.id) : null;
   return (
     <div className="space-y-5">
-      <section className="rounded-3xl bg-gradient-to-br from-fuchsia-500 to-violet-700 p-5 shadow-xl">
-        <p className="text-xs font-black uppercase tracking-wider text-white/70">Gems · virtual, never cashed out</p>
-        <p className="mt-1 text-4xl font-black flex items-center gap-2"><Gem className="w-8 h-8" /> {s.gems.toLocaleString()}</p>
-        <p className="mt-2 text-xs font-bold text-white/80">Earned {s.earned.toLocaleString()} · bought {s.bought.toLocaleString()}. Spend them on looks in the shop. Earn them free from your daily login and weekly quests.</p>
+      <section className="rounded-3xl bg-gradient-to-br from-amber-400 to-amber-600 text-zinc-950 p-5 shadow-xl">
+        <p className="text-xs font-black uppercase tracking-wider opacity-70">Your game money</p>
+        <p className="mt-1 text-4xl font-black flex items-center gap-2"><Coins className="w-8 h-8" /> {money(s.gems, true)}</p>
+        <p className="mt-2 text-xs font-bold opacity-80">Game money for the game: it can&apos;t be cashed out. Earn it free from your daily login, quests, the café, events and inviting friends.</p>
       </section>
 
       {s.pending.length > 0 && (
         <section className="rounded-2xl bg-amber-400/10 border border-amber-300/30 p-3 text-sm">
           <p className="font-black text-amber-200">Waiting for payment</p>
-          {s.pending.map((p) => <p key={p.id} className="text-white/70">{p.purpose === "starter" ? STARTER.name : GEM_PACKS.find((g) => g.id === p.ref)?.name ?? p.ref} · AED {Number(p.amount).toFixed(2)}</p>)}
-          <p className="text-xs text-white/50 mt-1">Your Gems arrive as soon as the payment is confirmed.</p>
+          {s.pending.map((p) => <p key={p.id} className="text-white/70">{p.purpose === "starter" ? STARTER.name : p.ref} · real AED {Number(p.amount).toFixed(2)}</p>)}
+          <p className="text-xs text-white/50 mt-1">It arrives as soon as the payment is confirmed.</p>
         </section>
       )}
 
       {s.starter && (
         <button onClick={() => setBuying({ kind: "starter" })} className="w-full text-left rounded-3xl p-4 bg-gradient-to-r from-teal-500 to-amber-500 shadow-lg">
           <p className="text-xs font-black uppercase tracking-wider text-white/80">One time only</p>
-          <p className="text-xl font-black">{STARTER.name} · AED {STARTER.priceAed}</p>
-          <p className="text-sm font-bold text-white/90">{STARTER.gems} Gems + the {itemById(STARTER.items[0])?.name} + the {itemById(STARTER.items[1])?.name}</p>
+          <p className="text-xl font-black">{STARTER.name} · real AED {STARTER.priceAed}</p>
+          <p className="text-sm font-bold text-white/90">{money(STARTER.gems)} game money + the {itemById(STARTER.items[0])?.name} + the {itemById(STARTER.items[1])?.name}</p>
         </button>
       )}
 
       <section className="space-y-2">
-        <h2 className="font-black">Gem packs</h2>
-        {s.firstDouble && <p className="rounded-full bg-amber-300 text-zinc-950 text-xs font-black px-3 py-1.5 inline-block">Your first pack is double Gems</p>}
-        {GEM_PACKS.map((p) => (
+        <h2 className="font-black">Buy game money</h2>
+        {packs.map((p) => (
           <button key={p.id} onClick={() => setBuying({ kind: "pack", id: p.id })}
             className="w-full flex items-center gap-3 rounded-2xl bg-white/[0.06] border border-white/10 p-3 text-left active:scale-[0.99]">
-            <span className="w-11 h-11 rounded-2xl bg-fuchsia-500/20 flex items-center justify-center"><Gem className="w-5 h-5 text-fuchsia-300" /></span>
+            <span className="w-11 h-11 rounded-2xl bg-amber-400/20 flex items-center justify-center"><Coins className="w-5 h-5 text-amber-300" /></span>
             <span className="flex-1">
-              <span className="block font-black">{((p.gems + p.bonus) * (s.firstDouble ? 2 : 1)).toLocaleString()} Gems</span>
-              <span className="block text-xs text-white/50">{p.name}{p.bonus ? ` · includes ${p.bonus} bonus` : ""}{p.tag ? ` · ${p.tag}` : ""}</span>
+              <span className="block font-black">{money(p.coins + p.bonus)}</span>
+              <span className="block text-xs text-white/50">{p.bonus ? `includes ${money(p.bonus)} bonus` : "game money"}{p.tag ? ` · ${p.tag}` : ""}</span>
             </span>
-            <span className="font-black text-emerald-300">AED {p.priceAed}</span>
+            <span className="font-black text-emerald-300">real AED {p.price_aed}</span>
           </button>
         ))}
-        <p className="text-[11px] text-white/40">Prices in real AED including VAT. What you get is shown before you pay: nothing is random.</p>
+        <p className="text-[11px] text-white/40">Paid in real money (AED, including VAT). What you get is shown before you pay: nothing is random. Bought money doesn&apos;t count on the Richest list.</p>
       </section>
 
       <CreatorCode />
 
       <section className="rounded-2xl bg-white/5 p-4 space-y-2">
-        <div className="flex justify-between text-sm"><span className="font-black">Your monthly spending limit</span><span className="font-bold">AED {Number(sp.cap).toLocaleString()}</span></div>
+        <div className="flex justify-between text-sm"><span className="font-black">Your monthly spending limit (real money)</span><span className="font-bold">AED {Number(sp.cap).toLocaleString()}</span></div>
         <div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className={`h-full rounded-full ${warn ? "bg-amber-400" : "bg-emerald-400"}`} style={{ width: `${Math.min(100, used)}%` }} /></div>
         <p className="text-xs text-white/60">AED {(Number(sp.spent) + Number(sp.pending)).toFixed(2)} used this month{warn ? ` · you've used over ${warn}% of your limit` : ""}. To change your limit, contact support.</p>
       </section>
 
       {buying && (
         <Checkout
-          title={buying.kind === "starter" ? STARTER.name : pack?.name ?? "Gems"}
-          amount={buying.kind === "starter" ? STARTER.priceAed : pack?.priceAed ?? 0}
+          title={buying.kind === "starter" ? STARTER.name : `${money(pack!.coins + pack!.bonus)} game money`}
+          amount={buying.kind === "starter" ? STARTER.priceAed : pack?.price_aed ?? 0}
           lines={buying.kind === "starter"
-            ? [{ label: "Gems", value: String(STARTER.gems) }, { label: "Items", value: STARTER.items.map((i) => itemById(i)?.name).join(", ") }]
-            : [{ label: "Gems", value: ((pack!.gems + pack!.bonus) * (s.firstDouble ? 2 : 1)).toLocaleString() }, ...(s.firstDouble ? [{ label: "First pack", value: "Double Gems" }] : [])]}
-          note="Gems are virtual: they can't be cashed out or transferred outside the game. Refunds go back to your payment method and take back what's left of these Gems."
-          onConfirm={() => (buying.kind === "starter" ? orderStarter() : orderGems(buying.id))}
+            ? [{ label: "Game money", value: money(STARTER.gems, true) }, { label: "Items", value: STARTER.items.map((i) => itemById(i)?.name).join(", ") }]
+            : [{ label: "Game money", value: money(pack!.coins + pack!.bonus, true) }]}
+          note="Game money is virtual: it can't be cashed out or transferred outside the game. A refund goes back to your payment method and takes back what's left of this money."
+          onConfirm={async () => {
+            if (buying.kind === "starter") return orderStarter();
+            const { error } = await supabase().rpc("create_coin_payment", { p_package: buying.id });
+            return error ? commerceError(error.message) : null;
+          }}
           onClose={() => { setBuying(null); reload(); }}
         />
       )}
@@ -333,6 +348,7 @@ function GemsTab({ s, reload }: { s: StoreState; reload: () => void }) {
 // ---------------------------------------------------------------- weekly quests
 
 function QuestsTab({ now, say }: { now: number; say: (ok: boolean, t: string) => void }) {
+  const money = useMoney();
   const [q, setQ] = useState<{ endsAt: string; quests: WeeklyQuest[] } | null>(null);
   const load = useCallback(async () => setQ(await loadWeeklyQuests()), []);
   useEffect(() => { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); }, [load]);
@@ -345,7 +361,7 @@ function QuestsTab({ now, say }: { now: number; say: (ok: boolean, t: string) =>
         <span className="text-xs font-bold text-amber-300">New quests in {timeLeft(q.endsAt, now)}</span>
       </div>
       <InviteLadder say={say} />
-      <p className="text-xs text-white/50">{done} of {q.quests.length} done. Each one pays Gems and season XP. Daily missions are on the map&apos;s right-hand column.</p>
+      <p className="text-xs text-white/50">{done} of {q.quests.length} done. Each one pays game money and season XP. Daily missions are on the map&apos;s right-hand column.</p>
       {q.quests.map((x) => {
         const info = QUEST_INFO[x.id];
         return (
@@ -354,10 +370,10 @@ function QuestsTab({ now, say }: { now: number; say: (ok: boolean, t: string) =>
               <span className="text-2xl">{info?.icon}</span>
               <span className="flex-1 min-w-0">
                 <span className="block font-black text-sm">{info?.label ?? x.id}</span>
-                <span className="block text-xs text-white/50">+{x.gems} Gems · +{x.xp} season XP</span>
+                <span className="block text-xs text-white/50">+{money(x.gems)} · +{x.xp} season XP</span>
               </span>
               {x.claimed ? <span className="text-xs font-black text-emerald-300">Done ✓</span>
-                : x.done ? <button onClick={async () => { const e = await claimWeeklyQuest(x.id); if (e) say(false, e); else { gameAudio.playCoinSound(); say(true, `+${x.gems} Gems`); void load(); } }}
+                : x.done ? <button onClick={async () => { const e = await claimWeeklyQuest(x.id); if (e) say(false, e); else { gameAudio.playCoinSound(); say(true, `+${money(x.gems)}`); void load(); } }}
                     className="h-9 px-3 rounded-full bg-amber-400 text-zinc-950 text-xs font-black animate-pulse">Collect</button>
                 : <span className="text-xs font-black tabular-nums text-white/60">{x.count}/{x.target}</span>}
             </div>
@@ -397,6 +413,7 @@ function LimitedDrops({ s, onOpen }: { s: StoreState; onOpen: (i: StoreItem) => 
 }
 
 function Designs({ s, onOpen }: { s: StoreState; onOpen: (i: StoreItem) => void }) {
+  const money = useMoney();
   const [list, setList] = useState<Design[] | null>(null);
   const [name, setName] = useState("");
   const [c1, setC1] = useState("#f472b6"), [c2, setC2] = useState("#38bdf8"), [fg, setFg] = useState("#ffffff");
@@ -411,7 +428,7 @@ function Designs({ s, onOpen }: { s: StoreState; onOpen: (i: StoreItem) => void 
       {approved.length > 0 && <div className="grid grid-cols-2 gap-2.5">{approved.map((d) => { const it = itemById(d.id); return it ? <ItemCard key={d.id} item={it} s={s} onOpen={onOpen} /> : null; })}</div>}
       <div className="rounded-2xl bg-white/5 p-3 space-y-2">
         <p className="text-sm font-black">Design your own name tag</p>
-        <p className="text-[11px] text-white/50">Once approved it&apos;s sold in the Store for {UGC.tagPriceGems} Gems, and you get {UGC.creatorPct}% of every sale.</p>
+        <p className="text-[11px] text-white/50">Once approved it&apos;s sold in the Store for {money(UGC.tagPriceGems)}, and you get {UGC.creatorPct}% of every sale.</p>
         <span className="inline-block rounded-full px-3 py-1 text-sm font-black" style={{ background: `linear-gradient(90deg,${c1},${c2})`, color: fg }}>@you · {name || "your design"}</span>
         <div className="flex gap-2 items-center text-xs">
           <label className="flex items-center gap-1">Left <input type="color" value={c1} onChange={(e) => setC1(e.target.value)} /></label>
@@ -454,6 +471,7 @@ function CreatorCode() {
 }
 
 function InviteLadder({ say }: { say: (ok: boolean, t: string) => void }) {
+  const money = useMoney();
   const { citizen } = useRequireCitizen();
   const [l, setL] = useState<{ joined: number; claimed: number[] } | null>(null);
   const load = useCallback(async () => setL((await loadLadder()).data), []);
@@ -466,9 +484,9 @@ function InviteLadder({ say }: { say: (ok: boolean, t: string) => void }) {
         {LADDER.map((r) => {
           const got = l.claimed.includes(r.n), ready = l.joined >= r.n;
           return (
-            <button key={r.n} disabled={!ready || got} onClick={async () => { const x = await claimRung(r.n); if (x.error) say(false, x.error); else { gameAudio.playCoinSound(); say(true, `+${r.gems} Gems and the ${itemById(r.item)?.name}`); void load(); } }}
+            <button key={r.n} disabled={!ready || got} onClick={async () => { const x = await claimRung(r.n); if (x.error) say(false, x.error); else { gameAudio.playCoinSound(); say(true, `+${money(r.gems)} and the ${itemById(r.item)?.name}`); void load(); } }}
               className={`rounded-xl p-1.5 text-center text-[10px] font-black ${got ? "bg-emerald-500/30 text-emerald-200" : ready ? "bg-amber-400 text-zinc-950 animate-pulse" : "bg-white/5 text-white/50"}`}>
-              {r.n} friend{r.n > 1 ? "s" : ""}<br />{got ? "✓" : `${r.gems} 💎`}<br /><span className="font-bold">{itemById(r.item)?.name}</span>
+              {r.n} friend{r.n > 1 ? "s" : ""}<br />{got ? "✓" : money(r.gems)}<br /><span className="font-bold">{itemById(r.item)?.name}</span>
             </button>
           );
         })}

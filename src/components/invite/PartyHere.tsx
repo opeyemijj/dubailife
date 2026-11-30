@@ -3,6 +3,7 @@
 // A party on where you are: its decorations (for the 3D room), music, a banner with who's here, a mute switch and an
 // invite button, and checking you in when you arrive as a guest.
 
+import { useMoney } from "@/lib/money";
 import { PRIVATE_PARTY, makePartyPrivate } from "@/lib/playloops";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -421,13 +422,14 @@ export function PartyBanner({ party, hostAway, className = "" }: { party: PartyH
   );
 }
 
-/** The host can keep the party off Gram's live list for a few Gems (R-7). Guests with the link still get in. */
+/** The host can keep the party off Gram's live list for some game money (R-7). Guests with the link still get in. */
 function PrivateButton({ code }: { code: string }) {
+  const money = useMoney();
   const [done, setDone] = useState(false);
   if (done) return <span className="shrink-0 h-7 px-2 rounded-full bg-white/20 text-[11px] font-black flex items-center">🔒</span>;
   return (
     <button onClick={async () => {
-      if (!window.confirm(`Make this party private for ${PRIVATE_PARTY.gems} Gems? It won't show on Gram's live list; people with your link still get in.`)) return;
+      if (!window.confirm(`Make this party private for ${money(PRIVATE_PARTY.gems)}? It won't show on Gram's live list; people with your link still get in.`)) return;
       const r = await makePartyPrivate(code);
       window.dispatchEvent(new CustomEvent("dubai:toast", { detail: r.error ?? "🔒 Your party is private now." }));
       if (!r.error) setDone(true);

@@ -1,0 +1,6 @@
+{
+  "_note": "Money is always kept in game AED; in a city that uses another currency it's shown converted (rate = that currency per 1 AED). Display only: prices, rewards and balances on the server stay in AED. Used by src/lib/money.ts.",
+  "dubai": { "code": "AED", "rate": 1 },
+  "abu-dhabi": { "code": "AED", "rate": 1 },
+  "doha": { "code": "QAR", "rate": 0.99 }
+}

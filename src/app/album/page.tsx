@@ -5,6 +5,7 @@
 // Gems and AED; finishing the album, a Legendary frame. Spares (2 or more) can be sent to friends; ask for a missing one
 // on WhatsApp. Gold (5-star) stickers move only on gold trade weekends.
 
+import { useMoney } from "@/lib/money";
 import { sendPushNotification } from "@/lib/push/client";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -25,6 +26,7 @@ export default function AlbumRoute() {
 }
 
 function AlbumPage() {
+  const money = useMoney();
   const { citizen } = useRequireCitizen();
   const params = useSearchParams();
   const ask = params.get("ask"), asker = params.get("from");
@@ -95,7 +97,7 @@ function AlbumPage() {
           <section key={s.id} className={`rounded-3xl p-3 ${done ? "bg-emerald-500/10 ring-1 ring-emerald-400/40" : "bg-white/[0.05]"}`}>
             <div className="flex items-center justify-between mb-2">
               <p className="font-black">{s.icon} {s.name}</p>
-              <span className="text-xs font-black text-white/60">{done ? "Complete ✓" : `${n}/9 · +${ALBUM.setReward.gems} Gems`}</span>
+              <span className="text-xs font-black text-white/60">{done ? "Complete ✓" : `${n}/9 · +${money(ALBUM.setReward.gems)}`}</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {s.stickers.map((k) => <button key={k.id} onClick={() => setPick(k.id)}><StickerTile id={k.id} n={have(k.id)} /></button>)}
@@ -103,7 +105,7 @@ function AlbumPage() {
           </section>
         );
       })}
-      <p className="text-[11px] text-white/40 text-center">Finish every set for the {ALBUM.albumReward.gems}-Gem album reward and a Legendary frame. Packs are never sold.</p>
+      <p className="text-[11px] text-white/40 text-center">Finish every set for the {money(ALBUM.albumReward.gems)} album reward and a Legendary frame. Packs are never sold.</p>
 
       {pick && <StickerSheet id={pick} n={have(pick)} album={a} username={citizen?.username ?? ""} asker={pick === ask ? asker : null}
         onClose={() => setPick(null)} onSent={(t) => { setNote({ ok: true, text: t }); setPick(null); void load(); }} onError={(t) => setNote({ ok: false, text: t })} />}

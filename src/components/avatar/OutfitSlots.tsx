@@ -3,11 +3,13 @@
 // Saved outfits (engagement, R-1): 5 slots free, more for Gems (up to 10). Save what you're trying on, or put a saved
 // outfit back on in one tap. Shown in the wardrobe above the Save button.
 
+import { useMoney } from "@/lib/money";
 import { useCallback, useEffect, useState } from "react";
 import type { AvatarLookProps } from "@/components/avatar/roster";
 import { buyLookSlot, deleteLook, loadLooks, saveLook, type SavedLook } from "@/lib/playloops";
 
 export function OutfitSlots({ look, worn, onApply }: { look: AvatarLookProps; worn: string[]; onApply: (look: AvatarLookProps, worn: string[]) => void }) {
+  const money = useMoney();
   const [st, setSt] = useState<{ slots: number; max: number; slotGems: number; looks: SavedLook[] } | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const load = useCallback(async () => setSt((await loadLooks()).data), []);
@@ -40,7 +42,7 @@ export function OutfitSlots({ look, worn, onApply }: { look: AvatarLookProps; wo
         })}
         {st.slots < st.max && (
           <button type="button" onClick={async () => { const r = await buyLookSlot(); setMsg(r.error ?? "New slot added"); void load(); }}
-            className="shrink-0 rounded-xl bg-fuchsia-500/20 text-fuchsia-200 text-[11px] font-black px-3 py-1.5">+1 slot · 💎{st.slotGems}</button>
+            className="shrink-0 rounded-xl bg-fuchsia-500/20 text-fuchsia-200 text-[11px] font-black px-3 py-1.5">+1 slot · {money(st.slotGems)}</button>
         )}
       </div>
     </div>

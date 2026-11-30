@@ -2,13 +2,14 @@
 
 // The season pass and Dubai Plus (design spec 19.5, US-7.4). Season XP is the league points scored this
 // season, plus logins and weekly quests. Season 1: 20 levels. From Season 2 the pass comes from config (F-2): 100 tiers,
-// the premium track for Gems or AED, tier skips with Gems, rewards in Gems, AED and items (passRewardFor). The free track pays titles and AED; the premium track (season pass, or included with
+// the premium track for game AED or a real-money checkout, tier skips, rewards in game AED and items (passRewardFor). The free track pays titles and AED; the premium track (season pass, or included with
 // Dubai Plus) is cosmetic only: frames, titles and the season badge. Nothing here affects visas,
 // wages or tournament points.
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Gem, Lock } from "lucide-react";
+import { Coins, Lock } from "lucide-react";
+import { useMoney } from "@/lib/money";
 import { itemById } from "@/lib/gems";
 import { VIP, claimVipGems, vipGemsClaimed } from "@/lib/playloops";
 import { supabase } from "@/lib/supabase/client";
@@ -17,6 +18,7 @@ import { buyPassWithGems, buySkips, claimPlusFrame, claimReward, cosmeticName, e
 import { gameAudio } from "@/utils/gameAudio";
 
 export function SeasonTab() {
+  const money = useMoney();
   const [me, setMe] = useState<MySeason | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [buying, setBuying] = useState<"pass" | "plus" | null>(null);
@@ -44,11 +46,11 @@ export function SeasonTab() {
     if (e) return setNote(e);
     gameAudio.playCoinSound();
     const r = rewardAt(l, t);
-    setNote(r?.gems ? `+${r.gems} Gems` : r?.aed ? `+AED ${r.aed}` : r?.item ? `Unlocked: ${itemById(r.item)?.name ?? cosmeticName(r.item).name}` : "Collected");
+    setNote(r?.gems || r?.aed ? `+${money((r.gems ?? 0) + (r.aed ?? 0))}` : r?.item ? `Unlocked: ${itemById(r.item)?.name ?? cosmeticName(r.item).name}` : "Collected");
     void load();
   };
   const wear = async (kind: "title" | "frame" | "badge", id: string | null) => { await equip(kind, id); gameAudio.playClickSound(); void load(); };
-  const label = (r: PassReward) => (r.gems ? `💎 ${r.gems} Gems` : r.aed ? `AED ${r.aed}` : (() => {
+  const label = (r: PassReward) => (r.gems || r.aed ? `💵 ${money((r.gems ?? 0) + (r.aed ?? 0))}` : (() => {
     const shop = itemById(r.item);
     if (shop) return `${{ tag: "🏷️", title: "🎖️", frame: "🖼️", emote: "💃", paint: "🎨" }[shop.kind] ?? "🎁"} ${shop.name}`;
     const c = cosmeticName(r.item!); return `${c.kind === "title" ? "🏷️" : c.kind === "frame" ? "🖼️" : "🎖️"} ${c.name}`;
@@ -73,7 +75,7 @@ export function SeasonTab() {
             {!me.premium && pass && (
               <button onClick={() => void gemAct(buyPassWithGems, "Premium track unlocked 🎉")} disabled={(me.gems ?? 0) < pass.passGems}
                 className="mt-2 w-full h-11 rounded-2xl bg-fuchsia-500 text-white font-black text-sm flex items-center justify-center gap-1.5 disabled:opacity-50">
-                <Gem className="w-4 h-4" /> Or unlock it for {pass.passGems} Gems (you have {(me.gems ?? 0).toLocaleString()})
+                <Coins className="w-4 h-4" /> Or unlock it for {money(pass.passGems)} game money (you have {money(me.gems ?? 0)})
               </button>
             )}
             {pass && level < levels && (me.skips ?? 0) < pass.maxSkips && (
@@ -81,12 +83,12 @@ export function SeasonTab() {
                 {[1, 5].filter((n) => n <= pass.maxSkips - (me.skips ?? 0)).map((n) => (
                   <button key={n} onClick={() => void gemAct(() => buySkips(n), `Skipped ${n} tier${n > 1 ? "s" : ""} ⏩`)} disabled={(me.gems ?? 0) < n * pass.skipGems}
                     className="h-10 rounded-2xl bg-white/15 text-white text-xs font-black flex items-center justify-center gap-1 disabled:opacity-40">
-                    ⏩ Skip {n} · <Gem className="w-3.5 h-3.5" />{n * pass.skipGems}
+                    ⏩ Skip {n} · {money(n * pass.skipGems)}
                   </button>
                 ))}
               </div>
             )}
-            {pass && me.premium && <p className="mt-2 text-[11px] text-white/80">Premium pays back over 1,000 Gems by tier 100: enough for next season&apos;s pass.</p>}
+            {pass && me.premium && <p className="mt-2 text-[11px] text-white/80">Premium pays back more than its price by tier 100: enough for next season&apos;s pass.</p>}
           </section>
           {note && <p className="text-sm font-bold text-center text-emerald-700">{note}</p>}
           <Link href={`/recap?season=${me.season}`} className="block text-center text-xs font-black text-indigo-700 underline">📊 See your season recap</Link>
@@ -126,11 +128,11 @@ export function SeasonTab() {
           <li>🎟️ The premium season track, every season</li>
           <li>🧊 2 streak freezes a week (instead of 1)</li>
           <li>🖼️ A new member frame every month, plus the Plus badge</li>
-          <li>💎 {VIP.monthlyGems} Gems every month</li>
+          <li>💵 {money(VIP.monthlyGems)} every month</li>
           <li>🏷️ {VIP.storeDiscountPct}% off everything in the Store</li>
         </ul>
         <p className="text-[11px] text-slate-500">Cosmetic and convenience only: Plus never adds AED, points, visa progress or wages.</p>
-        {me.plus && !vipClaimed && <button onClick={async () => { const r = await claimVipGems(); if (r.error) setNote(r.error); else { gameAudio.playCoinSound(); setNote(`+${r.data} Gems`); setVipClaimed(true); } }} className="w-full h-11 rounded-2xl bg-fuchsia-600 text-white font-black text-sm">Collect this month&apos;s {VIP.monthlyGems} Gems</button>}
+        {me.plus && !vipClaimed && <button onClick={async () => { const r = await claimVipGems(); if (r.error) setNote(r.error); else { gameAudio.playCoinSound(); setNote(`+${money(r.data ?? 0)}`); setVipClaimed(true); } }} className="w-full h-11 rounded-2xl bg-fuchsia-600 text-white font-black text-sm">Collect this month&apos;s {money(VIP.monthlyGems)}</button>}
         {me.plus
           ? <button onClick={async () => { const e = await claimPlusFrame(); setNote(e ?? "This month's frame is yours 🖼️"); void load(); }} className="w-full h-11 rounded-2xl bg-emerald-600 text-white font-black text-sm">Claim this month&apos;s frame</button>
           : <button onClick={() => setBuying("plus")} className="w-full h-11 rounded-2xl bg-emerald-600 text-white font-black text-sm">Join Dubai Plus</button>}

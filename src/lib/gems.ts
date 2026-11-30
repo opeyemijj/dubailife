@@ -40,12 +40,12 @@ export async function loadStore(): Promise<StoreState | null> {
 }
 
 const STORE_ERRORS: Record<string, string> = {
-  not_enough_gems: "Not enough Gems.",
+  not_enough_gems: "Not enough money.",
+  not_enough_aed: "Not enough money in your wallet.",
   profiles_balance_check: "Not enough AED in your wallet.",
   insufficient_funds: "Not enough AED in your wallet.",
   not_in_shop: "That's not in today's shop any more.",
   already_owned: "You already own it.",
-  gems_only: "That one is Gems only.",
   not_for_sale: "That isn't for sale.",
   spend_limit: "That would go over your monthly spending limit.",
   starter_unavailable: "The starter pack isn't available on your account.",
@@ -117,22 +117,9 @@ export function useMyEmotes(userId: string | null | undefined) {
 // ---------------------------------------------------------------- the Gem count in the top bar
 
 const GEMS_EVENT = "dubai:gems-changed";
-export const emitGems = () => { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(GEMS_EVENT)); };
+/** After anything that changes the player's money: the wallet re-reads it. (Named from when there were Gems.) */
+export const emitGems = () => { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(GEMS_EVENT)); refreshCitizen(); };
 
-/** The signed-in player's Gems (null while loading or signed out). Refreshes after purchases and rewards. */
-export function useGems(signedIn: boolean): number | null {
-  const [n, setN] = useState<number | null>(null);
-  useEffect(() => {
-    if (!signedIn) return;
-    let live = true;
-    const load = () => void supabase().from("gem_wallets").select("earned, bought").maybeSingle()
-      .then(({ data }) => { if (live) setN(data ? Number(data.earned) + Number(data.bought) : 0); });
-    load();
-    window.addEventListener(GEMS_EVENT, load);
-    return () => { live = false; window.removeEventListener(GEMS_EVENT, load); };
-  }, [signedIn]);
-  return signedIn ? n : null;
-}
 
 // ---------------------------------------------------------------- what other players wear (G: seen by others)
 
@@ -175,12 +162,7 @@ export function tagStyle(id?: string | null): React.CSSProperties | null {
 
 // ---------------------------------------------------------------- Gem packs and the starter pack
 
-export const GEM_PACKS = ENG.gemPacks;
 export const STARTER = ENG.starter;
-export async function orderGems(pack: string): Promise<string | null> {
-  const { error } = await supabase().rpc("create_gem_payment", { p_pack: pack });
-  return error ? storeError(error.message) : null;
-}
 export async function orderStarter(): Promise<string | null> {
   const { error } = await supabase().rpc("create_starter_payment");
   return error ? storeError(error.message) : null;

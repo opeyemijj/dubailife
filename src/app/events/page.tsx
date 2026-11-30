@@ -1,9 +1,10 @@
 "use client";
 
 // Events (engagement Phase 4, M-10, M-11, F-8): what's on now. Live events on UAE dates (be there to collect a badge and
-// Gems), weekend tournaments (Saturday 09:00 to Sunday 09:00 Dubai time, in brackets of 50 players, Gem prizes by rank)
+// game money), weekend tournaments (Saturday 09:00 to Sunday 09:00 Dubai time, in brackets of 50 players, AED prizes by rank)
 // and flash boosts (double café rewards for 30 minutes).
 
+import { useMoney } from "@/lib/money";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -17,6 +18,7 @@ import { gameAudio } from "@/utils/gameAudio";
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 export default function EventsPage() {
+  const money = useMoney();
   const { citizen } = useRequireCitizen();
   const [on, setOn] = useState<WhatsOn | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -44,8 +46,8 @@ export default function EventsPage() {
                 <p className="text-xs font-black uppercase tracking-widest">Live now · ends in {timeLeft(e.ends, now)}</p>
                 <h2 className="text-2xl font-black">{e.name}</h2>
                 {e.claimed ? <p className="font-black">You were there ✓</p> : (
-                  <button onClick={async () => { const r = await claimLiveEvent(e.id); if (r.error) say(false, r.error); else { gameAudio.playCoinSound(); say(true, `+${r.data?.gems} Gems${r.data?.item ? ` and the ${itemById(r.data.item)?.name}` : ""}`); void load(); } }}
-                    className="w-full h-12 rounded-2xl bg-white text-rose-700 font-black">I&apos;m here! Collect {e.gems} Gems + badge</button>
+                  <button onClick={async () => { const r = await claimLiveEvent(e.id); if (r.error) say(false, r.error); else { gameAudio.playCoinSound(); say(true, `+${money(r.data?.gems ?? 0)}${r.data?.item ? ` and the ${itemById(r.data.item)?.name}` : ""}`); void load(); } }}
+                    className="w-full h-12 rounded-2xl bg-white text-rose-700 font-black">I&apos;m here! Collect {money(e.gems)} + badge</button>
                 )}
               </section>
             ))}
@@ -75,6 +77,7 @@ export default function EventsPage() {
 }
 
 function TournamentCard({ t, now, say, reload }: { t: Tournament & { joined: boolean; claimed: boolean }; now: number; say: (ok: boolean, t: string) => void; reload: () => void }) {
+  const money = useMoney();
   const [rows, setRows] = useState<Array<{ id: string; username: string; score: number; me: boolean }> | null>(null);
   const running = now >= Date.parse(t.starts) && now < Date.parse(t.ends);
   const over = now >= Date.parse(t.ends);
@@ -85,12 +88,12 @@ function TournamentCard({ t, now, say, reload }: { t: Tournament & { joined: boo
         <span className="text-3xl">{t.metric === "cafe" ? "☕" : t.metric === "games" ? "🎮" : "✈️"}</span>
         <div className="flex-1">
           <p className="font-black">{t.name}</p>
-          <p className="text-xs text-white/60">{t.goal}. Prizes: {t.prizes.slice(0, 3).join(" / ")} Gems for the top 3 of each bracket of {t.bracket}, {t.prizes[3]} for 4th to 10th.</p>
+          <p className="text-xs text-white/60">{t.goal}. Prizes: {t.prizes.slice(0, 3).map((x) => money(x)).join(" / ")} for the top 3 of each bracket of {t.bracket}, {money(t.prizes[3])} for 4th to 10th.</p>
           <p className="text-xs font-black text-amber-300 mt-0.5">{running ? `Ends in ${timeLeft(t.ends, now)}` : over ? "Finished" : `Starts in ${timeLeft(t.starts, now)}`}</p>
         </div>
       </div>
       {running && !t.joined && <button onClick={async () => { const r = await joinTournament(t.id); if (r.error) say(false, r.error); else { gameAudio.playConfirmSound(); reload(); } }} className="w-full h-11 rounded-2xl bg-amber-400 text-zinc-950 font-black">Join</button>}
-      {over && t.joined && !t.claimed && <button onClick={async () => { const r = await claimTournament(t.id); if (r.error) say(false, r.error); else { gameAudio.playCoinSound(); say(true, `+${r.data} Gems`); reload(); } }} className="w-full h-11 rounded-2xl bg-emerald-500 text-zinc-950 font-black">Collect your prize</button>}
+      {over && t.joined && !t.claimed && <button onClick={async () => { const r = await claimTournament(t.id); if (r.error) say(false, r.error); else { gameAudio.playCoinSound(); say(true, `+${money(r.data ?? 0)}`); reload(); } }} className="w-full h-11 rounded-2xl bg-emerald-500 text-zinc-950 font-black">Collect your prize</button>}
       {rows && rows.length > 0 && (
         <ol className="space-y-1 max-h-60 overflow-y-auto">
           {rows.map((r, i) => <li key={r.id} className={`flex text-sm rounded-xl px-2 py-1 ${r.me ? "bg-amber-400/20 font-black" : ""}`}><span className="w-6 text-white/50">{i + 1}</span><span className="flex-1 truncate">@{r.username}</span><span className="tabular-nums">{r.score}</span></li>)}

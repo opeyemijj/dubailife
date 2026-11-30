@@ -3,6 +3,7 @@
 // Landmarks (engagement Phase 5, M-12): build each city's landmarks in 5 stages with game AED. Every stage pays Gems;
 // finishing all of a city's landmarks earns its "Builder of …" title. Building never locks or unlocks a city.
 
+import { useMoney } from "@/lib/money";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -13,6 +14,7 @@ import { LANDMARKS, buildLandmark, loadLandmarks } from "@/lib/playloops";
 import { gameAudio } from "@/utils/gameAudio";
 
 export default function LandmarksPage() {
+  const money = useMoney();
   const { citizen } = useRequireCitizen();
   const [done, setDone] = useState<Record<string, number> | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -26,7 +28,7 @@ export default function LandmarksPage() {
       <div className="relative max-w-md mx-auto px-4 pt-5 space-y-4">
         <header className="flex items-center gap-2">
           <Link href="/explore" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back to the map"><ArrowLeft className="w-4 h-4" /></Link>
-          <div className="flex-1"><h1 className="text-xl font-black leading-tight">Build the landmarks</h1><p className="text-[11px] text-white/50">5 stages each, paid with game AED. Every stage pays Gems.</p></div>
+          <div className="flex-1"><h1 className="text-xl font-black leading-tight">Build the landmarks</h1><p className="text-[11px] text-white/50">5 stages each, paid with game AED. Every stage pays you back a reward.</p></div>
         </header>
         {note && <p role="status" className={`rounded-2xl px-4 py-2 text-sm font-bold ${note.ok ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>{note.text}</p>}
         {!done ? <p className="text-center text-white/50 py-16">Loading…</p> : LANDMARKS.cities.map((c) => {
@@ -51,7 +53,7 @@ export default function LandmarksPage() {
                         const r = await buildLandmark(c.id, l.id);
                         if (r.error || !r.data) { setNote({ ok: false, text: r.error ?? "Couldn't build it." }); return; }
                         gameAudio.playCoinSound();
-                        setNote({ ok: true, text: r.data.cityDone ? `You built all of ${c.name}! You're now “${itemById(c.title)?.name}” 🏅` : `Stage ${r.data.stage} built · +${r.data.gems} Gems` });
+                        setNote({ ok: true, text: r.data.cityDone ? `You built all of ${c.name}! You're now “${itemById(c.title)?.name}” 🏅` : `Stage ${r.data.stage} built · +${money(r.data.gems)}` });
                         void load();
                       }} className="h-10 px-3 rounded-xl bg-amber-400 text-zinc-950 text-[11px] font-black leading-tight">
                         Stage {st + 1}<br />AED {next.aed.toLocaleString()}
