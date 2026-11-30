@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
-import { BedDouble, BookOpen, Briefcase, Flag, Flame, Gamepad2, LayoutGrid, ListChecks, MessageCircle, Mic, Target, Trophy, User, UserPlus, Wallet, X, Gem, Coffee, Shield } from "lucide-react";
+import { BedDouble, BookOpen, Briefcase, Flag, Flame, Gamepad2, LayoutGrid, ListChecks, MessageCircle, Mic, Target, Trophy, User, UserPlus, Wallet, X, Gem, Coffee, Shield, Store, Landmark } from "lucide-react";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import { useCitizen } from "@/lib/citizenStore";
 import { openDiscover, toTryCount, useDiscover } from "@/lib/discover";
@@ -66,6 +66,8 @@ export function MoreSheet() {
     { id: "album", icon: <BookOpen className="w-5 h-5" />, label: "Album", tone: "bg-cyan-100 text-cyan-800", run: () => router.push("/album") },
     { id: "crews", icon: <Shield className="w-5 h-5" />, label: "Crews", tone: "bg-indigo-100 text-indigo-800", run: () => router.push("/crews") },
     { id: "events", icon: <Trophy className="w-5 h-5" />, label: "Events", tone: "bg-rose-100 text-rose-800", run: () => router.push("/events") },
+    { id: "souk", icon: <Store className="w-5 h-5" />, label: "Souk", tone: "bg-amber-100 text-amber-800", run: () => router.push("/souk") },
+    { id: "landmarks", icon: <Landmark className="w-5 h-5" />, label: "Landmarks", tone: "bg-sky-100 text-sky-800", run: () => router.push("/landmarks") },
     {
       id: "invite", icon: <UserPlus className="w-5 h-5" />, label: "Invite friends", tone: "bg-violet-100 text-violet-700",
       run: async () => {

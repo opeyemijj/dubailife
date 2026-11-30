@@ -699,6 +699,100 @@
       "rarity": "epic",
       "gems": 0,
       "availability": "reward"
+    },
+    "frame:ltd:falcon": {
+      "name": "Golden Falcon frame",
+      "rarity": "legendary",
+      "gems": 2000,
+      "availability": "limited",
+      "supply": 100,
+      "look": {
+        "color": "#eab308",
+        "shine": true
+      }
+    },
+    "tag:ltd:founder": {
+      "name": "Founders tag",
+      "rarity": "legendary",
+      "gems": 1500,
+      "availability": "limited",
+      "supply": 250,
+      "look": {
+        "bg": "linear-gradient(90deg,#0f172a,#334155,#eab308)",
+        "fg": "#fde68a",
+        "shine": true
+      }
+    },
+    "paint:ltd:goldchrome": {
+      "name": "Gold Chrome paint",
+      "rarity": "legendary",
+      "gems": 3000,
+      "availability": "limited",
+      "supply": 50,
+      "look": {
+        "color": "#e6be8a"
+      }
+    },
+    "emote:ltd:yacht": {
+      "name": "Yacht wave",
+      "rarity": "legendary",
+      "gems": 1800,
+      "availability": "limited",
+      "supply": 150,
+      "look": {
+        "clip": "wave",
+        "fx": "🛥️"
+      }
+    },
+    "badge:ref:1": {
+      "name": "First Invite badge",
+      "rarity": "rare",
+      "gems": 0,
+      "availability": "reward"
+    },
+    "frame:ref:3": {
+      "name": "Connector frame",
+      "rarity": "epic",
+      "gems": 0,
+      "availability": "reward",
+      "look": {
+        "color": "#25d366"
+      }
+    },
+    "title:ref:10": {
+      "name": "City Connector",
+      "rarity": "epic",
+      "gems": 0,
+      "availability": "reward"
+    },
+    "tag:ref:25": {
+      "name": "Dubai Ambassador tag",
+      "rarity": "legendary",
+      "gems": 0,
+      "availability": "reward",
+      "look": {
+        "bg": "linear-gradient(90deg,#065f46,#25d366,#facc15)",
+        "fg": "#ffffff",
+        "shine": true
+      }
+    },
+    "title:build:dubai": {
+      "name": "Builder of Dubai",
+      "rarity": "epic",
+      "gems": 0,
+      "availability": "reward"
+    },
+    "title:build:abu-dhabi": {
+      "name": "Builder of Abu Dhabi",
+      "rarity": "epic",
+      "gems": 0,
+      "availability": "reward"
+    },
+    "title:build:doha": {
+      "name": "Builder of Doha",
+      "rarity": "epic",
+      "gems": 0,
+      "availability": "reward"
     }
   },
   "dailyLogin": {
@@ -3012,6 +3106,138 @@
       "ends": "2026-12-31T21:30:00Z",
       "gems": 50,
       "item": "badge:live:ny-2027"
+    }
+  ],
+  "market": {
+    "feePct": 30,
+    "holdHours": 24,
+    "minPrice": 10,
+    "maxPrice": 100000,
+    "tradeable": [
+      "always",
+      "rotation",
+      "limited",
+      "ugc"
+    ]
+  },
+  "creators": {
+    "sharePct": 5
+  },
+  "ugc": {
+    "tagPriceGems": 300,
+    "creatorPct": 10,
+    "maxPending": 3,
+    "nameMax": 24
+  },
+  "landmarks": {
+    "stages": [
+      {
+        "aed": 20000,
+        "gems": 10
+      },
+      {
+        "aed": 50000,
+        "gems": 15
+      },
+      {
+        "aed": 100000,
+        "gems": 20
+      },
+      {
+        "aed": 200000,
+        "gems": 30
+      },
+      {
+        "aed": 400000,
+        "gems": 50
+      }
+    ],
+    "cities": [
+      {
+        "id": "dubai",
+        "name": "Dubai",
+        "title": "title:build:dubai",
+        "landmarks": [
+          {
+            "id": "burj",
+            "name": "Burj Khalifa",
+            "icon": "🏙️"
+          },
+          {
+            "id": "frame",
+            "name": "Dubai Frame",
+            "icon": "🖼️"
+          },
+          {
+            "id": "future",
+            "name": "Museum of the Future",
+            "icon": "🔮"
+          }
+        ]
+      },
+      {
+        "id": "abu-dhabi",
+        "name": "Abu Dhabi",
+        "title": "title:build:abu-dhabi",
+        "landmarks": [
+          {
+            "id": "mosque",
+            "name": "Grand Mosque",
+            "icon": "🕌"
+          },
+          {
+            "id": "louvre",
+            "name": "Louvre dome",
+            "icon": "🏛️"
+          }
+        ]
+      },
+      {
+        "id": "doha",
+        "name": "Doha",
+        "title": "title:build:doha",
+        "landmarks": [
+          {
+            "id": "mia",
+            "name": "Museum of Islamic Art",
+            "icon": "🏺"
+          },
+          {
+            "id": "souq",
+            "name": "Souq Waqif",
+            "icon": "🏮"
+          }
+        ]
+      }
+    ]
+  },
+  "homeLikes": {
+    "perOwnerPerWeek": 1
+  },
+  "comeback": {
+    "awayDays": 7,
+    "gems": 50
+  },
+  "referralLadder": [
+    {
+      "n": 1,
+      "gems": 20,
+      "item": "badge:ref:1"
+    },
+    {
+      "n": 3,
+      "gems": 50,
+      "item": "frame:ref:3"
+    },
+    {
+      "n": 10,
+      "gems": 150,
+      "item": "title:ref:10"
+    },
+    {
+      "n": 25,
+      "gems": 400,
+      "item": "tag:ref:25"
     }
   ]
 }

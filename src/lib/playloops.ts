@@ -160,3 +160,63 @@ export const claimTournament = async (id: string) => { const r = await call<numb
 export const claimLiveEvent = async (id: string) => { const r = await call<{ gems: number; item?: string }>("claim_live_event", { p_id: id }); if (!r.error) emitGems(); return r; };
 export const claimVipGems = async () => { const r = await call<number>("claim_vip_gems"); if (!r.error) emitGems(); return r; };
 export const vipGemsClaimed = () => call<boolean>("vip_gems_claimed");
+
+// ---------------------------------------------------------------- Phase 5: the Souk, trades, designs, creators, landmarks
+
+export const MARKET = ENG.market;
+export const UGC = ENG.ugc;
+export const LANDMARKS = ENG.landmarks;
+export const LADDER = ENG.referralLadder;
+
+Object.assign(ERRORS, {
+  sold_out: "Sold out: every one of these has an owner.",
+  not_tradeable: "That can't change hands yet (items must be yours for 24 hours, and rewards can't be traded).",
+  already_listed: "It's already for sale.",
+  invalid_price: "Choose a price between 10 and 100,000 Gems.",
+  own_listing: "That's your own listing.",
+  invalid_colour: "Pick the colours again.",
+  too_many_pending: "You have 3 designs waiting for review already.",
+  unknown_code: "No creator has that code.",
+  own_code: "That's your own code.",
+  already_set: "You already support a creator.",
+  already_liked: "You already liked their home this week.",
+  too_many_offers: "You have 10 trade offers open already.",
+  not_yours: "That offer isn't for you.",
+  unknown_landmark: "Unknown landmark.",
+});
+
+export interface Listing { id: number; item: string; serial: number | null; price: number; seller: string; mine: boolean }
+export interface Souk {
+  open: Listing[]; sales: Array<{ item: string; serial: number | null; price: number; at: string }>;
+  mine: Array<{ item: string; serial: number | null; tradeable: boolean; listed: boolean }>;
+  trades: Array<{ id: number; from: string; to: string; give: string; want: string; incoming: boolean }>;
+  feePct: number;
+}
+export const loadSouk = () => call<Souk>("souk");
+export const listForSale = (item: string, price: number) => call<number>("list_for_sale", { p_item: item, p_price: price });
+export const cancelListing = (id: number) => call<null>("cancel_listing", { p_id: id });
+export const buyListing = async (id: number) => { const r = await call<{ item: string; serial: number | null }>("buy_listing", { p_id: id }); if (!r.error) emitGems(); return r; };
+export const friendTradeables = (id: string) => call<Array<{ item: string; serial: number | null }>>("friend_tradeables", { p_friend: id });
+export const offerTrade = (to: string, give: string, want: string) => call<number>("offer_trade", { p_to: to, p_give: give, p_want: want });
+export const answerTrade = (id: number, accept: boolean) => call<null>("answer_trade", { p_id: id, p_accept: accept });
+
+export const limitedStats = () => call<Record<string, { supply: number; sold: number }>>("limited_stats");
+export const itemOwners = (id: string) => call<Array<{ username: string; serial: number | null }>>("item_owners", { p_item: id });
+
+export interface Design { id: string; name: string; look: { bg: string; fg: string }; gems: number; status: "pending" | "approved" | "rejected"; creator: string; mine: boolean; sold: number }
+export const loadDesigns = () => call<Design[]>("store_designs");
+export const submitDesign = (name: string, bg1: string, bg2: string, fg: string) => call<string>("submit_tag_design", { p_name: name, p_bg1: bg1, p_bg2: bg2, p_fg: fg });
+
+export interface MyCreator { supporting: { code: string; creator: string } | null; myCodes: string[]; supporters: number; earnedAed: number; paidAed: number; sharePct: number }
+export const loadCreator = () => call<MyCreator>("my_creator");
+export const setCreatorCode = (code: string) => call<string>("set_creator_code", { p_code: code });
+
+export const loadLandmarks = () => call<Record<string, number>>("my_landmarks");
+export const buildLandmark = async (city: string, landmark: string) => { const r = await call<{ stage: number; gems: number; cityDone: boolean }>("build_landmark", { p_city: city, p_landmark: landmark }); if (!r.error) { emitGems(); refreshCitizen(); } return r; };
+
+export const homeLikes = (owner: string) => call<{ hasHome: boolean; week: number; total: number; liked: boolean }>("home_likes_info", { p_owner: owner });
+export const likeHome = (owner: string) => call<number>("like_home", { p_owner: owner });
+export const homesOfTheWeek = () => call<Array<{ id: string; username: string; likes: number }>>("homes_of_the_week", { p_limit: 5 });
+
+export const loadLadder = () => call<{ joined: number; rungs: typeof LADDER; claimed: number[] }>("my_referral_ladder");
+export const claimRung = async (n: number) => { const r = await call<unknown>("claim_referral_rung", { p_n: n }); if (!r.error) emitGems(); return r; };

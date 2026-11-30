@@ -16,9 +16,11 @@ import { Checkout } from "@/components/commerce/Checkout";
 import { presetFor, rosterThumb } from "@/components/avatar/roster";
 import {
   GEM_PACKS, ITEMS, KIND_ICON, KIND_LABEL, QUEST_INFO, RARITY, STARTER, buyItem, claimWeeklyQuest, itemById, loadStore,
-  giftItem, loadFriends, loadWeeklyQuests, orderGems, orderStarter, tagStyle, timeLeft, toggleWish, wear, type Friend, type StoreItem, type StoreState, type WeeklyQuest,
+  giftItem, loadFriends, registerItems, loadWeeklyQuests, orderGems, orderStarter, tagStyle, timeLeft, toggleWish, wear, type Friend, type StoreItem, type StoreState, type WeeklyQuest,
 } from "@/lib/gems";
 import { gameAudio } from "@/utils/gameAudio";
+import { openWhatsApp } from "@/lib/bigMissions";
+import { LADDER, UGC, claimRung, itemOwners, limitedStats, loadCreator, loadDesigns, loadLadder, setCreatorCode, submitDesign, type Design, type MyCreator } from "@/lib/playloops";
 
 type Tab = "shop" | "gems" | "quests";
 
@@ -94,6 +96,8 @@ function ShopTab({ s, now, onOpen }: { s: StoreState; now: number; onOpen: (i: S
           {today.map((i, n) => <ItemCard key={i.id} item={i} s={s} big={n === 0} onOpen={onOpen} />)}
         </div>
       </section>
+      <LimitedDrops s={s} onOpen={onOpen} />
+      <Designs s={s} onOpen={onOpen} />
       {wished.length > 0 && (
         <section>
           <h2 className="font-black mb-2 flex items-center gap-1.5"><Heart className="w-4 h-4 text-rose-400" /> Your wish list</h2>
@@ -136,7 +140,7 @@ function Preview({ item, look, size = "md" }: { item: StoreItem; look?: Paramete
 function ItemCard({ item, s, big = false, onOpen }: { item: StoreItem; s: StoreState; big?: boolean; onOpen: (i: StoreItem) => void }) {
   const r = RARITY[item.rarity];
   const owned = s.owned.includes(item.id);
-  const inShop = item.availability === "always" || s.today.includes(item.id);
+  const inShop = ["always", "limited", "ugc"].includes(item.availability) || s.today.includes(item.id);
   const price = item.gems - Math.floor((item.gems * s.discountPct) / 100);
   return (
     <button onClick={() => { gameAudio.playClickSound(); onOpen(item); }}
@@ -159,7 +163,7 @@ function ItemSheet({ item, s, look, onClose, onDone, onError }: {
   const [busy, setBusy] = useState(false);
   const owned = s.owned.includes(item.id);
   const wearing = s.equipped.includes(item.id);
-  const canBuy = item.availability === "always" || s.today.includes(item.id);
+  const canBuy = ["always", "limited", "ugc"].includes(item.availability) || s.today.includes(item.id);
   const price = item.gems - Math.floor((item.gems * s.discountPct) / 100);
   const wearable = ["tag", "title", "frame"].includes(item.kind);
   const r = RARITY[item.rarity];
@@ -180,6 +184,7 @@ function ItemSheet({ item, s, look, onClose, onDone, onError }: {
           <p className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: r.color }}>{r.label} · {KIND_LABEL[item.kind] ?? item.kind}</p>
           <div className="flex justify-center"><Preview item={item} look={look} size="lg" /></div>
           <h2 className="text-2xl font-black">{item.name}</h2>
+          {item.availability === "limited" && <LimitedLine id={item.id} />}
           <p className="text-sm text-white/60">
             {item.kind === "paint" ? "Choose it at any car dealer, or respray your car at the paint shop (Phone → Cars)."
               : item.kind === "emote" ? `Your avatar does a ${item.look?.clip ?? "dance"} with ${item.look?.fx ?? "✨"} over your head, for everyone in the room to see. Use it from the 💃 button in any venue or party.`
@@ -301,6 +306,8 @@ function GemsTab({ s, reload }: { s: StoreState; reload: () => void }) {
         <p className="text-[11px] text-white/40">Prices in real AED including VAT. What you get is shown before you pay: nothing is random.</p>
       </section>
 
+      <CreatorCode />
+
       <section className="rounded-2xl bg-white/5 p-4 space-y-2">
         <div className="flex justify-between text-sm"><span className="font-black">Your monthly spending limit</span><span className="font-bold">AED {Number(sp.cap).toLocaleString()}</span></div>
         <div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className={`h-full rounded-full ${warn ? "bg-amber-400" : "bg-emerald-400"}`} style={{ width: `${Math.min(100, used)}%` }} /></div>
@@ -337,6 +344,7 @@ function QuestsTab({ now, say }: { now: number; say: (ok: boolean, t: string) =>
         <h2 className="font-black text-lg">This week&apos;s quests</h2>
         <span className="text-xs font-bold text-amber-300">New quests in {timeLeft(q.endsAt, now)}</span>
       </div>
+      <InviteLadder say={say} />
       <p className="text-xs text-white/50">{done} of {q.quests.length} done. Each one pays Gems and season XP. Daily missions are on the map&apos;s right-hand column.</p>
       {q.quests.map((x) => {
         const info = QUEST_INFO[x.id];
@@ -358,5 +366,114 @@ function QuestsTab({ now, say }: { now: number; say: (ok: boolean, t: string) =>
         );
       })}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------- Phase 5: limited drops, player designs, creator codes, invite ladder
+
+function LimitedLine({ id }: { id: string }) {
+  const [st, setSt] = useState<{ supply: number; sold: number } | null>(null);
+  const [owners, setOwners] = useState<Array<{ username: string; serial: number | null }> | null>(null);
+  useEffect(() => { void limitedStats().then((r) => setSt(r.data?.[id] ?? null)); }, [id]);
+  return (
+    <div className="text-sm">
+      {st && <p className="font-black text-amber-300">{st.sold >= st.supply ? "Sold out" : `${st.supply - st.sold} of ${st.supply} left`} · numbered, never restocked</p>}
+      <button onClick={() => void itemOwners(id).then((r) => setOwners(r.data ?? []))} className="text-xs underline text-white/60">Who owns one?</button>
+      {owners && <p className="text-xs text-white/60 mt-1">{owners.length ? owners.slice(0, 30).map((o) => `#${o.serial ?? "?"} @${o.username}`).join(" · ") : "Nobody yet: be #1!"}</p>}
+    </div>
+  );
+}
+
+function LimitedDrops({ s, onOpen }: { s: StoreState; onOpen: (i: StoreItem) => void }) {
+  const drops = ITEMS.filter((i) => i.availability === "limited");
+  if (!drops.length) return null;
+  return (
+    <section>
+      <h2 className="font-black text-lg mb-1">🔥 Limited drops</h2>
+      <p className="text-xs text-white/50 mb-2">Numbered, a fixed number made, never restocked. Resell them in the <Link href="/souk" className="underline">Souk</Link>.</p>
+      <div className="grid grid-cols-2 gap-2.5">{drops.map((i) => <ItemCard key={i.id} item={i} s={s} onOpen={onOpen} />)}</div>
+    </section>
+  );
+}
+
+function Designs({ s, onOpen }: { s: StoreState; onOpen: (i: StoreItem) => void }) {
+  const [list, setList] = useState<Design[] | null>(null);
+  const [name, setName] = useState("");
+  const [c1, setC1] = useState("#f472b6"), [c2, setC2] = useState("#38bdf8"), [fg, setFg] = useState("#ffffff");
+  const [msg, setMsg] = useState<string | null>(null);
+  const load = useCallback(async () => { const r = await loadDesigns(); const d = r.data ?? []; registerItems(d.filter((x) => x.status === "approved")); setList(d); }, []);
+  useEffect(() => { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); }, [load]);
+  const approved = (list ?? []).filter((d) => d.status === "approved");
+  const mine = (list ?? []).filter((d) => d.mine && d.status !== "approved");
+  return (
+    <section className="space-y-2">
+      <h2 className="font-black text-lg">🎨 Player designs</h2>
+      {approved.length > 0 && <div className="grid grid-cols-2 gap-2.5">{approved.map((d) => { const it = itemById(d.id); return it ? <ItemCard key={d.id} item={it} s={s} onOpen={onOpen} /> : null; })}</div>}
+      <div className="rounded-2xl bg-white/5 p-3 space-y-2">
+        <p className="text-sm font-black">Design your own name tag</p>
+        <p className="text-[11px] text-white/50">Once approved it&apos;s sold in the Store for {UGC.tagPriceGems} Gems, and you get {UGC.creatorPct}% of every sale.</p>
+        <span className="inline-block rounded-full px-3 py-1 text-sm font-black" style={{ background: `linear-gradient(90deg,${c1},${c2})`, color: fg }}>@you · {name || "your design"}</span>
+        <div className="flex gap-2 items-center text-xs">
+          <label className="flex items-center gap-1">Left <input type="color" value={c1} onChange={(e) => setC1(e.target.value)} /></label>
+          <label className="flex items-center gap-1">Right <input type="color" value={c2} onChange={(e) => setC2(e.target.value)} /></label>
+          <label className="flex items-center gap-1">Text <input type="color" value={fg} onChange={(e) => setFg(e.target.value)} /></label>
+        </div>
+        <input value={name} onChange={(e) => setName(e.target.value.slice(0, UGC.nameMax))} placeholder="Name your design" className="w-full h-10 rounded-xl bg-white text-zinc-900 px-3 text-sm outline-none" />
+        <button disabled={name.trim().length < 3} onClick={async () => { const r = await submitDesign(name, c1, c2, fg); setMsg(r.error ?? "Sent for review. We'll add it to the Store once it's approved."); if (!r.error) { setName(""); void load(); } }}
+          className="w-full h-10 rounded-xl bg-fuchsia-500 font-black text-sm disabled:opacity-40">Send for review</button>
+        {msg && <p className="text-xs text-white/70">{msg}</p>}
+        {mine.length > 0 && <p className="text-[11px] text-white/50">Your designs: {mine.map((d) => `${d.name} (${d.status === "pending" ? "waiting for review" : "not approved"})`).join(", ")}</p>}
+      </div>
+    </section>
+  );
+}
+
+function CreatorCode() {
+  const [c, setC] = useState<MyCreator | null>(null);
+  const [code, setCode] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const load = useCallback(async () => setC((await loadCreator()).data), []);
+  useEffect(() => { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); }, [load]);
+  if (!c) return null;
+  return (
+    <section className="rounded-2xl bg-white/5 p-4 space-y-2">
+      <p className="font-black text-sm">Support a creator</p>
+      {c.supporting ? <p className="text-sm text-white/70">You support <b>@{c.supporting.creator}</b> (code {c.supporting.code}). They get {c.sharePct}% of what you spend, at no extra cost to you.</p> : (
+        <>
+          <p className="text-xs text-white/50">Got a creator&apos;s code? Enter it once: they get {c.sharePct}% of what you spend, at no extra cost to you.</p>
+          <div className="flex gap-2">
+            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Creator code" className="flex-1 h-10 rounded-xl bg-white text-zinc-900 px-3 text-sm outline-none" />
+            <button disabled={!code.trim()} onClick={async () => { const r = await setCreatorCode(code); setMsg(r.error ?? `You now support @${r.data} 💜`); if (!r.error) void load(); }} className="h-10 px-4 rounded-xl bg-fuchsia-500 font-black text-sm disabled:opacity-40">Use</button>
+          </div>
+        </>
+      )}
+      {c.myCodes.length > 0 && <p className="text-xs text-emerald-300">Your code {c.myCodes.join(", ")}: {c.supporters} supporter{c.supporters === 1 ? "" : "s"} · AED {Number(c.earnedAed).toFixed(2)} earned · AED {Number(c.paidAed).toFixed(2)} paid out</p>}
+      {msg && <p className="text-xs text-white/70">{msg}</p>}
+    </section>
+  );
+}
+
+function InviteLadder({ say }: { say: (ok: boolean, t: string) => void }) {
+  const { citizen } = useRequireCitizen();
+  const [l, setL] = useState<{ joined: number; claimed: number[] } | null>(null);
+  const load = useCallback(async () => setL((await loadLadder()).data), []);
+  useEffect(() => { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); }, [load]);
+  if (!l) return null;
+  return (
+    <section className="rounded-3xl bg-gradient-to-br from-emerald-600/40 to-emerald-900/40 border border-emerald-400/30 p-3 space-y-2">
+      <p className="font-black">👥 Invite ladder · {l.joined} friend{l.joined === 1 ? "" : "s"} joined</p>
+      <div className="grid grid-cols-4 gap-1.5">
+        {LADDER.map((r) => {
+          const got = l.claimed.includes(r.n), ready = l.joined >= r.n;
+          return (
+            <button key={r.n} disabled={!ready || got} onClick={async () => { const x = await claimRung(r.n); if (x.error) say(false, x.error); else { gameAudio.playCoinSound(); say(true, `+${r.gems} Gems and the ${itemById(r.item)?.name}`); void load(); } }}
+              className={`rounded-xl p-1.5 text-center text-[10px] font-black ${got ? "bg-emerald-500/30 text-emerald-200" : ready ? "bg-amber-400 text-zinc-950 animate-pulse" : "bg-white/5 text-white/50"}`}>
+              {r.n} friend{r.n > 1 ? "s" : ""}<br />{got ? "✓" : `${r.gems} 💎`}<br /><span className="font-bold">{itemById(r.item)?.name}</span>
+            </button>
+          );
+        })}
+      </div>
+      <button onClick={() => openWhatsApp("Come and live the Dubai life with me! 🌴 Join with my link:", citizen?.username ?? "")} className="w-full h-10 rounded-xl bg-[#25D366] font-black text-sm">Invite friends on WhatsApp</button>
+    </section>
   );
 }

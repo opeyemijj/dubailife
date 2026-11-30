@@ -15,7 +15,12 @@ export interface StoreItem { id: string; name: string; kind: string; rarity: Rar
 
 const RAW = ENG.items as Record<string, Omit<StoreItem, "id" | "kind">>;
 export const ITEMS: StoreItem[] = Object.entries(RAW).map(([id, v]) => ({ id, kind: id.split(":")[0], ...v }) as StoreItem);
-export const itemById = (id: string | null | undefined): StoreItem | null => (id ? ITEMS.find((i) => i.id === id) ?? null : null);
+/** Player-designed tags (approved in the admin console), learned at runtime from the server. */
+const EXTRA = new Map<string, StoreItem>();
+export function registerItems(list: Array<{ id: string; name: string; look: ItemLook; gems?: number }>) {
+  for (const d of list) EXTRA.set(d.id, { id: d.id, name: d.name, kind: d.id.split(":")[0], rarity: "epic", gems: d.gems ?? 0, availability: "ugc", look: d.look });
+}
+export const itemById = (id: string | null | undefined): StoreItem | null => (id ? ITEMS.find((i) => i.id === id) ?? EXTRA.get(id) ?? null : null);
 export const RARITY = ENG.rarities as Record<Rarity, { label: string; color: string }>;
 export const KIND_LABEL: Record<string, string> = { tag: "Name tags", title: "Titles", frame: "Frames", emote: "Emotes", paint: "Car paints" };
 export const KIND_ICON: Record<string, string> = { tag: "🏷️", title: "🎖️", frame: "🖼️", emote: "💃", paint: "🎨" };
@@ -147,6 +152,9 @@ export function usePlayerStyles(ids: string[]): Record<string, PlayerStyle> {
     void supabase().from("player_cosmetics").select("user_id, item_id").eq("equipped", true).in("user_id", missing)
       .then(({ data }) => {
         for (const id of missing) styleCache.set(id, {});
+        // Player-designed tags aren't in the config: look them up once.
+        const unknown = [...new Set((data ?? []).map((r) => String(r.item_id)).filter((i) => i.startsWith("tag:ugc:") && !itemById(i)))];
+        if (unknown.length) void supabase().from("ugc_items").select("id, name, look").in("id", unknown).then(({ data: d }) => { registerItems((d ?? []) as Array<{ id: string; name: string; look: ItemLook }>); if (live) fill(); });
         for (const r of data ?? []) {
           const kind = String(r.item_id).split(":")[0] as keyof PlayerStyle;
           styleCache.set(r.user_id, { ...styleCache.get(r.user_id), [kind]: r.item_id });

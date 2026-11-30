@@ -11,7 +11,7 @@ import { useRequireCitizen } from "@/lib/citizenStore";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { itemById, timeLeft } from "@/lib/gems";
 import { ENG } from "@/lib/gems";
-import { claimLiveEvent, claimTournament, joinTournament, loadWhatsOn, tournamentView, type Tournament, type WhatsOn } from "@/lib/playloops";
+import { homesOfTheWeek, claimLiveEvent, claimTournament, joinTournament, loadWhatsOn, tournamentView, type Tournament, type WhatsOn } from "@/lib/playloops";
 import { gameAudio } from "@/utils/gameAudio";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -58,6 +58,8 @@ export default function EventsPage() {
               {on.tournaments.map((t) => <TournamentCard key={t.id} t={t} now={now} say={say} reload={load} />)}
             </section>
 
+            <HomesOfTheWeek />
+
             <section className="rounded-3xl bg-white/[0.05] p-4 space-y-1.5 text-sm">
               <h2 className="font-black">Coming up</h2>
               {ENG.boosts.map((b) => <p key={b.id}>⚡ {b.label}: {b.days.map((d) => DAYS[d]).join(", ")} at {b.hourGst}:00 Dubai time, for {b.minutes} minutes</p>)}
@@ -95,5 +97,18 @@ function TournamentCard({ t, now, say, reload }: { t: Tournament & { joined: boo
         </ol>
       )}
     </div>
+  );
+}
+
+function HomesOfTheWeek() {
+  const [rows, setRows] = useState<Array<{ id: string; username: string; likes: number }> | null>(null);
+  useEffect(() => { void homesOfTheWeek().then((r) => setRows(r.data ?? [])); }, []);
+  if (!rows?.length) return null;
+  return (
+    <section className="rounded-3xl bg-white/[0.05] p-4 space-y-1.5">
+      <h2 className="font-black">🏡 Homes of the week</h2>
+      <p className="text-xs text-white/50">The most-liked homes this week. Like a home from its owner&apos;s profile.</p>
+      {rows.map((r, i) => <Link key={r.id} href={`/u/${r.username}`} className="flex text-sm"><span className="w-6 font-black text-amber-300">{i + 1}</span><span className="flex-1">@{r.username}</span><span>❤️ {r.likes}</span></Link>)}
+    </section>
   );
 }
