@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
-import { BedDouble, BookOpen, Briefcase, Flag, Flame, Gamepad2, LayoutGrid, ListChecks, MessageCircle, Mic, Target, Trophy, User, UserPlus, Wallet, X, Gem, Coffee, Shield, Store, Landmark } from "lucide-react";
+import { BedDouble, BookOpen, Briefcase, Flag, Gamepad2, LayoutGrid, ListChecks, MessageCircle, Mic, Target, Trophy, User, UserPlus, Wallet, X, Gem, Coffee, Shield, Store, Landmark, Camera } from "lucide-react";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import { useCitizen } from "@/lib/citizenStore";
 import { openDiscover, toTryCount, useDiscover } from "@/lib/discover";
@@ -51,7 +51,7 @@ export function MoreSheet() {
     { id: "goals", icon: <Target className="w-5 h-5" />, label: "Goals", tone: "bg-teal-100 text-teal-700", run: () => router.push("/goals") },
     { id: "todo", icon: <ListChecks className="w-5 h-5" />, label: "To do", badge: count, tone: "bg-lime-100 text-lime-700", run: () => openDiscover("do") },
     { id: "top", icon: <Trophy className="w-5 h-5" />, label: "Top users", tone: "bg-amber-100 text-amber-700", run: () => router.push("/top") },
-    { id: "city", icon: <Flame className="w-5 h-5" />, label: "City", tone: "bg-fuchsia-100 text-fuchsia-700", run: () => router.push("/city") },
+    { id: "city", icon: <Camera className="w-5 h-5" />, label: "Gram", tone: "bg-fuchsia-100 text-fuchsia-700", run: () => router.push("/gram") },
     { id: "spaces", icon: <Mic className="w-5 h-5" />, label: "Spaces", tone: "bg-purple-100 text-purple-700", run: () => openPhone("spaces") },
     { id: "games", icon: <Gamepad2 className="w-5 h-5" />, label: "Games", tone: "bg-green-100 text-green-700", run: () => openPhone("games") },
     { id: "race", icon: <Flag className="w-5 h-5" />, label: "Car race", tone: "bg-red-100 text-red-700", run: () => router.push("/autodrome") },

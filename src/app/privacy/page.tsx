@@ -46,7 +46,7 @@ const sections: Section[] = [
     body: (
       <>
         <ul>
-          <li><strong>To run the game you signed up for</strong> (performing our contract with you): your account, saving your progress, multiplayer rooms, Spaces, games, races, parties, messages, the City Feed and leaderboards.</li>
+          <li><strong>To run the game you signed up for</strong> (performing our contract with you): your account, saving your progress, multiplayer rooms, Spaces, games, races, parties, messages, Gram (the social feed) and leaderboards.</li>
           <li><strong>To keep everyone safe</strong> (our legitimate interests and legal obligations): preventing cheating, bots, fraud, scams and abuse, enforcing the <Link href="/community-guidelines">Community Guidelines</Link>, and verifying prize winners.</li>
           <li><strong>To tell you things</strong>: account emails (verification, password reset) always; reminder emails and &ldquo;while you were away&rdquo; emails, which you can switch off in Settings or with the link in any of them; push notifications only if you turn them on.</li>
           <li><strong>To improve the game</strong>: aggregated usage (for example, which phone apps are opened most, to order the phone screen), and Clarity analytics only with your consent.</li>
@@ -60,7 +60,7 @@ const sections: Section[] = [
     body: (
       <ul>
         <li>Your @username, display name, avatar and profile: your net worth in virtual AED, homes (their place in the virtual city), cars, job, partner, friends and followers counts, game wins and recent activity.</li>
-        <li>City Feed posts the game makes from what you do (for example a party you host, a race you win, a home you buy). You can turn categories off in the City Feed&apos;s settings.</li>
+        <li>Gram posts the game makes from what you do (for example a party you host, a race you win, a home you buy). You can turn categories off in Gram&apos;s settings.</li>
         <li>Whether you are available to chat (you can switch this off), and your position on leaderboards.</li>
         <li>What you say in rooms, Spaces and parties, to the people there.</li>
       </ul>
@@ -103,7 +103,7 @@ const sections: Section[] = [
       <ul>
         <li>Your account and game data: while your account exists. Deleting your account erases it straight away, with everything that belongs to it; copies in our providers&apos; backups expire within 30 days.</li>
         <li>Direct messages: until you or the other person deletes their account.</li>
-        <li>City Feed posts: 30 days. Who&apos;s online: about an hour. Records of emails sent to you: until your account is deleted.</li>
+        <li>Gram posts: 30 days. Who&apos;s online: about an hour. Records of emails sent to you: until your account is deleted.</li>
         <li>Prize verification and payment records: as long as tax and financial law requires (usually up to 5 years).</li>
         <li>Moderation records: as long as needed to keep the community safe, then deleted.</li>
       </ul>
@@ -116,7 +116,7 @@ const sections: Section[] = [
         <ul>
           <li><strong>Access, correction and a copy</strong> of your data: email us.</li>
           <li><strong>Deletion:</strong> in the game, Me → Settings → Delete account, or see <Link href="/delete-account">Delete your account</Link>.</li>
-          <li><strong>Object or restrict</strong> how we use your data, and <strong>withdraw consent</strong> at any time: cookie settings on the <Link href="/cookies">Cookie Policy</Link>; reminder and &ldquo;while you were away&rdquo; emails in Settings; notifications in Settings or your browser; what of yours shows in the City Feed; being available to chat.</li>
+          <li><strong>Object or restrict</strong> how we use your data, and <strong>withdraw consent</strong> at any time: cookie settings on the <Link href="/cookies">Cookie Policy</Link>; reminder and &ldquo;while you were away&rdquo; emails in Settings; notifications in Settings or your browser; what of yours shows on Gram; being available to chat.</li>
           <li><strong>Complain</strong> to a data protection authority: in the UAE the UAE Data Office; in the EU or UK, your local authority.</li>
         </ul>
         <p>We answer requests within 30 days.</p>

@@ -39,7 +39,7 @@ export function PostComposer({ snap: first, onClose, onPosted }: { snap: Snap | 
     gameAudio.playConfirmSound();
     onPosted?.(r.data);
     onClose();
-    if (!onPosted) router.push(`/city?tab=posts&post=${r.data}`);
+    if (!onPosted) router.push(`/gram?tab=posts&post=${r.data}`);
   };
 
   return (

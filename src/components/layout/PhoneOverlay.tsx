@@ -126,7 +126,7 @@ function Phone({ me, start, onClose, onMetro }: { me: string; start: Screen; onC
     { id: "cars", name: "My Car", icon: "🚗", bg: "from-slate-600 to-slate-900", screen: "cars" },
     { id: "invites", name: "Invites", icon: "🎉", bg: "from-fuchsia-500 to-violet-700", screen: "invites", badge: invitesBadge },
     { id: "messages", name: "Messages", icon: "💬", bg: "from-sky-400 to-blue-600", screen: "page:/phone", badge: unread },
-    { id: "city", name: "City", icon: "🔥", bg: "from-fuchsia-500 to-rose-600", href: "/city" },
+    { id: "city", name: "Gram", icon: "📸", bg: "from-fuchsia-500 to-rose-600", href: "/gram" },
     { id: "racing", name: "Car Race", icon: "🏁", bg: "from-red-500 to-slate-900", href: "/autodrome" },
     { id: "hotels", name: "Hotels", icon: "🏨", bg: "from-amber-400 to-yellow-700", href: "/hotels" },
     { id: "horse-race", name: "Horse Race", icon: "🏇", bg: "from-emerald-600 to-emerald-950", href: "/racing/horse" },

@@ -67,5 +67,5 @@ const sections: Section[] = [
 
 export default function GuidelinesPage() {
   return <LegalPage title={TITLE} kicker="Community" updated="16 November 2026" sections={sections}
-    intro={<p>These guidelines apply everywhere in Dubai Life: chats, Spaces and calls, parties, games, races, profiles, the City Feed, and usernames and titles.</p>} />;
+    intro={<p>These guidelines apply everywhere in Dubai Life: chats, Spaces and calls, parties, games, races, profiles, Gram, and usernames and titles.</p>} />;
 }

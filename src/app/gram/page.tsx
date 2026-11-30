@@ -207,9 +207,9 @@ function City() {
       {opened && (
         <div className="fixed inset-0 z-[200] bg-slate-950/95 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Post">
           <div className="max-w-md mx-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-10 space-y-3">
-            <button onClick={() => { setOpened(null); router.replace("/city"); }} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back"><ArrowLeft className="w-4 h-4" /></button>
+            <button onClick={() => { setOpened(null); router.replace("/gram"); }} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back"><ArrowLeft className="w-4 h-4" /></button>
             {opened.kind === "post"
-              ? <PostCard post={opened} openComments onChange={(patch) => setOpened({ ...opened, ...patch })} onDeleted={() => { setOpened(null); router.replace("/city"); }} />
+              ? <PostCard post={opened} openComments onChange={(patch) => setOpened({ ...opened, ...patch })} onDeleted={() => { setOpened(null); router.replace("/gram"); }} />
               : <div className="rounded-3xl bg-white/[0.06] border border-white/10 p-4"><p className="text-sm font-black text-fuchsia-300"><ProfileLink username={opened.actor.username} /></p><p className="text-[15px] mt-1">{describePost(opened).icon} {describePost(opened).text}</p><button onClick={() => setCommentsOn(opened)} className="mt-3 h-9 px-4 rounded-full bg-white/10 text-sm font-bold">💬 Comments</button></div>}
           </div>
         </div>
@@ -233,7 +233,7 @@ function ShareSettings({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[180] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="What I share">
       <div className="absolute inset-0 bg-slate-950/60" onClick={onClose} aria-hidden />
       <div className="relative w-full sm:max-w-sm bg-white text-slate-900 rounded-t-[28px] sm:rounded-[28px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3">
-        <h2 className="text-xl font-black">What I share in the City</h2>
+        <h2 className="text-xl font-black">What I share on Gram</h2>
         <p className="text-sm text-slate-500">Turn off anything you&apos;d rather keep to yourself. Where you are is never shared.</p>
         {hide === null ? <p className="text-sm text-slate-400">Loading…</p> : FEED_CATEGORIES.map((c) => {
           const on = !hide.includes(c.id);

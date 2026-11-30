@@ -38,8 +38,8 @@ export function CommentsSheet({ post, onClose, onCount }: { post: FeedPost; onCl
     gameAudio.playClickSound();
     // A push to the post's author (and the person replied to), as chat messages do.
     const me = citizen?.username ?? "Someone";
-    if (post.actor.id !== citizen?.id) void sendPushNotification(post.actor.id, { title: `💬 @${me} commented`, body: text.slice(0, 120), url: `/city?post=${post.id}`, tag: `post-${post.id}` });
-    if (replyTo && replyTo.user.id !== citizen?.id && replyTo.user.id !== post.actor.id) void sendPushNotification(replyTo.user.id, { title: `↩️ @${me} replied`, body: text.slice(0, 120), url: `/city?post=${post.id}`, tag: `post-${post.id}` });
+    if (post.actor.id !== citizen?.id) void sendPushNotification(post.actor.id, { title: `💬 @${me} commented`, body: text.slice(0, 120), url: `/gram?post=${post.id}`, tag: `post-${post.id}` });
+    if (replyTo && replyTo.user.id !== citizen?.id && replyTo.user.id !== post.actor.id) void sendPushNotification(replyTo.user.id, { title: `↩️ @${me} replied`, body: text.slice(0, 120), url: `/gram?post=${post.id}`, tag: `post-${post.id}` });
     setText(""); setReplyTo(null);
     void load();
   };

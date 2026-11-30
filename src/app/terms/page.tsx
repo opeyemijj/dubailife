@@ -66,7 +66,7 @@ const sections: Section[] = [
   },
   {
     id: "content", title: "What you post",
-    body: <p>You keep ownership of what you write and say (messages, posts, ideas, party and Space titles). You give us a worldwide, royalty-free licence to host, show and share it inside Dubai Life as the game needs (for example showing your party in the City Feed), and to use ideas you suggest to improve the game. Don&apos;t post anything you don&apos;t have the right to, or that breaks the law or these Terms. We may remove content that does.</p>,
+    body: <p>You keep ownership of what you write and say (messages, posts, ideas, party and Space titles). You give us a worldwide, royalty-free licence to host, show and share it inside Dubai Life as the game needs (for example showing your party on Gram), and to use ideas you suggest to improve the game. Don&apos;t post anything you don&apos;t have the right to, or that breaks the law or these Terms. We may remove content that does.</p>,
   },
   {
     id: "enforcement", title: "Moderation, suspension and closure",

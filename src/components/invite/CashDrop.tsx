@@ -64,7 +64,7 @@ function RainSheet({ code, onClose }: { code: string; onClose: () => void }) {
           <div className="pr-8">
             <p className="text-3xl">💸</p>
             <h2 className="text-xl font-black">Make it rain</h2>
-            <p className="text-sm text-slate-600">Everyone at the party grabs a share in the next 2 minutes. Whatever nobody grabs comes back to you. You&apos;ll show up in the City and on Big Givers.</p>
+            <p className="text-sm text-slate-600">Everyone at the party grabs a share in the next 2 minutes. Whatever nobody grabs comes back to you. You&apos;ll show up on Gram and on Big Givers.</p>
           </div>
           <p className="text-xs font-black uppercase tracking-wider text-slate-500">How much</p>
           <div className="grid grid-cols-4 gap-1.5">

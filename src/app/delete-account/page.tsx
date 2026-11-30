@@ -31,7 +31,7 @@ const sections: Section[] = [
   },
   {
     id: "less", title: "Want less than that?",
-    body: <p>You don&apos;t have to delete everything: you can switch off reminder emails and notifications, hide what of yours shows in the City Feed, stop showing as available to chat, or withdraw analytics consent on the <Link href="/cookies">Cookie Policy</Link>.</p>,
+    body: <p>You don&apos;t have to delete everything: you can switch off reminder emails and notifications, hide what of yours shows on Gram, stop showing as available to chat, or withdraw analytics consent on the <Link href="/cookies">Cookie Policy</Link>.</p>,
   },
 ];
 

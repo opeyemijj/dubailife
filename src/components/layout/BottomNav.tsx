@@ -46,7 +46,7 @@ export function BottomNav() {
           <nav className="relative h-[60px] p-1.5 flex items-center">
             <NavItem href="/home" icon={<Home className="w-6 h-6" />} label="Home" active={isActive("/home")} />
             <NavItem href={mapPath} icon={<Map className="w-6 h-6" />} label="Map" active={isActive(mapPath)} />
-            {citizen?.id && <CityButton active={isActive("/city")} />}
+            {citizen?.id && <CityButton active={isActive("/gram")} />}
             <PhoneButton unread={unread} />
             {citizen?.id && <MoreButton active={isActive("/top") || isActive("/wiki")} />}
           </nav>
@@ -74,7 +74,7 @@ function CityButton({ active }: { active: boolean }) {
     return () => { live = false; clearTimeout(first); clearInterval(every); window.removeEventListener("dubai:city-seen", seenNow); };
   }, []);
   return (
-    <Link href="/city" aria-label={fresh ? "Gram, new posts" : "Gram"} aria-current={active ? "page" : undefined}
+    <Link href="/gram" aria-label={fresh ? "Gram, new posts" : "Gram"} aria-current={active ? "page" : undefined}
       className={`relative h-full rounded-full flex items-center justify-center gap-2 transition-all active:scale-95 ${
         active ? "flex-[1.6] bg-fuchsia-50 text-fuchsia-700 font-bold text-lg" : "flex-1 text-slate-600 hover:text-slate-900"
       }`}>

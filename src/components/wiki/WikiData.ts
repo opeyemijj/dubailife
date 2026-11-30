@@ -817,7 +817,7 @@ export const WIKI_HUBS: WikiHub[] = [
         bullets: [
           "**Big Givers** ranks who gave the most to other players this week: gifts sent, plus cash-drop shares grabbed by others.",
           "**The top 3 wear the 💛 Generous badge** on their profile for the week.",
-          "**Every cash drop shows up in the City**, so the whole city sees who's making it rain.",
+          "**Every cash drop shows up on Gram**, so the whole city sees who's making it rain.",
           "**Giving counts toward top users too:** every 1M given scores 10 (up to 200 a week).",
           "Gifts are only ever offered: nobody can ask you for money in the game.",
         ],

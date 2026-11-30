@@ -48,7 +48,7 @@ const sections: Section[] = [
         <li><strong>Live voice Spaces</strong> and 1-on-1 calls, chat, friends and follows.</li>
         <li><strong>Multiplayer games:</strong> Ludo, chess, 3D pool, boxing and more; races at Dubai Autodrome with entry fees and prize pots.</li>
         <li><strong>Life simulation:</strong> needs, jobs, ventures, education, visas, dating, marriage and children.</li>
-        <li><strong>Growth loops:</strong> a City Feed of what players do, Top users and Richest lists, rewards for hosting and bringing friends, WhatsApp invites, lifecycle and &ldquo;while you were away&rdquo; emails, push notifications.</li>
+        <li><strong>Growth loops:</strong> Gram, a social feed of what players do, Top users and Richest lists, rewards for hosting and bringing friends, WhatsApp invites, lifecycle and &ldquo;while you were away&rdquo; emails, push notifications.</li>
         <li><strong>Luxury hotel stays</strong> in 3D suites, and a monthly skill tournament with a real prize.</li>
       </ul>
     ),

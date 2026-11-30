@@ -854,7 +854,7 @@ function Alerts({ me }: { me: string }) {
       // Likes, comments, replies, mentions and follows on the City (lib/social.ts).
       list.push(...social.map((n) => {
         const t = noticeText(n);
-        return { id: `s${n.id}`, icon: t.icon, title: t.text, at: n.at, unread: !n.read, href: n.kind === "follow" ? `/u/${n.actor.username}` : n.postId ? `/city?post=${n.postId}` : undefined, open: n.kind === "follow" ? "View" : "Open" };
+        return { id: `s${n.id}`, icon: t.icon, title: t.text, at: n.at, unread: !n.read, href: n.kind === "follow" ? `/u/${n.actor.username}` : n.postId ? `/gram?post=${n.postId}` : undefined, open: n.kind === "follow" ? "View" : "Open" };
       }));
       setAlerts(list.sort((a, b) => b.at.localeCompare(a.at)));
       if (social.some((n) => !n.read)) void markSocialRead();

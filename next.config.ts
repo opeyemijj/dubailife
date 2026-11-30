@@ -42,12 +42,16 @@ const nextConfig: NextConfig = {
   },
   // The app moved from cometodubai.app to mydubailife.app: old links and bookmarks redirect permanently (301).
   async redirects() {
-    return ["cometodubai.app", "www.cometodubai.app"].map((host) => ({
-      source: "/:path*",
-      has: [{ type: "host" as const, value: host }],
-      destination: "https://mydubailife.app/:path*",
-      permanent: true,
-    }));
+    return [
+      ...["cometodubai.app", "www.cometodubai.app"].map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: "https://mydubailife.app/:path*",
+        permanent: true,
+      })),
+      // The City feed is now Gram: old links and notifications (/city?post=…) land there, query kept.
+      { source: "/city", destination: "/gram", permanent: true },
+    ];
   },
 };
 

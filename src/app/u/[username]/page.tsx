@@ -210,7 +210,7 @@ function PostsGrid({ userId, mine }: { userId: string; mine: boolean }) {
   return (
     <Card title="📸 Posts" right={posts.length ? String(posts.length) + (more ? "+" : "") : undefined}>
       {posts.length === 0 ? (
-        <p className="text-sm text-white/60">No posts yet. Tap 📸 at a party, on a yacht or at the races to share a moment, or post from the <Link href="/city?tab=posts" className="underline">City</Link>.</p>
+        <p className="text-sm text-white/60">No posts yet. Tap 📸 at a party, on a yacht or at the races to share a moment, or post on <Link href="/gram?tab=posts" className="underline">Gram</Link>.</p>
       ) : (
         <div className="grid grid-cols-3 gap-1 -mx-1">
           {posts.map((q) => {
@@ -247,7 +247,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="relative min-h-[100dvh] bg-slate-950 text-white pb-32">
       <div className="relative max-w-md mx-auto px-4 pt-[max(1.25rem,env(safe-area-inset-top))] space-y-3">
-        <button onClick={() => (window.history.length > 1 ? router.back() : router.push("/city"))} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back"><ArrowLeft className="w-4 h-4" /></button>
+        <button onClick={() => (window.history.length > 1 ? router.back() : router.push("/gram"))} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back"><ArrowLeft className="w-4 h-4" /></button>
         {children}
       </div>
       <BottomNav />
