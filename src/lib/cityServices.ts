@@ -8,6 +8,7 @@ import { onUserEvent } from "@/lib/userChannel";
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { refreshCitizen } from "@/lib/citizenStore";
+import { queueHelp } from "@/lib/help";
 import SERVICES from "@/data/economy/city-services.json";
 import DECORATORS from "@/data/home/decorators.json";
 import PROMOTERS from "@/data/economy/promoters.json";
@@ -19,10 +20,17 @@ export interface Question { q: string; options: string[]; answer: number }
 
 export interface Professional { id: string; username: string; look?: { gender: "woman" | "man"; preset?: string } | null; fee: number }
 export interface CaseView {
-  id: number; held: number; reason: string; status: "open" | "cleared" | "guilty"; fine: number | null;
+  id: number; held: number; reason: string; status: "open" | "cleared" | "guilty" | "review" | "dropped"; fine: number | null;
   lawyerKind: "player" | "aid" | "senior" | null; lawyer: string | null; defence: number | null; officer: string | null;
   hearingAt: string; verdictAt: string | null; createdAt: string;
   kind?: "transfer" | "fake_licence" | "accident"; jailUntil?: string | null;
+  /** An accident report waiting for the officer (status "review") until then. */
+  reviewUntil?: string | null;
+}
+/** A case an officer made or was given: accident reports wait for them to release or charge ("review"). */
+export interface OfficerCase {
+  id: number; suspect: string; held: number; status: CaseView["status"]; kind?: CaseView["kind"]; reason?: string; createdAt?: string;
+  reviewUntil?: string | null; hearingAt?: string; fine?: number | null; rtaFine?: number | null; accidents?: number | null;
 }
 export interface MyServices {
   service: Service | null;
@@ -32,7 +40,7 @@ export interface MyServices {
   patients: Array<{ id: number; patient: string; kind: string; fee: number; since: string }>;
   cases: CaseView[];
   clients: Array<{ id: number; client: string; held: number; reason: string; defence: number | null; status: string; hearingAt: string }>;
-  arrests: Array<{ id: number; suspect: string; held: number; status: string }>;
+  arrests: OfficerCase[];
 }
 
 export const illnessOf = (kind?: string | null) => SERVICES.illness.kinds.find((k) => k.id === kind) ?? null;
@@ -59,6 +67,9 @@ const ERRORS: Record<string, string> = {
   fee_out_of_range: "That fee is outside the allowed range.",
   already_prepared: "The defence is already prepared.",
   not_in_custody: "You're not in custody.",
+  not_an_officer: "Only Dubai Police officers can decide on a report.",
+  not_your_report: "That report isn't assigned to you.",
+  already_decided: "That report has already been decided (or its time ran out).",
 };
 export const friendly = (msg: string) => ERRORS[Object.keys(ERRORS).find((k) => msg.includes(k)) ?? ""] ?? msg;
 
@@ -75,9 +86,19 @@ let loading: Promise<void> | null = null;
 
 export function reloadServices() {
   loading ??= call<MyServices>("my_services").then((r) => {
-    if (r.data) { state = r.data; listeners.forEach((l) => l()); }
+    if (r.data) { announceReports(state, r.data); state = r.data; listeners.forEach((l) => l()); }
   }).finally(() => { loading = null; });
   return loading;
+}
+
+/** Officers: a toast when a new accident report is assigned to you (the first time, the help on what to do). */
+function announceReports(before: MyServices | null, now: MyServices) {
+  if (!before || typeof window === "undefined") return;
+  const had = new Set(before.arrests.map((a) => a.id));
+  const fresh = now.arrests.filter((a) => a.status === "review" && !had.has(a.id));
+  if (!fresh.length) return;
+  window.dispatchEvent(new CustomEvent("dubai:toast", { detail: `👮 New accident report: @${fresh[0].suspect} crashed. Release them or charge them to court in Dubai Police.` }));
+  try { if (!localStorage.getItem("dl-help-accident-report")) { localStorage.setItem("dl-help-accident-report", "1"); queueHelp("accident-report"); } } catch { /* storage blocked */ }
 }
 
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
@@ -125,6 +146,8 @@ export const treatPatient = (id: number, treatment: number) => after(call<boolea
 export const hireLawyer = (caseId: number, kind: "player" | "aid" | "senior", lawyer?: string) => after(call<null>("hire_lawyer", { p_case: caseId, p_kind: kind, p_lawyer: lawyer ?? null }));
 export const prepareDefence = (caseId: number, answers: number[]) => after(call<number>("prepare_defence", { p_case: caseId, p_answers: answers }));
 export const payBail = (caseId: number) => after(call<null>("pay_bail", { p_case: caseId }));
+/** Officers: release the driver on an accident report (no charges) or charge them to court. */
+export const officerDecide = (caseId: number, charge: boolean) => after(call<{ id: number; status: string; hearingAt: string }>("officer_decide", { p_case: caseId, p_charge: charge }));
 export const goToCourt = (caseId: number) => after(call<CaseView>("go_to_court", { p_case: caseId }));
 
 // ---------------------------------------------------------------- falling ill

@@ -22,6 +22,7 @@
         { "text": "Or wait: it comes back to you by itself when the {impoundDays} days are up." },
         { "text": "A rental goes back to the rental company, and they keep your deposit." },
         { "text": "Need to get somewhere meanwhile? Book a ride or take the metro.", "cta": "Book a ride", "go": "phone:rides" },
+        { "text": "If a player works as a police officer, your report goes to them. Within {reviewHours} hours they let it go or charge you in court (guilty: a further AED {accidentFine}). See it in Dubai Police.", "cta": "Open Dubai Police", "go": "phone:court" },
         { "text": "Careful: {revokeAfterAccidents} accidents and you lose your licence. Keep right, indicate, and slow down near other cars." }
       ],
       "keywords": ["accident", "crash", "car", "impound", "collision", "hit a car"]
@@ -75,6 +76,17 @@
         { "text": "Stay at or under {speedLimit} km/h and pay for parking when you arrive." }
       ],
       "keywords": ["fine", "fined", "speeding", "camera", "parking", "rta", "ticket"]
+    },
+    {
+      "id": "accident-report", "icon": "👮", "title": "Deciding an accident report (officers)",
+      "why": "As a Dubai Police officer, you're given the reports of players who crash. The RTA fine and the impound have already happened.",
+      "steps": [
+        { "text": "Open Dubai Police on your phone. Your reports are under Accident reports.", "cta": "Open Dubai Police", "go": "phone:court" },
+        { "text": "Release: no charges, the driver pays nothing more." },
+        { "text": "Charge to court: the court hears it in {hearingHours} hours. Guilty, they pay a further AED {accidentFine} and you earn AED {officerBounty}." },
+        { "text": "Decide within {reviewHours} hours. If you don't, the report closes with no charges." }
+      ],
+      "keywords": ["officer", "police officer", "report", "release", "charge", "court", "accident report", "bounty"]
     },
     {
       "id": "money-held", "icon": "🏦", "title": "Your money is held by Dubai Police",

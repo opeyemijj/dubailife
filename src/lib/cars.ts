@@ -215,7 +215,7 @@ export const refuelCost = (car: Car, fuel: number) => Math.ceil(Math.round(car.t
 export const refuel = (d: Drivable) => call<{ added: number; cost: number; electric: boolean }>("refuel", { p_kind: d.kind, p_id: d.id });
 export const finishDrive = (d: Drivable, metres: number, speeding: boolean) => call<{ fuel: number; fine: number }>("finish_drive", { p_kind: d.kind, p_id: d.id, p_metres: Math.round(metres), p_speeding: speeding });
 /** A crash: no arrest; the RTA fine (taken now) and the car impounded (a rental goes back to the company). */
-export const carAccident = (d: Drivable) => call<{ fineId: number; fine: number; paid: number; impounded: boolean; rental: boolean; accidents: number; revoked: boolean }>("car_accident", { p_kind: d.kind, p_id: d.id });
+export const carAccident = (d: Drivable) => call<{ fineId: number; fine: number; paid: number; impounded: boolean; rental: boolean; accidents: number; revoked: boolean; reviewCase: number | null; officer: string | null }>("car_accident", { p_kind: d.kind, p_id: d.id });
 export const releaseCar = (id: number) => call<null>("release_car", { p_id: id });
 
 /** Parking at the destination: pay for some hours (0: didn't pay), and whether you parked inside the bay. */

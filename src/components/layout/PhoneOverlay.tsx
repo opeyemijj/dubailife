@@ -106,7 +106,8 @@ function Phone({ me, start, onClose, onMetro }: { me: string; start: Screen; onC
   }, [onClose]);
 
   const clinicBadge = (services?.illness ? 1 : 0) + (services?.patients.length ?? 0);
-  const courtBadge = (services?.cases.filter((c) => c.status === "open").length ?? 0) + (services?.clients.filter((c) => c.status === "open" && c.defence === null).length ?? 0);
+  const courtBadge = (services?.cases.filter((c) => c.status === "open").length ?? 0) + (services?.clients.filter((c) => c.status === "open" && c.defence === null).length ?? 0)
+    + (services?.arrests.filter((a) => a.status === "review").length ?? 0);
   const { rooms: spaceRooms } = useSpacesStore();
   const liveSpacesBadge = spaceRooms.filter((r) => !r.scheduledFor).length;
   // Invites not answered yet.

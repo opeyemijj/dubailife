@@ -86,7 +86,9 @@
     "maxChance": 0.9,
     "hearingHours": 24,
     "finePercent": 10,
-    "officerBounty": 500
+    "officerBounty": 500,
+    "_accidentReview": "A player officer gets each accident report and has this many hours to release the driver or charge them to court (a hearing in hearingHours). No decision: no charges. Mirrored in *_officer_accident_review.sql.",
+    "accidentReviewHours": 24
   },
 
   "law": {

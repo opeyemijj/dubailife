@@ -725,7 +725,7 @@ export function DriveJourney({ drivables, metres, destination, look, balance, ha
   const [summary, setSummary] = useState<{ fuel: number; fine: number; hours: number; cost: number; good: boolean } | null>(null);
   const [arrestStory, setArrestStory] = useState<ArrestStory | null>(null);
   // After a crash: no arrest. The fine, the impound and how to get the car back.
-  const [accident, setAccident] = useState<{ fine: number; paid: number; impounded: boolean; rental: boolean; accidents: number; revoked: boolean } | null>(null);
+  const [accident, setAccident] = useState<{ fine: number; paid: number; impounded: boolean; rental: boolean; accidents: number; revoked: boolean; reviewCase: number | null; officer: string | null } | null>(null);
   const filled = phase === "leave" || (stationAt !== null && hud.s > STATION_P + 5);
 
   // 3D Police Interception: Unlicensed Driving & Stolen Vehicle Patrol
@@ -1061,6 +1061,7 @@ export function DriveJourney({ drivables, metres, destination, look, balance, ha
               <p>🧾 <b>RTA fine: {aed(accident.fine)}</b>{accident.paid < accident.fine ? ` (${aed(accident.paid)} taken: that's all you had)` : ", taken from your wallet"}.</p>
               {accident.impounded && <p>🚔 <b>Your {d.car.make} {d.car.model} is impounded</b> by Dubai Police for {DR.impoundDays} days.</p>}
               {accident.rental && <p>🚗 The rental company took the car back and kept your deposit for the damage.</p>}
+              {accident.officer && <p>👮 <b>Officer @{accident.officer}</b> has your accident report. They&apos;ll let it go or charge you in court. You&apos;re not under arrest; see it in Dubai Police on your phone.</p>}
               <p>{accident.revoked ? "🪪 That was your third accident: your licence is revoked. Pass the tests again at the Driving Academy." : `🪪 Accident ${accident.accidents} of ${DR.revokeAfterAccidents} on your licence. At ${DR.revokeAfterAccidents} you lose it.`}</p>
             </div>
             {accident.impounded && (

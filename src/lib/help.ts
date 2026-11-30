@@ -20,6 +20,8 @@ const VALUES: Record<string, string> = {
   radarOver: String(CARS.driving.radarOver),
   speedLimit: String(CARS.driving.speedLimit),
   hearingHours: String(SERVICES.police.hearingHours),
+  reviewHours: String(SERVICES.police.accidentReviewHours),
+  officerBounty: SERVICES.police.officerBounty.toLocaleString("en-US"),
   finePercent: String(SERVICES.police.finePercent),
 };
 const fill = (t: string) => t.replace(/\{(\w+)\}/g, (m, k: string) => VALUES[k] ?? m);

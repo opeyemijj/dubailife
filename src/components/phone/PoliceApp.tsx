@@ -4,17 +4,19 @@ import { ProfileLink } from "@/components/social/ProfileLink";
 
 // Dubai Police and the courts on the phone. Suspects: why the money is held, hire a lawyer (a player
 // lawyer, Legal Aid or Senior Counsel), and go to court. Lawyers: their clients and the defence.
-// Officers: the arrests they made.
+// Officers: accident reports to release or charge to court, and the arrests they made.
 
 import { useEffect, useState } from "react";
 import { adjustBalance, useCitizen } from "@/lib/citizenStore";
 import { useOnlineUsernames } from "@/lib/presence";
-import { goToCourt, hireLawyer, prepareDefence, professionals, SERVICES, setServiceFee, useServices, type CaseView, type Professional } from "@/lib/cityServices";
+import { goToCourt, hireLawyer, officerDecide, prepareDefence, professionals, SERVICES, setServiceFee, useServices, type CaseView, type OfficerCase, type Professional } from "@/lib/cityServices";
 import { gameAudio } from "@/utils/gameAudio";
 import { useNow } from "@/lib/dubaiClock";
 import { useGarage, reportStolenCar, carOf } from "@/lib/cars";
 import { AppScreen, aed, Big, Card, Note, Quiz } from "./AppScreen";
 
+/** The court's fine when an accident charge is found guilty (judge_case in *_driving.sql). */
+const ACCIDENT_COURT_FINE = 5000;
 const LAWYER_NAME = { aid: "Legal Aid (Local)", senior: "Senior Counsel (Local)" } as const;
 const until = (iso: string, now: number) => {
   const ms = Date.parse(iso) - now;
@@ -28,7 +30,8 @@ export function PoliceApp({ onBack }: { onBack: () => void }) {
   const { garage, reload: reloadGarage } = useGarage(citizen?.id);
   const s = useServices(citizen?.id);
   const open = s?.cases.filter((c) => c.status === "open") ?? [];
-  const past = s?.cases.filter((c) => c.status !== "open") ?? [];
+  const reviewing = s?.cases.filter((c) => c.status === "review") ?? [];
+  const past = s?.cases.filter((c) => c.status !== "open" && c.status !== "review") ?? [];
   const stolenVehicles = (garage?.owned ?? []).filter((o) => o.isStolen || o.recoveredAt);
   // #10: Interactive Courthouse (OBJECTION! Evidence QTE, Citizen Jury Tug-of-War & Pre-Nup/Asset Split Slider)
   const [courtTab, setCourtTab] = useState<"objection" | "jury" | "prenup">("objection");
@@ -132,13 +135,7 @@ export function PoliceApp({ onBack }: { onBack: () => void }) {
       </Card>
 
       {s?.service === "lawyer" && <LawyerDesk />}
-      {s?.service === "police" && (
-        <Card className="bg-blue-50">
-          <p className="font-black text-lg">🚓 Your arrests</p>
-          {(s.arrests ?? []).length === 0 ? <p className="text-slate-500">None this week. Suspicious transfers are assigned to officers on the force automatically; you earn {aed(SERVICES.police.officerBounty)} for each one the court finds guilty.</p>
-            : s.arrests.map((a) => <p key={a.id} className="flex justify-between"><span>@{a.suspect} · {aed(a.held)}</span><span className="font-semibold">{a.status === "open" ? "Awaiting court" : a.status === "guilty" ? "Guilty · bounty paid" : "Cleared"}</span></p>)}
-        </Card>
-      )}
+      {s?.service === "police" && <OfficerDesk arrests={s.arrests ?? []} />}
 
       {/* #10: Interactive Dubai Courthouse: OBJECTION!, Citizen Jury Tug-of-War & Civil Pre-Nup/Asset Split */}
       <Card className="bg-gradient-to-br from-amber-50 via-slate-50 to-indigo-50 border border-amber-300/80">
@@ -274,8 +271,9 @@ export function PoliceApp({ onBack }: { onBack: () => void }) {
         )}
       </Card>
 
+      {reviewing.map((c) => <UnderReview key={c.id} c={c} />)}
       {open.map((c) => <OpenCase key={c.id} c={c} />)}
-      {open.length === 0 && (
+      {open.length === 0 && reviewing.length === 0 && (
         <Card className="bg-blue-50">
           <p className="font-black text-lg">✅ No open cases</p>
           <p className="text-slate-600">Very large or unusual transfers may be looked into: over {aed(SERVICES.police.singleOver)} at once, over {aed(SERVICES.police.receivedDayOver)} received in a day, or big sums from brand-new accounts. If that happens the money is held and a judge decides within {SERVICES.police.hearingHours} hours.</p>
@@ -283,9 +281,11 @@ export function PoliceApp({ onBack }: { onBack: () => void }) {
       )}
       {past.map((c) => (
         <Card key={c.id}>
-          <p className="font-semibold">{c.status === "cleared" ? "⚖️ Case cleared" : "⚖️ Found guilty"}</p>
+          <p className="font-semibold">{c.status === "dropped" ? "👮 No charges" : c.status === "cleared" ? "⚖️ Case cleared" : "⚖️ Found guilty"}</p>
           <p className="text-slate-500 text-sm">{c.reason}</p>
-          <p className="text-sm">{c.status === "cleared" ? `${aed(c.held)} was released to you.` : `${aed(c.held)} was confiscated${c.fine ? ` and you were fined ${aed(c.fine)}` : ""}.`}</p>
+          <p className="text-sm">{c.status === "dropped" ? `${c.officer ? `Officer @${c.officer}` : "Dubai Police"} let it go. Nothing more to pay.`
+            : c.held === 0 ? (c.status === "cleared" ? "Cleared: nothing more to pay." : `You were fined ${aed(c.fine ?? 0)}.`)
+            : c.status === "cleared" ? `${aed(c.held)} was released to you.` : `${aed(c.held)} was confiscated${c.fine ? ` and you were fined ${aed(c.fine)}` : ""}.`}</p>
         </Card>
       ))}
     </AppScreen>
@@ -322,15 +322,17 @@ function OpenCase({ c }: { c: CaseView }) {
       <div className="flex items-center gap-3">
         <span className="w-14 h-14 rounded-full bg-white flex items-center justify-center text-3xl">🚔</span>
         <div className="flex-1 min-w-0">
-          <p className="font-black text-lg leading-tight">You&apos;ve been arrested{c.jailUntil && Date.parse(c.jailUntil) > now ? " · in custody" : ""}</p>
+          <p className="font-black text-lg leading-tight">{c.kind === "accident" && !c.jailUntil ? "Charged to court" : <>You&apos;ve been arrested{c.jailUntil && Date.parse(c.jailUntil) > now ? " · in custody" : ""}</>}</p>
           <p className="text-slate-600 text-sm">{c.reason}</p>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-2xl bg-white p-2.5"><p className="text-slate-500">{c.kind === "fake_licence" ? "Charge" : "Held"}</p><p className="font-black">{c.kind === "fake_licence" ? "Fake license" : aed(c.held)}</p></div>
+        <div className="rounded-2xl bg-white p-2.5"><p className="text-slate-500">{c.kind === "transfer" || !c.kind ? "Held" : "Charge"}</p><p className="font-black">{c.kind === "fake_licence" ? "Fake license" : c.kind === "accident" ? "Traffic accident" : aed(c.held)}</p></div>
         <div className="rounded-2xl bg-white p-2.5"><p className="text-slate-500">Hearing</p><p className="font-black">{until(c.hearingAt, now)}</p></div>
       </div>
-      <p className="text-sm text-slate-600">Arrested by {c.officer ? `Officer @${c.officer}` : "a Local officer"}. {c.kind === "fake_licence"
+      <p className="text-sm text-slate-600">{c.kind === "accident" ? "Charged" : "Arrested"} by {c.officer ? `Officer @${c.officer}` : "a Local officer"}. {c.kind === "accident"
+        ? <>Guilty in court: a further {aed(ACCIDENT_COURT_FINE)} fine on top of the RTA fine. Cleared: nothing more to pay. You can&apos;t send money until the judge rules. A lawyer helps.</>
+        : c.kind === "fake_licence"
         ? "Hiring a lawyer gets you out of custody on bail. Guilty in court: an AED 25,000 fine. A good lawyer makes all the difference."
         : <>You can&apos;t send money until the judge rules. Cleared: the money is released. Guilty: it&apos;s confiscated and you&apos;re fined {SERVICES.police.finePercent}% of it. A good lawyer makes all the difference.</>}</p>
       {note && <Note ok={note.ok}>{note.text}</Note>}
@@ -394,6 +396,67 @@ function LawyerDesk() {
         <input value={fee} onChange={(e) => setFee(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={`${SERVICES.law.fee.min}–${SERVICES.law.fee.max}`} className="w-28 h-10 rounded-xl border border-slate-200 px-2 text-center" />
         <button onClick={async () => { const r = await setServiceFee(Number(fee)); setNote(r.error ? { ok: false, text: r.error } : { ok: true, text: "Fee updated." }); setFee(""); }} disabled={!fee} className="h-10 px-3 rounded-xl bg-slate-900 text-white font-semibold disabled:opacity-40">Set</button>
       </div>
+    </Card>
+  );
+}
+
+/** You crashed and a player officer has the report: they'll let it go or charge you. */
+function UnderReview({ c }: { c: CaseView }) {
+  const now = useNow();
+  return (
+    <Card className="bg-amber-50">
+      <div className="flex items-center gap-3">
+        <span className="w-14 h-14 rounded-full bg-white flex items-center justify-center text-3xl">👮</span>
+        <div className="flex-1 min-w-0">
+          <p className="font-black text-lg leading-tight">Your accident report is with Officer @{c.officer}</p>
+          <p className="text-slate-600 text-sm">{c.reason}</p>
+        </div>
+      </div>
+      <p className="text-sm text-slate-600">You&apos;re not under arrest. The officer decides {c.reviewUntil ? until(c.reviewUntil, now) : "soon"}: let it go (nothing more to pay) or charge you in court (a hearing in {SERVICES.police.hearingHours} hours; guilty is a further {aed(ACCIDENT_COURT_FINE)}). If they don&apos;t decide in time, there are no charges.</p>
+    </Card>
+  );
+}
+
+/** Police officers: accident reports to decide on, then this week's arrests and charges. */
+function OfficerDesk({ arrests }: { arrests: OfficerCase[] }) {
+  const now = useNow();
+  const [busy, setBusy] = useState<number | null>(null);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const reports = arrests.filter((a) => a.status === "review");
+  const done = arrests.filter((a) => a.status !== "review");
+  const decide = async (a: OfficerCase, charge: boolean) => {
+    gameAudio.playClickSound();
+    setBusy(a.id);
+    const r = await officerDecide(a.id, charge);
+    setBusy(null);
+    setNote(r.error ? { ok: false, text: r.error }
+      : { ok: true, text: charge ? `@${a.suspect} is charged. The court hears it in ${SERVICES.police.hearingHours} hours; guilty pays you ${aed(SERVICES.police.officerBounty)}.` : `You released @${a.suspect}. No charges.` });
+  };
+  const label = (a: OfficerCase) => a.status === "open" ? "Awaiting court" : a.status === "guilty" ? "Guilty · bounty paid" : a.status === "dropped" ? "Released" : "Cleared";
+  return (
+    <Card className="bg-blue-50">
+      <p className="font-black text-lg">👮 Accident reports</p>
+      {note && <Note ok={note.ok}>{note.text}</Note>}
+      {reports.length === 0 ? <p className="text-slate-500 text-sm">None to decide. When a player crashes, the report comes to an officer on the force: you release them or charge them to court.</p>
+        : reports.map((a) => (
+          <div key={a.id} className="rounded-2xl bg-white p-3 space-y-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-black"><ProfileLink username={a.suspect}>@{a.suspect}</ProfileLink></p>
+                <p className="text-sm text-slate-600">{a.reason}</p>
+              </div>
+              <span className="shrink-0 text-xs font-bold text-amber-700">{a.reviewUntil ? `decide ${until(a.reviewUntil, now)}` : ""}</span>
+            </div>
+            <p className="text-xs text-slate-500">RTA fine {aed(a.rtaFine ?? 0)} already paid · car impounded{a.accidents ? ` · accident ${a.accidents} on their licence` : ""}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button disabled={busy === a.id} onClick={() => void decide(a, false)} className="h-11 rounded-full bg-slate-100 font-black text-sm active:scale-95 disabled:opacity-50">🤝 Release</button>
+              <button disabled={busy === a.id} onClick={() => void decide(a, true)} className="h-11 rounded-full bg-blue-700 text-white font-black text-sm active:scale-95 disabled:opacity-50">⚖️ Charge to court</button>
+            </div>
+          </div>
+        ))}
+      <p className="font-black text-lg pt-1">🚓 Your arrests and charges</p>
+      {done.length === 0 ? <p className="text-slate-500 text-sm">None this week. Suspicious transfers are assigned to officers on the force automatically; you earn {aed(SERVICES.police.officerBounty)} for each one the court finds guilty.</p>
+        : done.map((a) => <p key={a.id} className="flex justify-between gap-2 text-sm"><span>@{a.suspect} · {a.kind === "accident" ? "accident" : a.kind === "fake_licence" ? "fake licence" : aed(a.held)}</span><span className="font-semibold">{label(a)}</span></p>)}
     </Card>
   );
 }

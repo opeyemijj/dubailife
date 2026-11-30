@@ -232,10 +232,14 @@ for (const [label, text] of [["petrol", `else ${cars.fuel.petrolPerLitre} end`],
   ["release", `-${dr.releaseFee}, 'spend', 'Car released`]]) cneed(`driving ${label}`, text, driveSql);
 // A crash: a fine and the impound, no arrest (*_accident_no_arrest.sql).
 {
-  const acFile = readdirSync("supabase/migrations").filter((f) => f.endsWith("_accident_no_arrest.sql")).sort().pop();
+  const acFile = readdirSync("supabase/migrations").filter((f) => f.endsWith("_accident_no_arrest.sql") || f.endsWith("_officer_accident_review.sql")).sort().pop();
   const acSql = readFileSync(`supabase/migrations/${acFile}`, "utf8");
   for (const [label, text] of [["fine", `fine bigint := ${dr.accidentFine};`], ["impound", `impounded_until = now() + interval '${dr.impoundDays} days'`], ["revoke", `if n >= ${dr.revokeAfterAccidents} and`]])
     if (!acSql.includes(text)) { bad++; console.error(`accident ${label}: cars.json differs from ${acFile}`); }
+  // The officer's review of an accident report (city-services.json → police).
+  const pol = svc.police;
+  for (const [label, text] of [["review", `'review', now() + interval '${pol.accidentReviewHours} hours', fid)`], ["hearing", `status = 'open', hearing_at = now() + interval '${pol.hearingHours} hours'`]])
+    if (acFile.endsWith("_officer_accident_review.sql") && !acSql.includes(text)) { bad++; console.error(`officer ${label}: city-services.json differs from ${acFile}`); }
 }
 cneed("days", `p_days not in (${cars.rentDays.join(", ")})`);
 cneed("discounts", `case p_days when 7 then ${(1 - cars.weekDiscount).toFixed(2)} when 30 then ${(1 - cars.monthDiscount).toFixed(2)} else 1 end`);
