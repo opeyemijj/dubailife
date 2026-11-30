@@ -113,7 +113,7 @@ function City() {
       <div className="relative max-w-md mx-auto px-4 pt-[max(1.5rem,env(safe-area-inset-top))] space-y-4">
         <header className="flex items-center gap-3">
           <Link href="/explore" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back to the map"><ArrowLeft className="w-4 h-4" /></Link>
-          <h1 className="text-2xl font-black flex-1">City</h1>
+          <h1 className="text-2xl font-black flex-1">Gram</h1>
           <Link href="/top" className="h-10 px-3 rounded-full bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1.5"><Trophy className="w-4 h-4" /> Top users</Link>
           <button onClick={() => setSettings(true)} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="What I share"><Settings2 className="w-4 h-4" /></button>
         </header>

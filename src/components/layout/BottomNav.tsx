@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Flame, Home, LayoutGrid, Map, Smartphone, X } from "lucide-react";
+import { Camera, Home, LayoutGrid, Map, Smartphone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { openMore, useMoreBadge } from "@/components/layout/MoreMenu";
@@ -56,7 +56,7 @@ export function BottomNav() {
   );
 }
 
-/** The City Feed, with a dot when there's a post newer than the last one seen there. */
+/** Gram, the game's social side (the City Feed and posts), with a dot when there's a post newer than the last one seen there. */
 function CityButton({ active }: { active: boolean }) {
   const [fresh, setFresh] = useState(false);
   useEffect(() => {
@@ -74,12 +74,12 @@ function CityButton({ active }: { active: boolean }) {
     return () => { live = false; clearTimeout(first); clearInterval(every); window.removeEventListener("dubai:city-seen", seenNow); };
   }, []);
   return (
-    <Link href="/city" aria-label={fresh ? "City, new posts" : "City"} aria-current={active ? "page" : undefined}
+    <Link href="/city" aria-label={fresh ? "Gram, new posts" : "Gram"} aria-current={active ? "page" : undefined}
       className={`relative h-full rounded-full flex items-center justify-center gap-2 transition-all active:scale-95 ${
         active ? "flex-[1.6] bg-fuchsia-50 text-fuchsia-700 font-bold text-lg" : "flex-1 text-slate-600 hover:text-slate-900"
       }`}>
-      <Flame className="w-6 h-6" />
-      {active && <span>City</span>}
+      <Camera className="w-6 h-6" />
+      {active && <span>Gram</span>}
       {fresh && !active && <span className="absolute top-2 left-1/2 ml-2 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white" />}
     </Link>
   );

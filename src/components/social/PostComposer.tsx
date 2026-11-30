@@ -84,8 +84,8 @@ export function PostComposer({ snap: first, onClose, onPosted }: { snap: Snap | 
           <span className="ml-auto text-[11px] text-slate-400">{text.length}/{SOCIAL_RULES.postMax}</span>
         </div>
         {error && <p className="text-sm font-bold text-rose-600">{error}</p>}
-        <button onClick={() => void post()} disabled={busy} className="w-full h-12 rounded-2xl bg-fuchsia-600 text-white font-black disabled:opacity-60">{busy ? "Posting…" : "Post to the City"}</button>
-        <p className="text-[11px] text-slate-400 text-center">Everyone in the City can see it. No links or phone numbers.</p>
+        <button onClick={() => void post()} disabled={busy} className="w-full h-12 rounded-2xl bg-fuchsia-600 text-white font-black disabled:opacity-60">{busy ? "Posting…" : "Post to Gram"}</button>
+        <p className="text-[11px] text-slate-400 text-center">Everyone on Gram can see it. No links or phone numbers.</p>
       </div>
     </div>
     </ModalPortal>
