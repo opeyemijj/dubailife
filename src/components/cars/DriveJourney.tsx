@@ -25,7 +25,8 @@ import { LOCALS } from "@/lib/locals";
 import { CARS, aed, carAccident, finishDrive, fuelFor, parkCar, refuel, refuelCost, type Car, type Drivable, arrestStolenCarDriver, arrestUnlicensedDriver } from "@/lib/cars";
 import { CarModel, carLength } from "./CarModel";
 import { queueHelp } from "@/lib/help";
-import { ArrestScene, accidentArrest, noLicenceArrest, stolenVehicleArrest, type ArrestStory } from "./ArrestScene";
+import { openPhone } from "@/components/layout/PhoneOverlay";
+import { ArrestScene, noLicenceArrest, stolenVehicleArrest, type ArrestStory } from "./ArrestScene";
 import { SteeringWheel } from "./SteeringWheel";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
@@ -723,6 +724,8 @@ export function DriveJourney({ drivables, metres, destination, look, balance, ha
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<{ fuel: number; fine: number; hours: number; cost: number; good: boolean } | null>(null);
   const [arrestStory, setArrestStory] = useState<ArrestStory | null>(null);
+  // After a crash: no arrest. The fine, the impound and how to get the car back.
+  const [accident, setAccident] = useState<{ fine: number; paid: number; impounded: boolean; rental: boolean; accidents: number; revoked: boolean } | null>(null);
   const filled = phase === "leave" || (stationAt !== null && hud.s > STATION_P + 5);
 
   // 3D Police Interception: Unlicensed Driving & Stolen Vehicle Patrol
@@ -831,9 +834,7 @@ export function DriveJourney({ drivables, metres, destination, look, balance, ha
         const r = await carAccident(d);
         if (r.error) { setError(r.error); onCancel(); return; }
         stopLoops();
-        // After the cell: how to get the car back (the cell screen itself says how to get out).
-        queueHelp("car-impounded");
-        setArrestStory(accidentArrest(d.car, d.plate, r.data?.accidents ?? 1, !!r.data?.revoked));
+        if (r.data) setAccident(r.data);
       }, 2400);
     },
     onPark: () => {
@@ -1051,6 +1052,35 @@ export function DriveJourney({ drivables, metres, destination, look, balance, ha
       )}
 
       {/* you're there */}
+      {accident && (
+        <div className="absolute inset-0 z-50 bg-slate-950/70 flex items-end sm:items-center justify-center p-3">
+          <div className="w-full max-w-md bg-white rounded-[28px] shadow-2xl p-5 text-slate-900 space-y-3">
+            <p className="text-4xl">💥🚔</p>
+            <h2 className="text-2xl font-black leading-tight">You had an accident</h2>
+            <div className="rounded-2xl bg-rose-50 p-3 space-y-1 text-sm">
+              <p>🧾 <b>RTA fine: {aed(accident.fine)}</b>{accident.paid < accident.fine ? ` (${aed(accident.paid)} taken: that's all you had)` : ", taken from your wallet"}.</p>
+              {accident.impounded && <p>🚔 <b>Your {d.car.make} {d.car.model} is impounded</b> by Dubai Police for {DR.impoundDays} days.</p>}
+              {accident.rental && <p>🚗 The rental company took the car back and kept your deposit for the damage.</p>}
+              <p>{accident.revoked ? "🪪 That was your third accident: your licence is revoked. Pass the tests again at the Driving Academy." : `🪪 Accident ${accident.accidents} of ${DR.revokeAfterAccidents} on your licence. At ${DR.revokeAfterAccidents} you lose it.`}</p>
+            </div>
+            {accident.impounded && (
+              <>
+                <p className="text-xs font-black uppercase tracking-widest text-slate-400">Get your car back</p>
+                <ol className="space-y-1.5 text-sm">
+                  <li>1. Open <b>My Car</b> on your phone.</li>
+                  <li>2. Tap <b>Release it now</b> on your car and pay {aed(DR.releaseFee)}. You can drive it straight away.</li>
+                  <li>3. Or wait {DR.impoundDays} days and it comes back to you for free.</li>
+                </ol>
+              </>
+            )}
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              {accident.impounded && <button onClick={() => { onCancel(); openPhone("cars"); }} className="h-12 rounded-full bg-rose-600 text-white font-black">My Car</button>}
+              <button onClick={() => { onCancel(); openPhone("rides"); }} className={`h-12 rounded-full bg-slate-100 font-black ${accident.impounded ? "" : "col-span-2"}`}>🚕 Book a ride</button>
+            </div>
+            <button onClick={onCancel} className="w-full text-sm font-bold text-slate-500">OK</button>
+          </div>
+        </div>
+      )}
       {summary && (
         <div className="absolute inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="max-w-md mx-auto bg-white rounded-[26px] shadow-2xl p-4 text-slate-900 space-y-1">

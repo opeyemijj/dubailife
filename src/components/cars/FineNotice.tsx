@@ -11,7 +11,7 @@ import { aed, myFines, seenFines, type Fine } from "@/lib/cars";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import { POPUP, usePopupTurn } from "@/lib/popups";
 
-const ICON: Record<Fine["kind"], string> = { speeding: "📸", parking_unpaid: "🅿️", bad_parking: "🚧" };
+const ICON: Record<Fine["kind"], string> = { speeding: "📸", parking_unpaid: "🅿️", bad_parking: "🚧", accident: "💥" };
 
 export function FineNotice() {
   const { citizen } = useCitizen();

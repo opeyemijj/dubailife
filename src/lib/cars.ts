@@ -214,12 +214,13 @@ export const refuelCost = (car: Car, fuel: number) => Math.ceil(Math.round(car.t
 
 export const refuel = (d: Drivable) => call<{ added: number; cost: number; electric: boolean }>("refuel", { p_kind: d.kind, p_id: d.id });
 export const finishDrive = (d: Drivable, metres: number, speeding: boolean) => call<{ fuel: number; fine: number }>("finish_drive", { p_kind: d.kind, p_id: d.id, p_metres: Math.round(metres), p_speeding: speeding });
-export const carAccident = (d: Drivable) => call<{ caseId: number; accidents: number; revoked: boolean }>("car_accident", { p_kind: d.kind, p_id: d.id });
+/** A crash: no arrest; the RTA fine (taken now) and the car impounded (a rental goes back to the company). */
+export const carAccident = (d: Drivable) => call<{ fineId: number; fine: number; paid: number; impounded: boolean; rental: boolean; accidents: number; revoked: boolean }>("car_accident", { p_kind: d.kind, p_id: d.id });
 export const releaseCar = (id: number) => call<null>("release_car", { p_id: id });
 
 /** Parking at the destination: pay for some hours (0: didn't pay), and whether you parked inside the bay. */
 export const parkCar = (d: Drivable, place: string, hours: number, good: boolean) => call<{ cost: number; paidUntil: string | null }>("park_car", { p_kind: d.kind, p_id: d.id, p_place: place, p_hours: hours, p_good: good });
-export interface Fine { id: number; kind: "speeding" | "parking_unpaid" | "bad_parking"; amount: number; paid: number; reason: string; place: string | null; issuedAt: string; seen: boolean }
+export interface Fine { id: number; kind: "speeding" | "parking_unpaid" | "bad_parking" | "accident"; amount: number; paid: number; reason: string; place: string | null; issuedAt: string; seen: boolean }
 /** Your RTA fines from the last 30 days (any that have just come due are charged). */
 export const myFines = () => call<Fine[]>("my_fines");
 export const seenFines = (ids: number[]) => call<null>("seen_fines", { p_ids: ids });

@@ -2,7 +2,8 @@
 
 // Arrested: a Dubai Police car pulls up with its lights going and the siren on, two officers get out and
 // walk over, you put your hands up, and they walk you to the car. Outside the rental branch for a fake
-// license; at the roadside beside your crashed car after an accident. About ten seconds; then the case is
+// license; at the roadside beside the car for driving without a licence or in a stolen car (a crash is a fine and
+// the impound, not an arrest). About ten seconds; then the case is
 // in the Dubai Police app (custody, a lawyer, the court).
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -62,15 +63,6 @@ export const FAKE_LICENCE_ARREST: ArrestStory = {
   title: "Arrested", reason: "Using a fake driving license",
   lines: ["🚨 Siren outside the rental office…", "Dubai Police. Stay where you are.", "This license is fake. You're under arrest.", "You'll be held until a lawyer or the court sorts this out."],
 };
-/** After a crash; the third accident on a license also revokes it (*_penalties.sql). */
-export const accidentArrest = (car: Car, plate: string, accidents = 1, revoked = false): ArrestStory => ({
-  title: revoked ? "Arrested · license revoked" : "Arrested",
-  reason: revoked ? "Your third traffic accident: your driving license is revoked" : `Causing a traffic accident (${accidents} of ${CARS.driving.revokeAfterAccidents} before your license is revoked)`,
-  car, plate,
-  lines: ["🚨 Dubai Police at the scene…", "Dubai Police. Step away from the vehicle.", "You caused this accident. You're under arrest.",
-    revoked ? "That's your third accident. Your driving license is revoked, and your car goes to the impound." : "Your car goes to the impound. A lawyer or the court decides the rest."],
-});
-
 /** Driving on public roads without a valid driving licence. */
 export const noLicenceArrest = (car: Car, plate: string): ArrestStory => ({
   title: "Arrested · Driving Without a Licence",

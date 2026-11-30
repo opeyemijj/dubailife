@@ -227,9 +227,16 @@ for (const d of cars.dealers) cneed(`stock ${d.id}`, `when p_place = '${d.id}' a
 for (const c of cars.cars) cneed(`energy ${c.id}`, `when '${c.id}' then array[${c.tank}, ${c.per100}, ${c.electric ? 1 : 0}]`, energySql);
 const dr = cars.driving;
 for (const [label, text] of [["petrol", `else ${cars.fuel.petrolPerLitre} end`], ["charge", `when e[3] = 1 then ${cars.fuel.chargePerKwh} else`],
-  ["speeding fine", `fine := ${dr.speedingFine};`], ["fuel factor", `/ 1000.0 * ${dr.fuelGameFactor} * e[2] / 100`], ["accident custody", `'accident', now() + interval '${dr.custodyHours} hours'`],
-  ["accident fine", `when c.kind = 'accident' then ${dr.accidentFine} else`], ["impound", `impounded_until = now() + interval '${dr.impoundDays} days'`],
+  ["speeding fine", `fine := ${dr.speedingFine};`], ["fuel factor", `/ 1000.0 * ${dr.fuelGameFactor} * e[2] / 100`],
+  ["impound", `impounded_until = now() + interval '${dr.impoundDays} days'`],
   ["release", `-${dr.releaseFee}, 'spend', 'Car released`]]) cneed(`driving ${label}`, text, driveSql);
+// A crash: a fine and the impound, no arrest (*_accident_no_arrest.sql).
+{
+  const acFile = readdirSync("supabase/migrations").filter((f) => f.endsWith("_accident_no_arrest.sql")).sort().pop();
+  const acSql = readFileSync(`supabase/migrations/${acFile}`, "utf8");
+  for (const [label, text] of [["fine", `fine bigint := ${dr.accidentFine};`], ["impound", `impounded_until = now() + interval '${dr.impoundDays} days'`], ["revoke", `if n >= ${dr.revokeAfterAccidents} and`]])
+    if (!acSql.includes(text)) { bad++; console.error(`accident ${label}: cars.json differs from ${acFile}`); }
+}
 cneed("days", `p_days not in (${cars.rentDays.join(", ")})`);
 cneed("discounts", `case p_days when 7 then ${(1 - cars.weekDiscount).toFixed(2)} when 30 then ${(1 - cars.monthDiscount).toFixed(2)} else 1 end`);
 cneed("deposit", `days, cost, deposit, ends_at) values (me, p_car, p_company, p_days, cost, ${cars.deposit},`);

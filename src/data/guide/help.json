@@ -14,20 +14,21 @@
       "keywords": ["arrested", "jail", "cell", "custody", "bail", "lawyer", "police", "prison"]
     },
     {
-      "id": "crash", "icon": "💥", "title": "You crashed and were arrested",
-      "why": "Hitting another car means Dubai Police come, you're arrested and your car is taken.",
+      "id": "crash", "icon": "💥", "title": "You had an accident",
+      "why": "Hitting another car isn't an arrest: the RTA fines you and Dubai Police impound your car.",
       "steps": [
-        { "text": "You're in custody for up to {custodyHours} hours. Hire a lawyer in Dubai Police, or pay bail (AED {bail}).", "cta": "Open Dubai Police", "go": "phone:court" },
-        { "text": "The accident is a AED {accidentFine} fine, decided in court in Dubai Police." },
+        { "text": "The RTA fine is AED {accidentFine}, taken from your wallet straight away. It's listed in My Car → RTA fines." },
         { "text": "Your car is in the police impound for {impoundDays} days. To get it back now: phone → My Car → your car → Release it now (AED {releaseFee}).", "cta": "My Car", "go": "phone:cars" },
         { "text": "Or wait: it comes back to you by itself when the {impoundDays} days are up." },
+        { "text": "A rental goes back to the rental company, and they keep your deposit." },
+        { "text": "Need to get somewhere meanwhile? Book a ride or take the metro.", "cta": "Book a ride", "go": "phone:rides" },
         { "text": "Careful: {revokeAfterAccidents} accidents and you lose your licence. Keep right, indicate, and slow down near other cars." }
       ],
-      "keywords": ["accident", "crash", "car", "arrested", "police", "impound"]
+      "keywords": ["accident", "crash", "car", "impound", "collision", "hit a car"]
     },
     {
       "id": "car-impounded", "icon": "🚔", "title": "Your car is in the police impound",
-      "why": "After an accident or driving without a licence, Dubai Police keep your car for {impoundDays} days.",
+      "why": "After an accident or driving without a licence, Dubai Police keep your car for {impoundDays} days. You're not under arrest for an accident.",
       "steps": [
         { "text": "Open My Car on your phone. The impounded car shows in red." },
         { "text": "Tap Release it now and pay AED {releaseFee}. It's yours to drive again straight away.", "cta": "Open My Car", "go": "phone:cars" },
@@ -69,7 +70,7 @@
       "id": "fines", "icon": "📸", "title": "RTA fines",
       "why": "Speed cameras and parking wardens fine you.",
       "steps": [
-        { "text": "Over {radarOver} km/h on a speed camera: AED {speedingFine}. Unpaid or bad parking is fined too." },
+        { "text": "Over {radarOver} km/h on a speed camera: AED {speedingFine}. An accident: AED {accidentFine} (and the impound). Unpaid or bad parking is fined too." },
         { "text": "Fines are taken from your wallet. See them all in My Car → RTA fines.", "cta": "Open My Car", "go": "phone:cars" },
         { "text": "Stay at or under {speedLimit} km/h and pay for parking when you arrive." }
       ],

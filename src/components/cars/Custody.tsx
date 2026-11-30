@@ -58,7 +58,7 @@ export function Custody() {
           <button onClick={() => openPhone("court")} className="w-full h-14 rounded-full bg-emerald-600 font-black text-lg">⚖️ Call a lawyer</button>
           <button disabled={busy || (citizen?.balance ?? 0) < CARS.fakeLicence.bail} onClick={async () => { setBusy(true); const r = await payBail(held.id); setBusy(false); if (r.error) setError(r.error); }}
             className="w-full h-12 rounded-full bg-white/10 font-semibold disabled:opacity-40">Pay bail · AED {CARS.fakeLicence.bail.toLocaleString()}</button>
-          <button onClick={() => openHelp(impounded ? "crash" : "custody")} className="text-sm font-bold text-amber-300">❓ What happens now?</button>
+          <button onClick={() => openHelp("custody")} className="text-sm font-bold text-amber-300">❓ What happens now?</button>
         </div>
       </div>
     </ModalPortal>
