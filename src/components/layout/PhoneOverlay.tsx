@@ -4,6 +4,8 @@
 // home screen of apps. Apps stay inside the phone: the built-in ones as screens, the app's own pages in a
 // frame (see Embed.tsx). Only what needs the whole screen leaves it: the map, games, driving, a Metro ride.
 
+import { InlineTip } from "@/components/guide/Tips";
+import { openHelp, searchHelp } from "@/lib/help";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, Loader2, Search, X } from "lucide-react";
@@ -157,6 +159,7 @@ function Phone({ me, start, onClose, onMetro }: { me: string; start: Screen; onC
   const term = q.trim();
   const found = term ? searchFeatures(term) : [];
   const places = term ? searchPlaces(term) : [];
+  const helps = term ? searchHelp(term) : [];
   const [players, setPlayers] = useState<string[]>([]);
   useEffect(() => {
     if (term.length < 2) return;
@@ -202,6 +205,8 @@ function Phone({ me, start, onClose, onMetro }: { me: string; start: Screen; onC
               <span className="flex items-center gap-1.5">●●● 5G <span className="inline-block w-6 h-3 rounded-[3px] border-2 border-current relative"><span className="absolute inset-0.5 right-1 bg-current rounded-[1px]" /></span></span>
             </div>
 
+            {/* The first time you open an app (new players): what it's for (src/data/guide/tips.json). */}
+            <InlineTip app={screen} dark={screen === "home"} />
             {screen === "spaces" ? <SpacesApp onBack={home} onClosePhone={onClose} />
             : screen === "jobs" ? <JobsApp onBack={home} onClose={onClose} />
             : screen === "clinic" ? <ClinicApp onBack={home} />
@@ -247,6 +252,7 @@ function Phone({ me, start, onClose, onMetro }: { me: string; start: Screen; onC
                 </label>
                 {term ? (
                   <div className="mt-4 space-y-3">
+                    {helps.length > 0 && <Results title="Help">{helps.map((h) => <Row key={h.id} icon={h.icon} title={h.title} sub="What to do, step by step" onClick={() => { gameAudio.playClickSound(); openHelp(h.id); }} />)}</Results>}
                     {found.length > 0 && <Results title="Apps & features">{found.slice(0, 8).map((f) => <Row key={f.id} icon={f.icon} title={f.name} sub={WHERE[f.home]} onClick={() => openFeature(f)} />)}</Results>}
                     {places.length > 0 && <Results title="Places">{places.map(({ place, city }) => <Row key={place.id} icon="📍" title={place.name} sub={city} onClick={() => { gameAudio.playClickSound(); onClose(); router.push(placeHref(place)); }} />)}</Results>}
                     {shownPlayers.length > 0 && <Results title="Players">{shownPlayers.map((u) => <Row key={u} icon="🙂" title={`@${u}`} sub="Profile" onClick={() => { gameAudio.playClickSound(); onClose(); router.push(`/u/${u}`); }} />)}</Results>}

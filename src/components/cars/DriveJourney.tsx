@@ -24,6 +24,7 @@ import { canvasQuality } from "@/lib/device";
 import { LOCALS } from "@/lib/locals";
 import { CARS, aed, carAccident, finishDrive, fuelFor, parkCar, refuel, refuelCost, type Car, type Drivable, arrestStolenCarDriver, arrestUnlicensedDriver } from "@/lib/cars";
 import { CarModel, carLength } from "./CarModel";
+import { queueHelp } from "@/lib/help";
 import { ArrestScene, accidentArrest, noLicenceArrest, stolenVehicleArrest, type ArrestStory } from "./ArrestScene";
 import { SteeringWheel } from "./SteeringWheel";
 import { PerfProbe } from "@/components/perf/PerfProbe";
@@ -737,6 +738,7 @@ export function DriveJourney({ drivables, metres, destination, look, balance, ha
         window.dispatchEvent(new CustomEvent("dubai:toast", {
           detail: `🚨 APB HIT: Caught driving stolen ${d.car.make} ${d.car.model}! Dubai Police apprehended you.`
         }));
+        queueHelp("stolen-arrest");
         setArrestStory(stolenVehicleArrest(d.car, d.plate, d.stolenFromUser ?? "Resident"));
       }, 7000);
       return () => clearTimeout(t);
@@ -751,6 +753,7 @@ export function DriveJourney({ drivables, metres, destination, look, balance, ha
         window.dispatchEvent(new CustomEvent("dubai:toast", {
           detail: "🚨 Caught driving without a valid driving licence! Dubai Police placed you under arrest."
         }));
+        queueHelp("no-licence");
         setArrestStory(noLicenceArrest(d.car, d.plate));
       }, 9000);
       return () => clearTimeout(t);
@@ -828,6 +831,8 @@ export function DriveJourney({ drivables, metres, destination, look, balance, ha
         const r = await carAccident(d);
         if (r.error) { setError(r.error); onCancel(); return; }
         stopLoops();
+        // After the cell: how to get the car back (the cell screen itself says how to get out).
+        queueHelp("car-impounded");
         setArrestStory(accidentArrest(d.car, d.plate, r.data?.accidents ?? 1, !!r.data?.revoked));
       }, 2400);
     },

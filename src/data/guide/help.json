@@ -1,0 +1,151 @@
+{
+  "_note": "\"What do I do now?\" (src/components/guide/HelpSheet.tsx): step-by-step help for when something happens to you (arrested, car impounded, fined, ill, broke…). Opened by itself when it happens (src/lib/help.ts queueHelp), by the ❓ buttons on the screens where it matters, from Me → Help, and by the phone's search (keywords). {name} is filled in from the game's config (src/lib/help.ts), so the numbers stay right. Each step's `go` is a place in the game (src/lib/featureGo.ts).",
+  "topics": [
+    {
+      "id": "custody", "icon": "🔒", "title": "You're in police custody",
+      "why": "Dubai Police are holding you after an arrest.",
+      "steps": [
+        { "text": "You're held in a cell for up to {custodyHours} hours. Your phone still works." },
+        { "text": "Quickest way out: open Dubai Police on your phone and hire a lawyer. They get you out on bail.", "cta": "Open Dubai Police", "go": "phone:court" },
+        { "text": "Or pay bail yourself: AED {bail}, from the button on the cell screen." },
+        { "text": "Your case then goes to court in Dubai Police. Cleared, you pay nothing more. Guilty, you pay the fine." },
+        { "text": "Was your car taken? Once you're out, get it back in My Car.", "cta": "My Car", "go": "phone:cars" }
+      ],
+      "keywords": ["arrested", "jail", "cell", "custody", "bail", "lawyer", "police", "prison"]
+    },
+    {
+      "id": "crash", "icon": "💥", "title": "You crashed and were arrested",
+      "why": "Hitting another car means Dubai Police come, you're arrested and your car is taken.",
+      "steps": [
+        { "text": "You're in custody for up to {custodyHours} hours. Hire a lawyer in Dubai Police, or pay bail (AED {bail}).", "cta": "Open Dubai Police", "go": "phone:court" },
+        { "text": "The accident is a AED {accidentFine} fine, decided in court in Dubai Police." },
+        { "text": "Your car is in the police impound for {impoundDays} days. To get it back now: phone → My Car → your car → Release it now (AED {releaseFee}).", "cta": "My Car", "go": "phone:cars" },
+        { "text": "Or wait: it comes back to you by itself when the {impoundDays} days are up." },
+        { "text": "Careful: {revokeAfterAccidents} accidents and you lose your licence. Keep right, indicate, and slow down near other cars." }
+      ],
+      "keywords": ["accident", "crash", "car", "arrested", "police", "impound"]
+    },
+    {
+      "id": "car-impounded", "icon": "🚔", "title": "Your car is in the police impound",
+      "why": "After an accident or driving without a licence, Dubai Police keep your car for {impoundDays} days.",
+      "steps": [
+        { "text": "Open My Car on your phone. The impounded car shows in red." },
+        { "text": "Tap Release it now and pay AED {releaseFee}. It's yours to drive again straight away.", "cta": "Open My Car", "go": "phone:cars" },
+        { "text": "Don't want to pay? Wait {impoundDays} days and it comes back to you for free." },
+        { "text": "Until then, get around with a ride or the metro.", "cta": "Book a ride", "go": "phone:rides" }
+      ],
+      "keywords": ["impound", "impounded", "car taken", "get my car back", "release car", "towed", "seized"]
+    },
+    {
+      "id": "no-licence", "icon": "🚦", "title": "Caught driving without a licence",
+      "why": "An RTA checkpoint stopped you with no valid driving licence.",
+      "steps": [
+        { "text": "There's a case against you in Dubai Police: the fine is AED 3,000 if you're found guilty. A lawyer can help.", "cta": "Open Dubai Police", "go": "phone:court" },
+        { "text": "If it was your car, it's in the impound for {impoundDays} days. Release it in My Car (AED {releaseFee}) or wait.", "cta": "My Car", "go": "phone:cars" },
+        { "text": "Get your licence at the Driving Academy: an eye test, a theory test and the Smart Yard parking test.", "cta": "Driving Academy", "go": "/driving" }
+      ],
+      "keywords": ["licence", "license", "no licence", "checkpoint", "rta", "driving test"]
+    },
+    {
+      "id": "stolen-arrest", "icon": "🚨", "title": "Arrested in a stolen car",
+      "why": "The car you were driving had been reported stolen.",
+      "steps": [
+        { "text": "There's a case against you in Dubai Police. Hire a lawyer to defend you.", "cta": "Open Dubai Police", "go": "phone:court" },
+        { "text": "The car goes back to its owner. Only drive cars that are yours or rented." }
+      ],
+      "keywords": ["stolen", "hotwire", "apb", "arrested"]
+    },
+    {
+      "id": "car-stolen", "icon": "🕵️", "title": "Your car was stolen",
+      "why": "Someone took your car.",
+      "steps": [
+        { "text": "Open My Car and tap Report stolen on that car.", "cta": "Open My Car", "go": "phone:cars" },
+        { "text": "Dubai Police put out an alert. Whoever is caught driving it is arrested and the car comes back to you." },
+        { "text": "Keep your car insured: it's in My Car too." }
+      ],
+      "keywords": ["stolen", "theft", "my car is gone", "report stolen"]
+    },
+    {
+      "id": "fines", "icon": "📸", "title": "RTA fines",
+      "why": "Speed cameras and parking wardens fine you.",
+      "steps": [
+        { "text": "Over {radarOver} km/h on a speed camera: AED {speedingFine}. Unpaid or bad parking is fined too." },
+        { "text": "Fines are taken from your wallet. See them all in My Car → RTA fines.", "cta": "Open My Car", "go": "phone:cars" },
+        { "text": "Stay at or under {speedLimit} km/h and pay for parking when you arrive." }
+      ],
+      "keywords": ["fine", "fined", "speeding", "camera", "parking", "rta", "ticket"]
+    },
+    {
+      "id": "money-held", "icon": "🏦", "title": "Your money is held by Dubai Police",
+      "why": "A big or unusual transfer is held until a judge looks at it.",
+      "steps": [
+        { "text": "Open Dubai Police to see the case. The hearing is about {hearingHours} hours away.", "cta": "Open Dubai Police", "go": "phone:court" },
+        { "text": "Hire a lawyer and answer the defence questions well: it raises your chance of being cleared." },
+        { "text": "Cleared: the money is released to you. Guilty: it's confiscated and you're fined {finePercent}% of it." }
+      ],
+      "keywords": ["held", "frozen", "money held", "transfer", "court", "case", "judge"]
+    },
+    {
+      "id": "sick", "icon": "🤒", "title": "You're ill",
+      "why": "Bad food, the midday sun, or being run down (hungry, tired, not washing) can make you ill.",
+      "steps": [
+        { "text": "Open Dubai Health on your phone and see a doctor.", "cta": "Dubai Health", "go": "phone:clinic" },
+        { "text": "Take the treatment they give you and rest." },
+        { "text": "To stay well: eat, sleep, shower and stay out of the midday sun." }
+      ],
+      "keywords": ["ill", "sick", "doctor", "flu", "heatstroke", "food poisoning", "hospital"]
+    },
+    {
+      "id": "visa", "icon": "🛂", "title": "Your visa is running out",
+      "why": "You arrive on a 30-day visit visa. Overstaying costs AED 50 a day.",
+      "steps": [
+        { "text": "Get a job: it gives you a 2-year employment visa.", "cta": "Find a job", "go": "phone:jobs" },
+        { "text": "Or study: graduating from a course gives you a 90-day student visa.", "cta": "Academy", "go": "phone:page:/academics" },
+        { "text": "See your visa and its days left on your profile.", "cta": "My profile", "go": "life:profile" }
+      ],
+      "keywords": ["visa", "overstay", "expire", "residency", "golden visa"]
+    },
+    {
+      "id": "broke", "icon": "💸", "title": "Running out of money",
+      "why": "Living costs come out every morning on days you play.",
+      "steps": [
+        { "text": "Get a job and work a shift a day: wages are paid every Friday.", "cta": "Find a job", "go": "phone:jobs" },
+        { "text": "Play the games in Play: a good Karak Rush shift or a cleared level pays AED. Careful: mistakes cost money too.", "cta": "Open Play", "go": "/play" },
+        { "text": "Invite friends: you both get AED 10,000 once they've played 3 days.", "cta": "Invite friends", "go": "invite:" },
+        { "text": "Cut your costs: a cheaper home or phone plan in your Blueprint makes your money last longer.", "cta": "My profile", "go": "life:profile" }
+      ],
+      "keywords": ["money", "broke", "poor", "earn", "rent", "costs", "runway", "how to make money"]
+    },
+    {
+      "id": "needs", "icon": "😮‍💨", "title": "Feeling low",
+      "why": "Your needs (hunger, energy, fun, social, hygiene) show at the top of the screen.",
+      "steps": [
+        { "text": "Hungry: order food on your phone or eat at a café or restaurant.", "cta": "Order food", "go": "phone:food" },
+        { "text": "Tired: sleep in your bed at home. Dirty: take a shower.", "cta": "Go home", "go": "/home" },
+        { "text": "Bored or lonely: play a game or go out and talk to people.", "cta": "Open Play", "go": "/play" },
+        { "text": "Above 85% you're a Peak Performer (better pay). Under 30% you burn out." }
+      ],
+      "keywords": ["hungry", "tired", "energy", "burnout", "needs", "sleep", "food", "shower", "mood"]
+    },
+    {
+      "id": "scam", "icon": "🛡️", "title": "A suspicious call or text",
+      "why": "Scammers call and text in Dubai Life, just like real life.",
+      "steps": [
+        { "text": "Never send money or codes to someone who calls you out of the blue." },
+        { "text": "Report it to e-Crime: you get a bounty of AED 500–1,000.", "cta": "Scam Check", "go": "phone:page:/scam-check" },
+        { "text": "Fall for it and you can lose up to 10% of your wallet." }
+      ],
+      "keywords": ["scam", "fraud", "suspicious", "call", "text", "e-crime"]
+    },
+    {
+      "id": "lives", "icon": "💔", "title": "Out of lives in a game",
+      "why": "Losing a level in a game costs a ❤️ life. You have 5 in each game.",
+      "steps": [
+        { "text": "A life comes back every 30 minutes on its own." },
+        { "text": "Or refill all 5 now from the game's level map." },
+        { "text": "Meanwhile, play a different game: each one has its own lives.", "cta": "Open Play", "go": "/play" }
+      ],
+      "keywords": ["lives", "hearts", "life", "out of lives", "game over"]
+    }
+  ]
+}

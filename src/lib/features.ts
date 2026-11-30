@@ -6,7 +6,7 @@
 //   me    – your own things (the Me menu, behind your photo at the top)
 // The Play tab, the Me menu, the phone's sections and search all read this list, so a feature can't turn up in two
 // menus under two names. `go` says where it opens (src/lib/featureGo.ts): a page ("/wallet"), "phone:<app>",
-// "life:<tab>", "discover:<tab>", "sheet:<id>", "invite:" or "play:".
+// "life:<tab>", "discover:<tab>", "sheet:<id>", "invite:", "play:" or "help:<topic>".
 
 import APPS from "@/data/phone/apps.json";
 
@@ -86,6 +86,7 @@ export const FEATURES: Feature[] = [
   { id: "invite", name: "Invite friends", icon: "➕", home: "me", go: "invite:", keywords: ["whatsapp", "share", "refer", "draw", "big missions"] },
   { id: "news", name: "What's new", icon: "✨", home: "me", go: "sheet:whats-new", keywords: ["updates", "news"] },
   { id: "ideas", name: "Suggest an idea", icon: "💡", home: "me", go: "sheet:suggest", keywords: ["feedback", "bug", "report"] },
+  { id: "help", name: "Help", icon: "🆘", home: "me", go: "help:", keywords: ["help", "what do i do", "stuck", "arrested", "impound", "lost", "confused", "tips"] },
   { id: "wiki", name: "How to play", icon: "📚", home: "me", go: "/wiki", keywords: ["help", "faq", "rules"] },
 ];
 

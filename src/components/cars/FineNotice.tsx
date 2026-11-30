@@ -4,6 +4,7 @@
 // a few minutes after you've walked away from the car. Checks every 30 seconds while you're signed in (which
 // also charges any fine that has just come due), and shows each new one once.
 
+import { openHelp } from "@/lib/help";
 import { useCallback, useEffect, useState } from "react";
 import { useCitizen } from "@/lib/citizenStore";
 import { aed, myFines, seenFines, type Fine } from "@/lib/cars";
@@ -52,6 +53,7 @@ export function FineNotice() {
           <button onClick={() => done(true)} className="flex-1 h-11 rounded-full bg-slate-100 font-black text-slate-700">My fines</button>
           <button onClick={() => done(false)} className="flex-1 h-11 rounded-full bg-rose-600 text-white font-black">OK</button>
         </div>
+        <button onClick={() => { done(false); openHelp("fines"); }} className="w-full pb-3 -mt-1 text-xs font-black text-amber-700">❓ How do fines work?</button>
       </div>
     </div>
   );

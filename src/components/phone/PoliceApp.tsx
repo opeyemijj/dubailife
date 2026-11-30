@@ -1,4 +1,5 @@
 "use client";
+import { HelpButton } from "@/components/guide/HelpSheet";
 import { ProfileLink } from "@/components/social/ProfileLink";
 
 // Dubai Police and the courts on the phone. Suspects: why the money is held, hire a lawyer (a player
@@ -39,6 +40,12 @@ export function PoliceApp({ onBack }: { onBack: () => void }) {
 
   return (
     <AppScreen title="Dubai Police" onBack={onBack} accent="text-blue-700">
+      {/* Help first: what to do when you're arrested, your money is held or your car was taken. */}
+      <div className="flex flex-wrap gap-1.5">
+        <HelpButton id="custody" label="Arrested?" />
+        <HelpButton id="money-held" label="Money held?" />
+        <HelpButton id="car-impounded" label="Car impounded?" />
+      </div>
       {/* 🚨 Dubai Police Stolen Vehicle Dispatch & GPS Recovery Tracker */}
       <Card className="bg-gradient-to-br from-blue-900 to-indigo-950 text-white shadow-xl border border-blue-400/30">
         <div className="flex items-center justify-between">

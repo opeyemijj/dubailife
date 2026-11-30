@@ -22,6 +22,7 @@ import { DriveSheet } from "@/components/home/DriveSheet";
 import { reloadServices } from "@/lib/cityServices";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import { ArrestScene } from "./ArrestScene";
+import { queueHelp } from "@/lib/help";
 import { gameAudio } from "@/utils/gameAudio";
 import { CarModel } from "./CarModel";
 import { TestDrive } from "./TestDrive";
@@ -94,7 +95,7 @@ export function Showroom({ shop }: { shop: Shop }) {
   const price = shop.rent ? rentCost(car, days) + CARS.deposit : buyTotal(car);
 
   if (driving) return <TestDrive car={shop.rent ? car : painted(car, paint)} look={citizen?.look} onDone={() => setDriving(false)} />;
-  if (arrested) return <ArrestScene look={citizen?.look} onDone={() => { setArrested(false); void reloadServices(); openPhone("court"); }} />;
+  if (arrested) return <ArrestScene look={citizen?.look} onDone={() => { setArrested(false); void reloadServices(); queueHelp("custody"); openPhone("court"); }} />;
 
   // No license, at a rental counter: the risky option. Usually the agent spots it and calls the police.
   const tryFake = async () => {

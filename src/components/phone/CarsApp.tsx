@@ -1,4 +1,6 @@
 "use client";
+import { HelpButton } from "@/components/guide/HelpSheet";
+import { openHelp } from "@/lib/help";
 import { ProfileLink } from "@/components/social/ProfileLink";
 
 // Cars on the phone: your license, the cars you own (plate, colour, insurance, registration, fuel, and the impound
@@ -174,10 +176,11 @@ export function CarsApp({ onBack, onClose }: { onBack: () => void; onClose: () =
 
                 {impounded && (
                   <>
-                    <p className="text-sm font-bold text-rose-700">🚔 In the police impound until {date(o.impoundedUntil!)}, after an accident.</p>
+                    <p className="text-sm font-bold text-rose-700">🚔 In the police impound until {date(o.impoundedUntil!)}. Release it now, or wait and it comes back to you for free.</p>
                     <button onClick={() => release(o.id)} disabled={busy === o.id} className="w-full h-11 rounded-full bg-rose-600 text-white font-black disabled:opacity-60">
                       {busy === o.id ? "Paying…" : `Release it now · ${aed(CARS.driving.releaseFee)}`}
                     </button>
+                    <HelpButton id="car-impounded" label="How does the impound work?" className="w-full justify-center" />
                   </>
                 )}
               </Card>
@@ -231,7 +234,7 @@ export function CarsApp({ onBack, onClose }: { onBack: () => void; onClose: () =
 
           {fines.length > 0 && (
             <>
-              <h3 className="font-semibold text-slate-500 px-1 pt-2">RTA fines (30 days)</h3>
+              <h3 className="font-semibold text-slate-500 px-1 pt-2 flex items-center justify-between">RTA fines (30 days)<button onClick={() => openHelp("fines")} className="text-xs font-black text-amber-700">❓ About fines</button></h3>
               <Card>
                 {fines.map((f) => (
                   <div key={f.id} className="flex items-center gap-3 py-1">

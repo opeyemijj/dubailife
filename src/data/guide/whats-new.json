@@ -1,6 +1,15 @@
 {
   "items": [
     {
+      "id": "2026-12-01-help",
+      "date": "2026-12-01",
+      "icon": "🆘",
+      "title": "Help when you need it",
+      "text": "Arrested, car impounded, ill or broke? Me → Help shows what to do.",
+      "cta": "Open Help",
+      "href": "help:"
+    },
+    {
       "id": "2026-12-01-dune",
       "date": "2026-12-01",
       "icon": "🏜️",

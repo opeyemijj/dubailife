@@ -1,0 +1,169 @@
+{
+  "_note": "Small tips for new players (src/components/guide/Tips.tsx): one card the first time you open a screen, for players in their first `newDays` days (and anyone who turns tips back on in Me → Help). `where` is a page path (matches it and the pages under it) or \"phone:<app>\" (shown at the top of that phone app). One tip at a time, each once per device; `go` is where the button takes you (src/lib/featureGo.ts).",
+  "newDays": 21,
+  "tips": [
+    {
+      "id": "explore",
+      "where": "/explore",
+      "icon": "🗺️",
+      "title": "This is Dubai",
+      "text": "Tap any place on the map to see what's there and go. Search for anything on your phone."
+    },
+    {
+      "id": "home",
+      "where": "/home",
+      "icon": "🏠",
+      "title": "Your home",
+      "text": "Tap furniture to use it: sleep in bed, shower, cook. Invite friends over for a party."
+    },
+    {
+      "id": "play",
+      "where": "/play",
+      "icon": "🎮",
+      "title": "Games that pay",
+      "text": "Every game here pays AED when you do well. Mistakes cost money, so start easy."
+    },
+    {
+      "id": "gram",
+      "where": "/gram",
+      "icon": "📸",
+      "title": "Gram",
+      "text": "See what everyone's posting. Follow players and post your own moments."
+    },
+    {
+      "id": "wallet",
+      "where": "/wallet",
+      "icon": "💳",
+      "title": "Your wallet",
+      "text": "Your game AED lives here. Living costs come out every morning you play."
+    },
+    {
+      "id": "store",
+      "where": "/store",
+      "icon": "🛍️",
+      "title": "The Store",
+      "text": "Frames, tags and emotes for your profile, and this week's quests for AED.",
+      "cta": "Weekly quests",
+      "go": "/store?tab=quests"
+    },
+    {
+      "id": "driving",
+      "where": "/driving",
+      "icon": "🚦",
+      "title": "Get your licence",
+      "text": "Pass the eye, theory and parking tests. Driving without a licence gets you arrested."
+    },
+    {
+      "id": "cafe",
+      "where": "/cafe",
+      "icon": "☕",
+      "title": "Karak Rush",
+      "text": "Brew, bake and serve before customers walk out. Burnt food and walk-outs cost money."
+    },
+    {
+      "id": "jam",
+      "where": "/jam",
+      "icon": "🚗",
+      "title": "Traffic Jam",
+      "text": "Look at each car's arrow before you tap. A car that hits another costs you repairs."
+    },
+    {
+      "id": "match",
+      "where": "/match",
+      "icon": "💎",
+      "title": "Gold Souk Match",
+      "text": "Line up 3 or more. A swap that makes no match is wasted and costs money."
+    },
+    {
+      "id": "dice",
+      "where": "/dice",
+      "icon": "🎲",
+      "title": "Dice Board",
+      "text": "Stop the meter in the green for a perfect roll. Spend board coins in Build."
+    },
+    {
+      "id": "dune",
+      "where": "/dune",
+      "icon": "🏜️",
+      "title": "Dune Bash",
+      "text": "Ease off before the crest. In the air, keep the buggy level to land softly."
+    },
+    {
+      "id": "hotels",
+      "where": "/hotels",
+      "icon": "🏨",
+      "title": "Hotels",
+      "text": "Book a room or a suite for a night out. The price comes out of your wallet."
+    },
+    {
+      "id": "profile",
+      "where": "/profile",
+      "icon": "🙂",
+      "title": "Your profile",
+      "text": "Your visa, your league and what you've done. Friends see this page."
+    },
+    {
+      "id": "place",
+      "where": "/place",
+      "icon": "📍",
+      "title": "A place in the city",
+      "text": "See what you can do here. Anything with a price comes out of your wallet."
+    },
+    {
+      "id": "phone-home",
+      "where": "phone:home",
+      "icon": "📱",
+      "title": "Your phone",
+      "text": "Search finds anything in the game. Jobs, food, rides, the police and your car are all here."
+    },
+    {
+      "id": "phone-jobs",
+      "where": "phone:jobs",
+      "icon": "💼",
+      "title": "Jobs",
+      "text": "Apply, pass the interview and work one shift a day. Wages come every Friday."
+    },
+    {
+      "id": "phone-court",
+      "where": "phone:court",
+      "icon": "🚓",
+      "title": "Dubai Police",
+      "text": "Your cases are here. Arrested? Hire a lawyer to get out on bail and fight the case."
+    },
+    {
+      "id": "phone-cars",
+      "where": "phone:cars",
+      "icon": "🚗",
+      "title": "My Car",
+      "text": "Your licence, cars, fines and fuel. An impounded car is released from here."
+    },
+    {
+      "id": "phone-clinic",
+      "where": "phone:clinic",
+      "icon": "🩺",
+      "title": "Dubai Health",
+      "text": "Feeling ill? See a doctor here and take the treatment."
+    },
+    {
+      "id": "phone-rides",
+      "where": "phone:rides",
+      "icon": "🚕",
+      "title": "Rides",
+      "text": "No car? Book a ride or take the metro anywhere in the city."
+    },
+    {
+      "id": "phone-food",
+      "where": "phone:food",
+      "icon": "🍔",
+      "title": "Food delivery",
+      "text": "Hungry? Order here and it's brought to your door."
+    },
+    {
+      "id": "phone-hayati",
+      "where": "phone:hayati",
+      "icon": "👨‍👩‍👧",
+      "title": "Family",
+      "text": "Meet someone, date, get married and start a family with other players."
+    }
+  ]
+}

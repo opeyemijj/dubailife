@@ -40,6 +40,8 @@ import { GameInviteListener } from "@/components/games/GameInviteListener";
 import { ArcadeHost } from "@/components/arcade/ArcadeHost";
 import { MarathonBanner } from "@/components/marathon/MarathonBanner";
 import { Custody } from "@/components/cars/Custody";
+import { HelpHost } from "@/components/guide/HelpSheet";
+import { TipHost } from "@/components/guide/Tips";
 import { FineNotice } from "@/components/cars/FineNotice";
 import { DecorFirstNudge } from "@/components/home/MoveInGuide";
 import { LogoutConfirm } from "@/components/layout/LogoutConfirm";
@@ -347,6 +349,8 @@ export default function RootLayout({
           <GameInviteListener />
           <MarathonBanner />
           <Custody />
+          <HelpHost />
+          <TipHost />
           <FineNotice />
           <GoalSetup />
           <DecorFirstNudge />
