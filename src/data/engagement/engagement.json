@@ -3760,5 +3760,243 @@
         ]
       }
     }
+  },
+  "diceBoard": {
+    "_note": "Dubai Dice Board (src/components/dice3d/DiceBoard.tsx, /dice). Roll two dice round a city board of 24 tiles; what you land on gives or takes board coins (not AED). Board coins build the board's 5 landmarks, 4 stages each; every stage pays stageAed and a finished board pays boardAed (both × (1 + growth × (board − 1))) and moves you to the next city. The server rolls the dice. Rolls come back one every regenMinutes up to max; packs are bought with AED. A multiplier uses that many rolls and multiplies the tile (gains and losses). Stopping the power meter in the green (perfect) adds perfectBonusPct to gains. Tile amounts are × (1 + incomeStep × (board − 1)); build costs are costBase × (1 + landmarkStep × landmark) × stageX[stage] × costGrowth^(board − 1).",
+    "rolls": {
+      "start": 30,
+      "max": 50,
+      "regenMinutes": 6
+    },
+    "packs": [
+      {
+        "id": "r20",
+        "rolls": 20,
+        "aed": 60000
+      },
+      {
+        "id": "r60",
+        "rolls": 60,
+        "aed": 150000,
+        "tag": "Popular"
+      },
+      {
+        "id": "r200",
+        "rolls": 200,
+        "aed": 450000,
+        "tag": "Best value"
+      }
+    ],
+    "multipliers": [
+      1,
+      2,
+      3,
+      5,
+      10
+    ],
+    "perfectBonusPct": 50,
+    "incomeStep": 0.7,
+    "passGo": 150,
+    "tiles": [
+      {
+        "type": "go",
+        "name": "Start",
+        "coins": 300
+      },
+      {
+        "type": "rent",
+        "name": "Marina Walk",
+        "coins": 60
+      },
+      {
+        "type": "rent",
+        "name": "Karak café",
+        "coins": 70
+      },
+      {
+        "type": "chance",
+        "name": "Chance"
+      },
+      {
+        "type": "rent",
+        "name": "Gold shop",
+        "coins": 80
+      },
+      {
+        "type": "toll",
+        "name": "Salik toll",
+        "coins": -80
+      },
+      {
+        "type": "bonus",
+        "name": "Beach day",
+        "coins": 400
+      },
+      {
+        "type": "rent",
+        "name": "Spice stall",
+        "coins": 60
+      },
+      {
+        "type": "camera",
+        "name": "Speed camera",
+        "coins": -150
+      },
+      {
+        "type": "rent",
+        "name": "Abra ride",
+        "coins": 90
+      },
+      {
+        "type": "rent",
+        "name": "Shawarma stand",
+        "coins": 70
+      },
+      {
+        "type": "chance",
+        "name": "Chance"
+      },
+      {
+        "type": "bonus",
+        "name": "Souk day",
+        "coins": 250
+      },
+      {
+        "type": "rent",
+        "name": "Mall",
+        "coins": 100
+      },
+      {
+        "type": "toll",
+        "name": "Salik toll",
+        "coins": -80
+      },
+      {
+        "type": "rent",
+        "name": "Hotel lobby",
+        "coins": 90
+      },
+      {
+        "type": "chance",
+        "name": "Chance"
+      },
+      {
+        "type": "rent",
+        "name": "Desert safari",
+        "coins": 110
+      },
+      {
+        "type": "police",
+        "name": "Police check",
+        "coins": -250
+      },
+      {
+        "type": "rent",
+        "name": "Rooftop",
+        "coins": 100
+      },
+      {
+        "type": "rent",
+        "name": "Yacht",
+        "coins": 120
+      },
+      {
+        "type": "bonus",
+        "name": "Tips",
+        "coins": 100
+      },
+      {
+        "type": "rent",
+        "name": "Fountain show",
+        "coins": 90
+      },
+      {
+        "type": "toll",
+        "name": "Salik toll",
+        "coins": -80
+      }
+    ],
+    "chance": [
+      250,
+      120,
+      60,
+      -60,
+      -120,
+      400
+    ],
+    "costBase": 210,
+    "landmarkStep": 0.35,
+    "stageX": [
+      1,
+      1.5,
+      2.2,
+      3.2
+    ],
+    "costGrowth": 1.6,
+    "stageAed": 6000,
+    "boardAed": 120000,
+    "growth": 0.25,
+    "boards": [
+      {
+        "name": "Dubai Marina",
+        "landmarks": [
+          "Marina Tower",
+          "Yacht Club",
+          "Ain Wheel",
+          "Marina Mall",
+          "Beach Club"
+        ]
+      },
+      {
+        "name": "Downtown Dubai",
+        "landmarks": [
+          "The Tall Tower",
+          "Fountain Lake",
+          "Opera House",
+          "Mega Mall",
+          "Boulevard"
+        ]
+      },
+      {
+        "name": "Deira Creek",
+        "landmarks": [
+          "Gold Souk",
+          "Spice Souk",
+          "Dhow Wharf",
+          "Clock Tower",
+          "Abra Station"
+        ]
+      },
+      {
+        "name": "Palm Jumeirah",
+        "landmarks": [
+          "Palm Hotel",
+          "Water Park",
+          "Lagoon Villas",
+          "Monorail",
+          "Pier"
+        ]
+      },
+      {
+        "name": "Abu Dhabi Corniche",
+        "landmarks": [
+          "Grand Mosque",
+          "Corniche Beach",
+          "Louvre Dome",
+          "Heritage Village",
+          "Marina Mall"
+        ]
+      },
+      {
+        "name": "Doha Corniche",
+        "landmarks": [
+          "Souq Waqif",
+          "Museum Tower",
+          "The Pearl",
+          "Dhow Harbour",
+          "Skyline"
+        ]
+      }
+    ]
   }
 }
