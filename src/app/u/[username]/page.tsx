@@ -4,6 +4,7 @@
 // followers and friends, where they rank, and what they've been doing. Message them, add them as a friend, follow
 // them. Data: public.public_profile (nothing if either has blocked the other; where they are now is never shown).
 
+import { ProfileCity } from "@/components/engagement/ProfileCity";
 import { HomeLike } from "@/components/engagement/HomeLike";
 import { CrashButton } from "@/components/engagement/Crash";
 import { tagStyle, usePlayerStyles } from "@/lib/gems";
@@ -99,6 +100,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
           {style.title && <p className="mt-1 text-sm font-black text-amber-300">🎖️ {cosmeticName(style.title).name}</p>}
         </div>
         <div className="flex flex-wrap justify-center gap-1.5">
+          <ProfileCity id={p.id} online={p.online} />
           {p.topRank && <Link href="/top" className="rounded-full bg-amber-400/20 text-amber-200 px-2.5 py-1 text-xs font-black">🏆 #{p.topRank} top user</Link>}
           {p.richRank && p.richRank <= 10 && <Link href="/top?tab=rich" className="rounded-full bg-sky-400/20 text-sky-200 px-2.5 py-1 text-xs font-black">💎 #{p.richRank} richest</Link>}
           {stamps >= PASSPORT_SIZE && <span className="rounded-full bg-teal-400/20 text-teal-100 px-2.5 py-1 text-xs font-black">🏅 {PASSPORT.title}</span>}
