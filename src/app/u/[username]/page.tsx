@@ -4,6 +4,7 @@
 // followers and friends, where they rank, and what they've been doing. Message them, add them as a friend, follow
 // them. Data: public.public_profile (nothing if either has blocked the other; where they are now is never shown).
 
+import { CrashButton } from "@/components/engagement/Crash";
 import { tagStyle, usePlayerStyles } from "@/lib/gems";
 import { cosmeticName, frameColour } from "@/lib/seasons";
 import { use, useCallback, useEffect, useState } from "react";
@@ -112,6 +113,8 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
             <button onClick={() => void toggleFollow()} disabled={busy} className={`h-11 rounded-2xl font-black text-sm disabled:opacity-60 ${p.iFollow ? "bg-white/10" : "bg-white text-slate-950"}`}>{p.iFollow ? "Following" : "Follow"}</button>
           </div>
         )}
+        {/* Party crash (M-7): friends only, once a day; a shield blocks it. */}
+        {!p.isMe && p.friend === "friends" && <CrashButton id={p.id} username={p.username} />}
         <div className="grid grid-cols-4 gap-1 pt-1 text-center">
           {([["Friends", p.friends], ["Followers", p.followers], ["Following", p.following], ["Wins", p.wins]] as const).map(([k, v]) => (
             <div key={k}><p className="text-lg font-black tabular-nums">{v}</p><p className="text-[11px] text-white/50">{k}</p></div>

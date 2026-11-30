@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
-import { BedDouble, BookOpen, Briefcase, Flag, Flame, Gamepad2, LayoutGrid, ListChecks, MessageCircle, Mic, Target, Trophy, User, UserPlus, Wallet, X, Gem } from "lucide-react";
+import { BedDouble, BookOpen, Briefcase, Flag, Flame, Gamepad2, LayoutGrid, ListChecks, MessageCircle, Mic, Target, Trophy, User, UserPlus, Wallet, X, Gem, Coffee } from "lucide-react";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import { useCitizen } from "@/lib/citizenStore";
 import { openDiscover, toTryCount, useDiscover } from "@/lib/discover";
@@ -62,6 +62,8 @@ export function MoreSheet() {
     { id: "jobs", icon: <Briefcase className="w-5 h-5" />, label: "Jobs", tone: "bg-sky-100 text-sky-700", run: () => router.push("/jobs") },
     { id: "wallet", icon: <Wallet className="w-5 h-5" />, label: "Wallet", tone: "bg-orange-100 text-orange-700", run: () => router.push("/wallet") },
     { id: "store", icon: <Gem className="w-5 h-5" />, label: "Store", tone: "bg-fuchsia-100 text-fuchsia-700", run: () => router.push("/store") },
+    { id: "cafe", icon: <Coffee className="w-5 h-5" />, label: "Café", tone: "bg-amber-100 text-amber-800", run: () => router.push("/cafe") },
+    { id: "album", icon: <BookOpen className="w-5 h-5" />, label: "Album", tone: "bg-cyan-100 text-cyan-800", run: () => router.push("/album") },
     {
       id: "invite", icon: <UserPlus className="w-5 h-5" />, label: "Invite friends", tone: "bg-violet-100 text-violet-700",
       run: async () => {

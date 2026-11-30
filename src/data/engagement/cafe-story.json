@@ -1,0 +1,45 @@
+{
+  "_note": "The karak café's story (GH-4): scenes unlock in order with stars (their costs are engagement.json → cafe.scenes, which the server checks). Text only; nothing here is enforced.",
+  "cast": {
+    "you": { "name": "You", "icon": "🙂" },
+    "noor": { "name": "Noor", "icon": "🧕", "about": "Runs the flower stall next door. Knows everything first." },
+    "karim": { "name": "Karim", "icon": "🧔", "about": "Supercar dealer. Always in a hurry, always on the phone." },
+    "lina": { "name": "Lina", "icon": "👩‍🦱", "about": "Wedding planner. Her clients' secrets are her business." },
+    "omar": { "name": "Uncle Omar", "icon": "👴", "about": "Owned the café for 30 years. Gave you the keys." },
+    "zara": { "name": "Zara", "icon": "💃", "about": "Influencer. 2 million followers, no idea how to make karak." }
+  },
+  "chapters": [
+    {
+      "id": 1,
+      "title": "The new neighbour",
+      "scenes": [
+        { "title": "The keys", "lines": [["omar", "Thirty years I made karak here. Now it's yours. Don't let the Marina win."], ["you", "The Marina?"], ["omar", "The gossip, habibi. It eats small cafés for breakfast."]] },
+        { "title": "First customer", "lines": [["noor", "So you're the one Omar gave it to! I'm Noor, flowers, next door."], ["noor", "Tip number one: whoever sits at the window table is the story of the week."]] },
+        { "title": "The window table", "lines": [["karim", "One karak, extra saffron, and nobody saw me here. Understood?"], ["you", "Understood..."], ["noor", "(whispering) He's supposed to be in London this week."]] },
+        { "title": "A wedding on the line", "lines": [["lina", "I need forty karak flasks for Saturday. A Marina wedding."], ["lina", "If anything goes wrong, my career is over. So nothing goes wrong."]] },
+        { "title": "The supercar", "lines": [["noor", "Did you see it? A gold car parked outside at three in the morning."], ["noor", "Only one man in the Marina has that car. And he's in London."]] },
+        { "title": "Zara walks in", "lines": [["zara", "Okay, this place is SO cute. Can I film here? Two million people will see it."], ["you", "Will they buy karak?"], ["zara", "They'll buy anything I drink."]] },
+        { "title": "The viral video", "lines": [["zara", "We went viral! Half a million views overnight!"], ["noor", "And guess whose gold car is in the background of every shot?"]] },
+        { "title": "Karim panics", "lines": [["karim", "Take it down. Take the video down. Now."], ["you", "It's not my video, Karim."], ["karim", "Then you didn't see me. You never saw me."]] },
+        { "title": "Lina's secret", "lines": [["lina", "Saturday's groom. His name is on the invitations. Karim."], ["noor", "Karim?! But he told everyone he was in London!"]] },
+        { "title": "The empty chair", "lines": [["lina", "The wedding is tomorrow and the groom hasn't answered his phone in a day."], ["noor", "And someone just booked the window table for tomorrow morning. Under the name Karim."]] }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "The wedding that wasn't",
+      "scenes": [
+        { "title": "Morning of the wedding", "lines": [["you", "Window table, extra saffron. He's here."], ["karim", "I can't marry her. I can't tell her why. Help me."]] },
+        { "title": "The truth", "lines": [["karim", "The dealership is broke. The gold car isn't even mine."], ["karim", "If her family finds out, it's over. If they don't, I'm lying to her forever."]] },
+        { "title": "Noor overhears", "lines": [["noor", "I didn't hear anything. Except all of it."], ["noor", "By lunchtime, the whole Marina will know. Unless you give me a reason not to tell."]] },
+        { "title": "A deal with Noor", "lines": [["noor", "Flowers for every table in your café. Every week. And I forget what I heard."], ["you", "That's blackmail, Noor."], ["noor", "In the Marina we call it business."]] },
+        { "title": "Zara's live stream", "lines": [["zara", "Going live from the cutest café in Dubai! Who's that crying in the corner?"], ["you", "Zara, turn it off!"]] },
+        { "title": "Lina finds out", "lines": [["lina", "A live stream. Of the groom. In your café. On the wedding day."], ["lina", "Tell me everything, or I'll make sure nobody in the Marina buys karak from you again."]] },
+        { "title": "The bride's answer", "lines": [["lina", "She watched the stream. She's coming here. Now."], ["karim", "Then I'll tell her myself. No more lies."]] },
+        { "title": "Uncle Omar returns", "lines": [["omar", "I leave for one month and my café is a soap opera."], ["omar", "Good. The best cafés always are. Make the man a karak."]] },
+        { "title": "The bride", "lines": [["noor", "She's here. She's walking straight to the window table."], ["lina", "She's carrying something. Is that... the ring?"]] },
+        { "title": "To be continued", "lines": [["you", "She put the ring on the table and ordered two karaks."], ["noor", "Two? Who's the second one for?"], ["zara", "OMG. Look who just parked outside."]] }
+      ]
+    }
+  ]
+}

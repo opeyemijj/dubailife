@@ -677,6 +677,16 @@
       "look": {
         "color": "#c026d3"
       }
+    },
+    "frame:album:a1": {
+      "name": "Album Master frame",
+      "rarity": "legendary",
+      "gems": 0,
+      "availability": "reward",
+      "look": {
+        "color": "#22d3ee",
+        "shine": true
+      }
     }
   },
   "dailyLogin": {
@@ -1384,5 +1394,1310 @@
   "gifting": {
     "friendsOnly": true,
     "noteMax": 80
+  },
+  "energy": {
+    "cap": 50,
+    "overfillCap": 200,
+    "regenMinutes": 6,
+    "start": 50
+  },
+  "album": {
+    "id": "a1",
+    "name": "Dubai Life Album · Season 2",
+    "starts": "2026-11-30T00:00:00Z",
+    "ends": "2027-02-08T05:00:00Z",
+    "packSize": 4,
+    "starWeights": {
+      "1": 60,
+      "2": 25,
+      "3": 10,
+      "4": 4,
+      "5": 1
+    },
+    "goldTradeWindows": [
+      [
+        "2026-12-19T05:00:00Z",
+        "2026-12-21T19:00:00Z"
+      ],
+      [
+        "2027-01-23T05:00:00Z",
+        "2027-01-25T19:00:00Z"
+      ]
+    ],
+    "sendsPerDay": 10,
+    "packsFrom": {
+      "login": 1,
+      "weeklyQuest": 1,
+      "cafeOrdersEvery": 3,
+      "firstHelpOfDay": 1
+    },
+    "setReward": {
+      "gems": 15,
+      "aed": 20000
+    },
+    "albumReward": {
+      "gems": 200,
+      "item": "frame:album:a1"
+    },
+    "sets": [
+      {
+        "id": "landmarks",
+        "name": "Landmarks",
+        "icon": "🏙️",
+        "stickers": [
+          {
+            "id": "landmarks-1",
+            "name": "Dubai Fountain",
+            "stars": 1
+          },
+          {
+            "id": "landmarks-2",
+            "name": "Jumeirah Mosque",
+            "stars": 1
+          },
+          {
+            "id": "landmarks-3",
+            "name": "Al Fahidi wind towers",
+            "stars": 1
+          },
+          {
+            "id": "landmarks-4",
+            "name": "Dubai Frame",
+            "stars": 1
+          },
+          {
+            "id": "landmarks-5",
+            "name": "Ain Dubai",
+            "stars": 2
+          },
+          {
+            "id": "landmarks-6",
+            "name": "Atlantis The Palm",
+            "stars": 2
+          },
+          {
+            "id": "landmarks-7",
+            "name": "Museum of the Future",
+            "stars": 3
+          },
+          {
+            "id": "landmarks-8",
+            "name": "Burj Al Arab",
+            "stars": 4
+          },
+          {
+            "id": "landmarks-9",
+            "name": "Burj Khalifa",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "cars",
+        "name": "Cars",
+        "icon": "🏎️",
+        "stickers": [
+          {
+            "id": "cars-1",
+            "name": "Classic 4x4",
+            "stars": 1
+          },
+          {
+            "id": "cars-2",
+            "name": "Convertible",
+            "stars": 1
+          },
+          {
+            "id": "cars-3",
+            "name": "Dune buggy",
+            "stars": 1
+          },
+          {
+            "id": "cars-4",
+            "name": "Luxury SUV",
+            "stars": 1
+          },
+          {
+            "id": "cars-5",
+            "name": "Limousine",
+            "stars": 2
+          },
+          {
+            "id": "cars-6",
+            "name": "Rally car",
+            "stars": 2
+          },
+          {
+            "id": "cars-7",
+            "name": "Electric hypercar",
+            "stars": 3
+          },
+          {
+            "id": "cars-8",
+            "name": "Police supercar",
+            "stars": 4
+          },
+          {
+            "id": "cars-9",
+            "name": "Gold sports car",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "travel",
+        "name": "Travel",
+        "icon": "✈️",
+        "stickers": [
+          {
+            "id": "travel-1",
+            "name": "Boarding pass",
+            "stars": 1
+          },
+          {
+            "id": "travel-2",
+            "name": "Passport stamp",
+            "stars": 1
+          },
+          {
+            "id": "travel-3",
+            "name": "Window seat",
+            "stars": 1
+          },
+          {
+            "id": "travel-4",
+            "name": "Baggage belt",
+            "stars": 1
+          },
+          {
+            "id": "travel-5",
+            "name": "Duty free bag",
+            "stars": 2
+          },
+          {
+            "id": "travel-6",
+            "name": "Control tower",
+            "stars": 2
+          },
+          {
+            "id": "travel-7",
+            "name": "Airport lounge",
+            "stars": 3
+          },
+          {
+            "id": "travel-8",
+            "name": "Jumbo jet",
+            "stars": 4
+          },
+          {
+            "id": "travel-9",
+            "name": "First class suite",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "souks",
+        "name": "Souks",
+        "icon": "🧺",
+        "stickers": [
+          {
+            "id": "souks-1",
+            "name": "Spice Souk",
+            "stars": 1
+          },
+          {
+            "id": "souks-2",
+            "name": "Textile Souk",
+            "stars": 1
+          },
+          {
+            "id": "souks-3",
+            "name": "Lanterns",
+            "stars": 1
+          },
+          {
+            "id": "souks-4",
+            "name": "Saffron",
+            "stars": 1
+          },
+          {
+            "id": "souks-5",
+            "name": "Abra ride",
+            "stars": 2
+          },
+          {
+            "id": "souks-6",
+            "name": "Perfume Souk",
+            "stars": 2
+          },
+          {
+            "id": "souks-7",
+            "name": "Carpet seller",
+            "stars": 3
+          },
+          {
+            "id": "souks-8",
+            "name": "Dhow",
+            "stars": 4
+          },
+          {
+            "id": "souks-9",
+            "name": "Gold Souk",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "desert",
+        "name": "Desert",
+        "icon": "🐪",
+        "stickers": [
+          {
+            "id": "desert-1",
+            "name": "Dunes",
+            "stars": 1
+          },
+          {
+            "id": "desert-2",
+            "name": "Henna",
+            "stars": 1
+          },
+          {
+            "id": "desert-3",
+            "name": "Sandboarding",
+            "stars": 1
+          },
+          {
+            "id": "desert-4",
+            "name": "Desert camp",
+            "stars": 1
+          },
+          {
+            "id": "desert-5",
+            "name": "Camel",
+            "stars": 2
+          },
+          {
+            "id": "desert-6",
+            "name": "Desert rose",
+            "stars": 2
+          },
+          {
+            "id": "desert-7",
+            "name": "Oryx",
+            "stars": 3
+          },
+          {
+            "id": "desert-8",
+            "name": "Stargazing",
+            "stars": 4
+          },
+          {
+            "id": "desert-9",
+            "name": "Falcon",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "nights",
+        "name": "Night life",
+        "icon": "🪩",
+        "stickers": [
+          {
+            "id": "nights-1",
+            "name": "Neon sign",
+            "stars": 1
+          },
+          {
+            "id": "nights-2",
+            "name": "Mocktail",
+            "stars": 1
+          },
+          {
+            "id": "nights-3",
+            "name": "Late-night shawarma",
+            "stars": 1
+          },
+          {
+            "id": "nights-4",
+            "name": "Karaoke",
+            "stars": 1
+          },
+          {
+            "id": "nights-5",
+            "name": "Dance floor",
+            "stars": 2
+          },
+          {
+            "id": "nights-6",
+            "name": "DJ booth",
+            "stars": 2
+          },
+          {
+            "id": "nights-7",
+            "name": "Laser show",
+            "stars": 3
+          },
+          {
+            "id": "nights-8",
+            "name": "VIP table",
+            "stars": 4
+          },
+          {
+            "id": "nights-9",
+            "name": "Rooftop lounge",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "food",
+        "name": "Food",
+        "icon": "🍢",
+        "stickers": [
+          {
+            "id": "food-1",
+            "name": "Karak",
+            "stars": 1
+          },
+          {
+            "id": "food-2",
+            "name": "Dates",
+            "stars": 1
+          },
+          {
+            "id": "food-3",
+            "name": "Manakish",
+            "stars": 1
+          },
+          {
+            "id": "food-4",
+            "name": "Shawarma",
+            "stars": 1
+          },
+          {
+            "id": "food-5",
+            "name": "Luqaimat",
+            "stars": 2
+          },
+          {
+            "id": "food-6",
+            "name": "Biryani",
+            "stars": 2
+          },
+          {
+            "id": "food-7",
+            "name": "Machboos",
+            "stars": 3
+          },
+          {
+            "id": "food-8",
+            "name": "Kunafa",
+            "stars": 4
+          },
+          {
+            "id": "food-9",
+            "name": "Camel milk ice cream",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "family",
+        "name": "Families",
+        "icon": "👨‍👩‍👧",
+        "stickers": [
+          {
+            "id": "family-1",
+            "name": "School run",
+            "stars": 1
+          },
+          {
+            "id": "family-2",
+            "name": "Family picnic",
+            "stars": 1
+          },
+          {
+            "id": "family-3",
+            "name": "Family car",
+            "stars": 1
+          },
+          {
+            "id": "family-4",
+            "name": "Birthday cake",
+            "stars": 1
+          },
+          {
+            "id": "family-5",
+            "name": "Eid gifts",
+            "stars": 2
+          },
+          {
+            "id": "family-6",
+            "name": "Grandma's majlis",
+            "stars": 2
+          },
+          {
+            "id": "family-7",
+            "name": "New baby",
+            "stars": 3
+          },
+          {
+            "id": "family-8",
+            "name": "Twins",
+            "stars": 4
+          },
+          {
+            "id": "family-9",
+            "name": "Wedding",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "beach",
+        "name": "Beach",
+        "icon": "🏖️",
+        "stickers": [
+          {
+            "id": "beach-1",
+            "name": "Seashell",
+            "stars": 1
+          },
+          {
+            "id": "beach-2",
+            "name": "Sandcastle",
+            "stars": 1
+          },
+          {
+            "id": "beach-3",
+            "name": "Paddle board",
+            "stars": 1
+          },
+          {
+            "id": "beach-4",
+            "name": "Lifeguard tower",
+            "stars": 1
+          },
+          {
+            "id": "beach-5",
+            "name": "Kite Beach",
+            "stars": 2
+          },
+          {
+            "id": "beach-6",
+            "name": "Jet ski",
+            "stars": 2
+          },
+          {
+            "id": "beach-7",
+            "name": "Beach club",
+            "stars": 3
+          },
+          {
+            "id": "beach-8",
+            "name": "JBR beach",
+            "stars": 4
+          },
+          {
+            "id": "beach-9",
+            "name": "Sunset",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "festival",
+        "name": "Shopping Festival",
+        "icon": "🛍️",
+        "stickers": [
+          {
+            "id": "festival-1",
+            "name": "Shopping bags",
+            "stars": 1
+          },
+          {
+            "id": "festival-2",
+            "name": "Sale sign",
+            "stars": 1
+          },
+          {
+            "id": "festival-3",
+            "name": "Gift wrap",
+            "stars": 1
+          },
+          {
+            "id": "festival-4",
+            "name": "Sneakers",
+            "stars": 1
+          },
+          {
+            "id": "festival-5",
+            "name": "Perfume",
+            "stars": 2
+          },
+          {
+            "id": "festival-6",
+            "name": "Mall fountain",
+            "stars": 2
+          },
+          {
+            "id": "festival-7",
+            "name": "Festival lights",
+            "stars": 3
+          },
+          {
+            "id": "festival-8",
+            "name": "Designer bag",
+            "stars": 4
+          },
+          {
+            "id": "festival-9",
+            "name": "Gold necklace",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "sports",
+        "name": "Sports",
+        "icon": "⚽",
+        "stickers": [
+          {
+            "id": "sports-1",
+            "name": "Gym",
+            "stars": 1
+          },
+          {
+            "id": "sports-2",
+            "name": "Padel",
+            "stars": 1
+          },
+          {
+            "id": "sports-3",
+            "name": "Football",
+            "stars": 1
+          },
+          {
+            "id": "sports-4",
+            "name": "Cricket",
+            "stars": 1
+          },
+          {
+            "id": "sports-5",
+            "name": "Golf",
+            "stars": 2
+          },
+          {
+            "id": "sports-6",
+            "name": "Marathon",
+            "stars": 2
+          },
+          {
+            "id": "sports-7",
+            "name": "Boxing",
+            "stars": 3
+          },
+          {
+            "id": "sports-8",
+            "name": "Horse racing",
+            "stars": 4
+          },
+          {
+            "id": "sports-9",
+            "name": "Camel racing",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "abudhabi",
+        "name": "Abu Dhabi",
+        "icon": "🕌",
+        "stickers": [
+          {
+            "id": "abudhabi-1",
+            "name": "Corniche",
+            "stars": 1
+          },
+          {
+            "id": "abudhabi-2",
+            "name": "Mangroves",
+            "stars": 1
+          },
+          {
+            "id": "abudhabi-3",
+            "name": "Saadiyat beach",
+            "stars": 1
+          },
+          {
+            "id": "abudhabi-4",
+            "name": "Theme park",
+            "stars": 1
+          },
+          {
+            "id": "abudhabi-5",
+            "name": "Falcon hospital",
+            "stars": 2
+          },
+          {
+            "id": "abudhabi-6",
+            "name": "Yas track",
+            "stars": 2
+          },
+          {
+            "id": "abudhabi-7",
+            "name": "Qasr Al Watan",
+            "stars": 3
+          },
+          {
+            "id": "abudhabi-8",
+            "name": "Louvre dome",
+            "stars": 4
+          },
+          {
+            "id": "abudhabi-9",
+            "name": "Grand Mosque",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "doha",
+        "name": "Doha",
+        "icon": "🇶🇦",
+        "stickers": [
+          {
+            "id": "doha-1",
+            "name": "Corniche walk",
+            "stars": 1
+          },
+          {
+            "id": "doha-2",
+            "name": "Dhow harbour",
+            "stars": 1
+          },
+          {
+            "id": "doha-3",
+            "name": "Katara",
+            "stars": 1
+          },
+          {
+            "id": "doha-4",
+            "name": "Stadium",
+            "stars": 1
+          },
+          {
+            "id": "doha-5",
+            "name": "Desert sea",
+            "stars": 2
+          },
+          {
+            "id": "doha-6",
+            "name": "The Pearl",
+            "stars": 2
+          },
+          {
+            "id": "doha-7",
+            "name": "Doha skyline",
+            "stars": 3
+          },
+          {
+            "id": "doha-8",
+            "name": "Souq Waqif",
+            "stars": 4
+          },
+          {
+            "id": "doha-9",
+            "name": "Museum of Islamic Art",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "homes",
+        "name": "Homes",
+        "icon": "🏡",
+        "stickers": [
+          {
+            "id": "homes-1",
+            "name": "House keys",
+            "stars": 1
+          },
+          {
+            "id": "homes-2",
+            "name": "Studio flat",
+            "stars": 1
+          },
+          {
+            "id": "homes-3",
+            "name": "Balcony view",
+            "stars": 1
+          },
+          {
+            "id": "homes-4",
+            "name": "Majlis",
+            "stars": 1
+          },
+          {
+            "id": "homes-5",
+            "name": "Smart home",
+            "stars": 2
+          },
+          {
+            "id": "homes-6",
+            "name": "Pool",
+            "stars": 2
+          },
+          {
+            "id": "homes-7",
+            "name": "Villa",
+            "stars": 3
+          },
+          {
+            "id": "homes-8",
+            "name": "Penthouse",
+            "stars": 4
+          },
+          {
+            "id": "homes-9",
+            "name": "Mansion",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "careers",
+        "name": "Careers",
+        "icon": "💼",
+        "stickers": [
+          {
+            "id": "careers-1",
+            "name": "Barista",
+            "stars": 1
+          },
+          {
+            "id": "careers-2",
+            "name": "Office tower",
+            "stars": 1
+          },
+          {
+            "id": "careers-3",
+            "name": "Chef",
+            "stars": 1
+          },
+          {
+            "id": "careers-4",
+            "name": "Real estate agent",
+            "stars": 1
+          },
+          {
+            "id": "careers-5",
+            "name": "Doctor",
+            "stars": 2
+          },
+          {
+            "id": "careers-6",
+            "name": "Lawyer",
+            "stars": 2
+          },
+          {
+            "id": "careers-7",
+            "name": "Tech startup",
+            "stars": 3
+          },
+          {
+            "id": "careers-8",
+            "name": "Pilot",
+            "stars": 4
+          },
+          {
+            "id": "careers-9",
+            "name": "Influencer",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "learning",
+        "name": "Learning",
+        "icon": "🎓",
+        "stickers": [
+          {
+            "id": "learning-1",
+            "name": "Book",
+            "stars": 1
+          },
+          {
+            "id": "learning-2",
+            "name": "Library",
+            "stars": 1
+          },
+          {
+            "id": "learning-3",
+            "name": "Arabic lesson",
+            "stars": 1
+          },
+          {
+            "id": "learning-4",
+            "name": "Coding class",
+            "stars": 1
+          },
+          {
+            "id": "learning-5",
+            "name": "Science lab",
+            "stars": 2
+          },
+          {
+            "id": "learning-6",
+            "name": "Driving licence",
+            "stars": 2
+          },
+          {
+            "id": "learning-7",
+            "name": "Diploma",
+            "stars": 3
+          },
+          {
+            "id": "learning-8",
+            "name": "Graduation cap",
+            "stars": 4
+          },
+          {
+            "id": "learning-9",
+            "name": "Scholarship",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "love",
+        "name": "Love",
+        "icon": "💞",
+        "stickers": [
+          {
+            "id": "love-1",
+            "name": "Roses",
+            "stars": 1
+          },
+          {
+            "id": "love-2",
+            "name": "Love letter",
+            "stars": 1
+          },
+          {
+            "id": "love-3",
+            "name": "First date",
+            "stars": 1
+          },
+          {
+            "id": "love-4",
+            "name": "Dinner for two",
+            "stars": 1
+          },
+          {
+            "id": "love-5",
+            "name": "Dance",
+            "stars": 2
+          },
+          {
+            "id": "love-6",
+            "name": "Engagement party",
+            "stars": 2
+          },
+          {
+            "id": "love-7",
+            "name": "Proposal ring",
+            "stars": 3
+          },
+          {
+            "id": "love-8",
+            "name": "Honeymoon",
+            "stars": 4
+          },
+          {
+            "id": "love-9",
+            "name": "Anniversary",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "money",
+        "name": "Money",
+        "icon": "💰",
+        "stickers": [
+          {
+            "id": "money-1",
+            "name": "Wallet",
+            "stars": 1
+          },
+          {
+            "id": "money-2",
+            "name": "Bank card",
+            "stars": 1
+          },
+          {
+            "id": "money-3",
+            "name": "Savings jar",
+            "stars": 1
+          },
+          {
+            "id": "money-4",
+            "name": "Payday",
+            "stars": 1
+          },
+          {
+            "id": "money-5",
+            "name": "Piggy bank",
+            "stars": 2
+          },
+          {
+            "id": "money-6",
+            "name": "Stock chart",
+            "stars": 2
+          },
+          {
+            "id": "money-7",
+            "name": "Cash drop",
+            "stars": 3
+          },
+          {
+            "id": "money-8",
+            "name": "Gold bar",
+            "stars": 4
+          },
+          {
+            "id": "money-9",
+            "name": "Diamond",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "seasons",
+        "name": "Seasons",
+        "icon": "🌙",
+        "stickers": [
+          {
+            "id": "seasons-1",
+            "name": "Fog morning",
+            "stars": 1
+          },
+          {
+            "id": "seasons-2",
+            "name": "Rain day",
+            "stars": 1
+          },
+          {
+            "id": "seasons-3",
+            "name": "Winter breeze",
+            "stars": 1
+          },
+          {
+            "id": "seasons-4",
+            "name": "Summer heat",
+            "stars": 1
+          },
+          {
+            "id": "seasons-5",
+            "name": "Diwali lights",
+            "stars": 2
+          },
+          {
+            "id": "seasons-6",
+            "name": "Ramadan lantern",
+            "stars": 2
+          },
+          {
+            "id": "seasons-7",
+            "name": "Eid moon",
+            "stars": 3
+          },
+          {
+            "id": "seasons-8",
+            "name": "National Day flag",
+            "stars": 4
+          },
+          {
+            "id": "seasons-9",
+            "name": "New Year fireworks",
+            "stars": 5
+          }
+        ]
+      },
+      {
+        "id": "legends",
+        "name": "Legends",
+        "icon": "👑",
+        "stickers": [
+          {
+            "id": "legends-1",
+            "name": "City star",
+            "stars": 1
+          },
+          {
+            "id": "legends-2",
+            "name": "Party legend",
+            "stars": 1
+          },
+          {
+            "id": "legends-3",
+            "name": "Big giver",
+            "stars": 1
+          },
+          {
+            "id": "legends-4",
+            "name": "Marathon medal",
+            "stars": 1
+          },
+          {
+            "id": "legends-5",
+            "name": "Champion belt",
+            "stars": 2
+          },
+          {
+            "id": "legends-6",
+            "name": "Richest trophy",
+            "stars": 2
+          },
+          {
+            "id": "legends-7",
+            "name": "Top user crown",
+            "stars": 3
+          },
+          {
+            "id": "legends-8",
+            "name": "Golden visa",
+            "stars": 4
+          },
+          {
+            "id": "legends-9",
+            "name": "Dubai Life legend",
+            "stars": 5
+          }
+        ]
+      }
+    ]
+  },
+  "help": {
+    "energyPerHelp": 5,
+    "helpsPerRequest": 3,
+    "requestEveryHours": 8,
+    "helperGems": 2,
+    "helperDailyCap": 5
+  },
+  "crash": {
+    "pctOfCash": 2,
+    "maxAed": 20000,
+    "perTargetPerDay": 1,
+    "receivedPerDay": 3,
+    "shieldCap": 3,
+    "shieldEveryHours": 24,
+    "friendsOnly": true
+  },
+  "cafe": {
+    "board": {
+      "cols": 7,
+      "rows": 9
+    },
+    "chains": {
+      "drinks": {
+        "name": "Drinks",
+        "generator": "Tea kettle",
+        "items": [
+          "Tea leaves",
+          "Cup of tea",
+          "Karak",
+          "Saffron karak",
+          "Karak flask",
+          "Karak tray",
+          "Tea set",
+          "Golden tea service"
+        ],
+        "icons": [
+          "🌿",
+          "🍵",
+          "☕",
+          "🧡",
+          "🫖",
+          "🍶",
+          "🫖✨",
+          "🏆"
+        ]
+      },
+      "bakery": {
+        "name": "Bakery",
+        "generator": "Oven",
+        "items": [
+          "Flour",
+          "Dough",
+          "Khubz",
+          "Manakish",
+          "Cheese manakish",
+          "Zaatar platter",
+          "Bakery basket",
+          "Festival bread tower"
+        ],
+        "icons": [
+          "🌾",
+          "🥣",
+          "🫓",
+          "🍕",
+          "🧀",
+          "🍽️",
+          "🧺",
+          "🗼"
+        ]
+      },
+      "sweets": {
+        "name": "Sweets",
+        "generator": "Sweet stand",
+        "items": [
+          "Dates",
+          "Date pair",
+          "Luqaimat",
+          "Kunafa slice",
+          "Kunafa tray",
+          "Baklava box",
+          "Sweets platter",
+          "Royal sweets tower"
+        ],
+        "icons": [
+          "🌴",
+          "🟤",
+          "🍩",
+          "🍰",
+          "🥮",
+          "🎁",
+          "🍬",
+          "👑"
+        ]
+      }
+    },
+    "generatorCharges": 12,
+    "rechargeMinutes": 30,
+    "skipGemsPer10Min": 1,
+    "freeSlots": 6,
+    "maxSlots": 12,
+    "slotGems": 30,
+    "orderAedPerTap": 800,
+    "orderStarsByLevel": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3
+    ],
+    "energyCheckPct": 80,
+    "piggy": {
+      "gemsPerOrder": 2,
+      "cap": 300,
+      "priceAed": 9.99,
+      "minToBreak": 60
+    },
+    "bubble": {
+      "gemsPerLevel": 5,
+      "fromLevel": 4
+    },
+    "scenes": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      2,
+      3,
+      1,
+      1,
+      2,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3
+    ],
+    "renovation": [
+      {
+        "id": "floor",
+        "name": "Floor",
+        "cost": 2,
+        "options": [
+          "Sandstone tiles",
+          "Marble",
+          "Patterned mosaic"
+        ]
+      },
+      {
+        "id": "counter",
+        "name": "Counter",
+        "cost": 2,
+        "options": [
+          "Wooden counter",
+          "Brass counter",
+          "Turquoise tiles"
+        ]
+      },
+      {
+        "id": "lights",
+        "name": "Lights",
+        "cost": 3,
+        "options": [
+          "Lanterns",
+          "Neon sign",
+          "Crystal chandelier"
+        ]
+      },
+      {
+        "id": "seating",
+        "name": "Seating",
+        "cost": 3,
+        "options": [
+          "Floor cushions",
+          "Cafe stools",
+          "Velvet sofas"
+        ]
+      },
+      {
+        "id": "sign",
+        "name": "Sign",
+        "cost": 3,
+        "options": [
+          "Hand-painted sign",
+          "Gold letters",
+          "Neon script"
+        ]
+      },
+      {
+        "id": "plants",
+        "name": "Plants",
+        "cost": 2,
+        "options": [
+          "Date palms",
+          "Jasmine",
+          "Desert succulents"
+        ]
+      },
+      {
+        "id": "terrace",
+        "name": "Terrace",
+        "cost": 4,
+        "options": [
+          "Creek view deck",
+          "Rooftop terrace",
+          "Garden courtyard"
+        ]
+      }
+    ]
   }
 }
