@@ -10,6 +10,7 @@ import { useCitizen } from "@/lib/citizenStore";
 import { recentSnaps, type Snap } from "@/lib/snap";
 import { createPost, SOCIAL_RULES, uploadSnap } from "@/lib/social";
 import { gameAudio } from "@/utils/gameAudio";
+import { ModalPortal } from "@/components/ui/modal-portal";
 
 export function PostComposer({ snap: first, onClose, onPosted }: { snap: Snap | null; onClose: () => void; onPosted?: (id: number) => void }) {
   const { citizen } = useCitizen();
@@ -42,6 +43,8 @@ export function PostComposer({ snap: first, onClose, onPosted }: { snap: Snap | 
   };
 
   return (
+    // In a portal on <body>: opened from a button in a slim side column (home, venues, races), it was squeezed to a line.
+    <ModalPortal>
     <div className="fixed inset-0 z-[260] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="New post">
       <div className="absolute inset-0 bg-slate-950/70" onClick={onClose} aria-hidden />
       <div className="relative w-full sm:max-w-md bg-white text-slate-900 rounded-t-[28px] sm:rounded-[28px] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 max-h-[92dvh] overflow-y-auto">
@@ -85,5 +88,6 @@ export function PostComposer({ snap: first, onClose, onPosted }: { snap: Snap | 
         <p className="text-[11px] text-slate-400 text-center">Everyone in the City can see it. No links or phone numbers.</p>
       </div>
     </div>
+    </ModalPortal>
   );
 }

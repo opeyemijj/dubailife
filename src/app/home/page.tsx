@@ -4,7 +4,6 @@ import { MoveStick } from "@/components/street/StreetWorld";
 import { isDirty } from "@/components/avatar/Flies";
 import { askLogout } from "@/components/layout/LogoutConfirm";
 import { DecoratorSheet, DecoratorStatus } from "@/components/home/Decorator";
-import { HomeActions } from "@/components/home/HomeActions";
 import { useCleanScreen } from "@/lib/cleanScreen";
 import { usePhoneButtonHere } from "@/lib/phoneButtons";
 import { MoveInGuide } from "@/components/home/MoveInGuide";
@@ -2407,12 +2406,7 @@ export default function HomePage() {
         </div>
       )}
 
-      {citizen &&
-        !decorFirst &&
-        !party &&
-        !cleanScreen &&
-        !placing &&
-        !decorating && <HomeActions onShop={openShop} />}
+      {/* No "What do you want to do today?" sheet at home: the owner asked for it gone (2026-11-30). */}
       {decorFirst &&
         topPending === false &&
         !cleanScreen &&
