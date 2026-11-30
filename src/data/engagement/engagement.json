@@ -3499,5 +3499,66 @@
         "label": "Peace"
       }
     ]
+  },
+  "soukGame": {
+    "_note": "The walkable 3D Souk (src/components/souk3d/SoukWalk.tsx, /souk). Players walk a market alley: player listings sit on the stalls; three merchants (game characters, labelled as merchants) each sell one Store item a day that you do not own yet, picked from pool availabilities and their kinds. Haggling (souk_haggle_*): they ask askMarkup x the Store price and will secretly go as low as floorMin..floorMax x it. An offer at or above their counter is a deal; within closeEnoughPct of it they accept; at or above their floor they come down by give of the gap; below floor is too low (1 patience); below lowballPct% of the floor is an insult (2 patience, their price goes up raisePct%). Out of patience, they walk off till tomorrow. One haggle per merchant a day. lamps: hidden lamps in the alley each day, aed each.",
+    "askMarkup": 1.15,
+    "floorMin": 0.6,
+    "floorMax": 0.8,
+    "closeEnoughPct": 3,
+    "lowballPct": 80,
+    "raisePct": 5,
+    "pool": [
+      "always",
+      "rotation"
+    ],
+    "merchants": [
+      {
+        "id": "saif",
+        "name": "Abu Saif",
+        "trade": "Gold, frames and name tags",
+        "kinds": [
+          "frame",
+          "tag"
+        ],
+        "patience": 4,
+        "give": 0.45,
+        "look": "Male_Adult_21"
+      },
+      {
+        "id": "mariam",
+        "name": "Umm Mariam",
+        "trade": "Spices, titles and emotes",
+        "kinds": [
+          "title",
+          "emote"
+        ],
+        "patience": 3,
+        "give": 0.35,
+        "look": "Female_Adult_06"
+      },
+      {
+        "id": "rashid",
+        "name": "Rashid",
+        "trade": "Car paints and carpets",
+        "kinds": [
+          "paint",
+          "tag",
+          "frame"
+        ],
+        "patience": 5,
+        "give": 0.5,
+        "look": "Male_Adult_19"
+      }
+    ],
+    "lamps": {
+      "count": 3,
+      "aed": 25000
+    },
+    "names": {
+      "dubai": "Gold Souk",
+      "abu-dhabi": "Abu Dhabi Souk",
+      "doha": "Souq Waqif"
+    }
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
-// The Souk (engagement Phase 5, R-4, R-9): players resell store items, limited drops and player designs to each other for
+// The Souk (engagement Phase 5, R-4, R-9). It opens as a market you walk through (src/components/souk3d/SoukWalk.tsx:
+// player stalls, merchants to haggle with, hidden lamps); this list view is one tap away. Players resell store items, limited drops and player designs to each other for
 // Gems (the game keeps a 30% fee), and swap items with friends. An item must be yours for 24 hours before it can change
 // hands; rewards and pass items never do. Gems are virtual and can't be cashed out (G-4).
 
@@ -13,6 +14,8 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { RARITY, itemById, loadFriends, type Friend } from "@/lib/gems";
 import { MARKET, answerTrade, buyListing, cancelListing, friendTradeables, listForSale, loadSouk, offerTrade, type Souk } from "@/lib/playloops";
 import { gameAudio } from "@/utils/gameAudio";
+import { supabase } from "@/lib/supabase/client";
+import { SoukWalk, type SoukWorld } from "@/components/souk3d/SoukWalk";
 
 type Tab = "buy" | "sell" | "trade";
 const nameOf = (id: string, serial?: number | null) => `${itemById(id)?.name ?? id}${serial ? ` #${serial}` : ""}`;
@@ -22,13 +25,20 @@ export default function SoukPage() {
   const { citizen } = useRequireCitizen();
   const [s, setS] = useState<Souk | null>(null);
   const [tab, setTab] = useState<Tab>("buy");
+  const [view, setView] = useState<"walk" | "list">("walk");
+  const [world, setWorld] = useState<SoukWorld | null>(null);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const say = (ok: boolean, text: string) => setNote({ ok, text });
-  const load = useCallback(async () => setS((await loadSouk()).data), []);
+  const load = useCallback(async () => {
+    const [a, b] = await Promise.all([loadSouk(), supabase().rpc("souk_world")]);
+    setS(a.data);
+    if (b.data) setWorld(b.data as SoukWorld); else if (b.error) setView("list");
+  }, []);
   useEffect(() => { if (citizen?.id) { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); } }, [citizen?.id, load]);
   useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 3500); return () => clearTimeout(t); }, [note]);
   const act = async (p: Promise<{ error: string | null }>, ok: string) => { const r = await p; if (r.error) say(false, r.error); else { gameAudio.playCoinSound(); say(true, ok); void load(); } };
 
+  if (view === "walk" && s && world) return <SoukWalk souk={s} world={world} onList={() => setView("list")} onSell={() => { setTab("sell"); setView("list"); }} onReload={() => void load()} />;
   return (
     <main className="relative min-h-[100dvh] bg-zinc-950 text-white pb-28">
       <div className="absolute top-0 inset-x-0 h-64 bg-gradient-to-b from-amber-500/20 to-transparent pointer-events-none" />
@@ -36,6 +46,7 @@ export default function SoukPage() {
         <header className="flex items-center gap-2">
           <Link href="/store" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back to the Store"><ArrowLeft className="w-4 h-4" /></Link>
           <div className="flex-1"><h1 className="text-xl font-black leading-tight">The Souk</h1><p className="text-[11px] text-white/50">Buy and sell with other players, for game money</p></div>
+          {world && <button onClick={() => setView("walk")} className="h-10 px-3 rounded-full bg-amber-400 text-zinc-950 text-xs font-black">🚶 Walk in</button>}
         </header>
         <nav className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white/5">
           {([["buy", "Buy"], ["sell", "Sell"], ["trade", "Trade"]] as const).map(([id, label]) => (
