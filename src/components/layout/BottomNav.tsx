@@ -21,6 +21,7 @@ import { useCityMapPath } from "@/lib/city/presence";
 import { leftToEarn, millions, openBigMissions, useBigMissions } from "@/lib/bigMissions";
 import { DRAW, drawOpen, isReturning, openDraw, useDraw } from "@/lib/draw";
 import { goalSlot, RailButton } from "@/components/layout/mapRail";
+import { openPlay, useUnplayed } from "@/components/engagement/PlaySheet";
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -155,6 +156,7 @@ function MapRail() {
   const alert = useServiceAlert();
   const pulse = useCityPulse();
   const [pulseOpen, setPulseOpen] = useState(false);
+  const unplayed = useUnplayed();
   const visa = life && life.visaTier !== "GOLDEN" ? visaInfo(life.visaTier) : null;
   const items: { key: string; icon: string; badge: string; label: string; tone?: string; alert?: boolean; go: () => void }[] = [];
   // Big Missions first: invite friends on WhatsApp for the biggest rewards in the game.
@@ -164,6 +166,8 @@ function MapRail() {
   const draw = useDraw(citizen && isReturning(citizen.createdAt) ? citizen.id : null);
   if (citizen && draw && drawOpen()) items.push({ key: "draw", icon: "🎟️", badge: `${draw.joined % DRAW.target}/${DRAW.target}`, label: `${DRAW.title}: invite ${DRAW.target} friends, win AED ${DRAW.prizeAed.toLocaleString()} real money`, tone: "bg-gradient-to-br from-emerald-400 to-green-600 text-white", alert: true, go: openDraw });
   if (citizen && big && bigLeft > 0) items.push({ key: "big", icon: "💰", badge: millions(bigLeft).replace("AED ", ""), label: `Big Missions: earn ${millions(bigLeft)}`, tone: "bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950", alert: true, go: openBigMissions });
+  // Play: every game, always there (NEW count until you've opened them).
+  if (citizen) items.push({ key: "play", icon: "🎮", badge: unplayed > 0 ? `${unplayed}` : "", label: unplayed > 0 ? `Play: ${unplayed} new 3D games` : "Play: all the games", tone: "bg-gradient-to-br from-violet-500 to-pink-600 text-white", alert: unplayed > 0, go: openPlay });
   if (missions && !missions.box.claimed) {
     const done = missions.missions.filter((m) => m.done).length;
     items.push({ key: "vault", icon: "🎁", badge: done >= 3 ? "!" : `${done}/3`, label: done >= 3 ? "Daily Vault: unlock it" : `Daily Vault: ${done} of 3 missions`, tone: "bg-slate-900 text-white", alert: done >= 3, go: () => openLife("goals") });

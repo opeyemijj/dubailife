@@ -375,7 +375,7 @@ function QuestsTab({ now, say }: { now: number; say: (ok: boolean, t: string) =>
               {x.claimed ? <span className="text-xs font-black text-emerald-300">Done ✓</span>
                 : x.done ? <button onClick={async () => { const e = await claimWeeklyQuest(x.id); if (e) say(false, e); else { gameAudio.playCoinSound(); say(true, `+${money(x.gems)}`); void load(); } }}
                     className="h-9 px-3 rounded-full bg-amber-400 text-zinc-950 text-xs font-black animate-pulse">Collect</button>
-                : <span className="text-xs font-black tabular-nums text-white/60">{x.count}/{x.target}</span>}
+                : <span className="flex items-center gap-2"><span className="text-xs font-black tabular-nums text-white/60">{x.count}/{x.target}</span>{(info as { href?: string } | undefined)?.href && <Link href={(info as { href: string }).href} className="h-8 px-3 rounded-full bg-white/15 text-xs font-black flex items-center">Go ▶</Link>}</span>}
             </div>
             {!x.claimed && <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-amber-400 rounded-full" style={{ width: `${(x.count / x.target) * 100}%` }} /></div>}
           </div>

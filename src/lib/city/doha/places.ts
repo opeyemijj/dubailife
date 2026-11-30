@@ -357,7 +357,7 @@ export const DQ_PLACES: Place[] = [
   {
     id: "dq-gold-souq", name: "Gold Souq", kind: "mall",
     blurb: "Lanes of gold shops: 22-carat chains, bangles and bridal sets.",
-    venues: [venue("Gold Souq", "Jewellery & gold", "jewellery"), venue("Pearl Merchants", "Natural Gulf pearls", "jewellery")],
+    venues: [venue("Gold Souq", "Jewellery & gold", "jewellery", { activities: [{ id: "player-souk", label: "Walk the Souk: player stalls & haggling merchants", icon: "🕌", href: "/souk", desc: "The 3D market: buy from other players' stalls, haggle with the merchants, find the hidden lamps." }] }), venue("Pearl Merchants", "Natural Gulf pearls", "jewellery")],
   },
   single("dq-souq-hotel", "Souq Waqif Boutique Hotels", "hotel", venue("Souq Waqif Boutique Hotels", "Heritage hotel & suites", "hotel", {
     palette: PALETTES.oud, blurb: "Rooms in the old souq's restored houses, with courtyards and wooden doors.",
@@ -365,7 +365,7 @@ export const DQ_PLACES: Place[] = [
   {
     id: "dq-souq-dining", name: "Souq Waqif Restaurants", kind: "food-hall",
     blurb: "Qatari, Persian, Moroccan and Yemeni kitchens along the souq's main lane.",
-    venues: [venue("Souq Machboos", "Qatari", "restaurant"), venue("Persian Kebab House", "Persian", "restaurant"), venue("Moroccan Riad", "Moroccan", "restaurant"), venue("Souq Luqaimat", "Sweets & karak", "cafe")],
+    venues: [venue("Souq Machboos", "Qatari", "restaurant"), venue("Persian Kebab House", "Persian", "restaurant"), venue("Moroccan Riad", "Moroccan", "restaurant"), venue("Souq Luqaimat", "Sweets & karak", "cafe", { activities: [{ id: "karak-rush", label: "Karak Rush: run the café (3D game)", icon: "☕", href: "/cafe?play=1", desc: "Brew, bake and serve before customers run out of patience. Pays AED." }] })],
   },
   single("dq-mandarin-msheireb", "Mandarin Oriental Doha", "hotel", venue("Mandarin Oriental Doha", "Hotel & suites", "hotel", { palette: PALETTES.luxury, blurb: "In the heart of Msheireb, with a rooftop pool over the old town." })),
 

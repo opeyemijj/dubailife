@@ -8,6 +8,10 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
+import { openPlay, markPlaySeen, usePlaySeen, useUnplayed } from "@/components/engagement/PlaySheet";
+import ENG from "@/data/engagement/engagement.json";
+/** The Sky Show tile stays until the New Year event closes (checked when the app loads). */
+const SKY_ON = typeof window === "undefined" || Date.now() < Date.parse(ENG.newYear.closes);
 import { BedDouble, BookOpen, Briefcase, Flag, Gamepad2, LayoutGrid, ListChecks, MessageCircle, Mic, Target, Trophy, User, UserPlus, Wallet, X, ShoppingBag, Coffee, Shield, Store, Landmark, Camera, Sparkles } from "lucide-react";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import { useCitizen } from "@/lib/citizenStore";
@@ -37,6 +41,8 @@ export function MoreSheet() {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const count = useMoreBadge();
+  const seen = usePlaySeen();
+  const unplayed = useUnplayed();
   useScreenBusy(open);
   useEffect(() => {
     const show = () => { setNote(null); setOpen(true); };
@@ -45,6 +51,14 @@ export function MoreSheet() {
   }, []);
   if (!open || !citizen?.id) return null;
   const go = (fn: () => void) => { gameAudio.playClickSound(); setOpen(false); fn(); };
+  // The games first, in their own row, tagged NEW until you've opened each one.
+  const games: { id: string; icon: React.ReactNode; label: string; tone: string; run: () => void }[] = [
+    { id: "karak", icon: <Coffee className="w-5 h-5" />, label: "Karak Café", tone: "bg-amber-100 text-amber-800", run: () => router.push("/cafe") },
+    { id: "burj", icon: <Landmark className="w-5 h-5" />, label: "Build the Burj", tone: "bg-sky-100 text-sky-800", run: () => router.push("/landmarks") },
+    { id: "souk", icon: <Store className="w-5 h-5" />, label: "Souk & haggle", tone: "bg-yellow-100 text-yellow-800", run: () => router.push("/souk") },
+    ...(SKY_ON ? [{ id: "sky", icon: <Sparkles className="w-5 h-5" />, label: "Sky Show", tone: "bg-violet-100 text-violet-800", run: () => router.push("/newyear") }] : []),
+    { id: "arcade", icon: <Gamepad2 className="w-5 h-5" />, label: "Arcade", tone: "bg-green-100 text-green-700", run: () => openPhone("games") },
+  ];
   const items: { id: string; icon: React.ReactNode; label: string; badge?: number; tone: string; run: () => void }[] = [
     { id: "me", icon: <User className="w-5 h-5" />, label: "Me", tone: "bg-slate-100 text-slate-700", run: () => openLife("profile") },
     { id: "chat", icon: <MessageCircle className="w-5 h-5" />, label: "Available to chat", tone: "bg-emerald-100 text-emerald-700", run: () => router.push("/top?tab=online") },
@@ -53,7 +67,6 @@ export function MoreSheet() {
     { id: "top", icon: <Trophy className="w-5 h-5" />, label: "Top users", tone: "bg-amber-100 text-amber-700", run: () => router.push("/top") },
     { id: "city", icon: <Camera className="w-5 h-5" />, label: "Gram", tone: "bg-fuchsia-100 text-fuchsia-700", run: () => router.push("/gram") },
     { id: "spaces", icon: <Mic className="w-5 h-5" />, label: "Spaces", tone: "bg-purple-100 text-purple-700", run: () => openPhone("spaces") },
-    { id: "games", icon: <Gamepad2 className="w-5 h-5" />, label: "Games", tone: "bg-green-100 text-green-700", run: () => openPhone("games") },
     { id: "race", icon: <Flag className="w-5 h-5" />, label: "Car race", tone: "bg-red-100 text-red-700", run: () => router.push("/autodrome") },
     { id: "horse-race", icon: <span className="text-lg leading-none">🏇</span>, label: "Horse race", tone: "bg-emerald-100 text-emerald-700", run: () => router.push("/racing/horse") },
     { id: "camel-race", icon: <span className="text-lg leading-none">🐪</span>, label: "Camel race", tone: "bg-amber-100 text-amber-700", run: () => router.push("/racing/camel") },
@@ -62,13 +75,9 @@ export function MoreSheet() {
     { id: "jobs", icon: <Briefcase className="w-5 h-5" />, label: "Jobs", tone: "bg-sky-100 text-sky-700", run: () => router.push("/jobs") },
     { id: "wallet", icon: <Wallet className="w-5 h-5" />, label: "Wallet", tone: "bg-orange-100 text-orange-700", run: () => router.push("/wallet") },
     { id: "store", icon: <ShoppingBag className="w-5 h-5" />, label: "Store", tone: "bg-fuchsia-100 text-fuchsia-700", run: () => router.push("/store") },
-    { id: "cafe", icon: <Coffee className="w-5 h-5" />, label: "Café", tone: "bg-amber-100 text-amber-800", run: () => router.push("/cafe") },
     { id: "album", icon: <BookOpen className="w-5 h-5" />, label: "Album", tone: "bg-cyan-100 text-cyan-800", run: () => router.push("/album") },
     { id: "crews", icon: <Shield className="w-5 h-5" />, label: "Crews", tone: "bg-indigo-100 text-indigo-800", run: () => router.push("/crews") },
     { id: "events", icon: <Trophy className="w-5 h-5" />, label: "Events", tone: "bg-rose-100 text-rose-800", run: () => router.push("/events") },
-    { id: "souk", icon: <Store className="w-5 h-5" />, label: "Souk", tone: "bg-amber-100 text-amber-800", run: () => router.push("/souk") },
-    { id: "landmarks", icon: <Landmark className="w-5 h-5" />, label: "Landmarks", tone: "bg-sky-100 text-sky-800", run: () => router.push("/landmarks") },
-    { id: "newyear", icon: <Sparkles className="w-5 h-5" />, label: "New Year", tone: "bg-violet-100 text-violet-800", run: () => router.push("/newyear") },
     {
       id: "invite", icon: <UserPlus className="w-5 h-5" />, label: "Invite friends", tone: "bg-violet-100 text-violet-700",
       run: async () => {
@@ -87,6 +96,20 @@ export function MoreSheet() {
           <div className="flex items-center justify-between px-1 pb-2">
             <p className="text-lg font-black text-slate-900">More</p>
             <button onClick={() => setOpen(false)} aria-label="Close" className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><X className="w-4 h-4" /></button>
+          </div>
+          <button onClick={() => go(openPlay)} className="w-full mb-1.5 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-amber-400 via-pink-500 to-violet-600 px-3 py-2.5 text-left text-white shadow-md active:scale-[0.98] transition-transform">
+            <span className="text-2xl">🎮</span>
+            <span className="flex-1"><span className="block font-black leading-tight">Play: all the games</span><span className="block text-[11px] font-bold opacity-90">3D games that pay game AED</span></span>
+            {unplayed > 0 && <span className="rounded-full bg-white text-rose-600 text-[10px] font-black px-2 py-0.5">{unplayed} NEW</span>}
+          </button>
+          <div className="grid grid-cols-5 gap-1 mb-1.5 pb-1.5 border-b border-slate-100">
+            {games.map((it) => (
+              <button key={it.id} onClick={() => go(() => { markPlaySeen(it.id); it.run(); })} className="relative flex flex-col items-center gap-1 rounded-2xl p-1.5 hover:bg-slate-50 active:scale-95 transition-transform">
+                <span className={`w-11 h-11 rounded-2xl flex items-center justify-center ${it.tone}`}>{it.icon}</span>
+                <span className="text-[10px] font-black text-slate-800 leading-tight text-center">{it.label}</span>
+                {!seen.has(it.id) && it.id !== "arcade" && <span className="absolute top-0 right-0 rounded-full bg-rose-500 text-white text-[8px] font-black px-1 py-0.5">NEW</span>}
+              </button>
+            ))}
           </div>
           <div className="grid grid-cols-4 gap-1.5">
             {items.map((it) => (

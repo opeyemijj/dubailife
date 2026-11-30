@@ -1,4 +1,5 @@
 import { BigMissionsHost } from "@/components/missions/BigMissions";
+import { PlaySheetHost } from "@/components/engagement/PlaySheet";
 import { DrawPopupHost } from "@/components/draw/DrawPopup";
 import { DailyLoginHost } from "@/components/engagement/DailyLogin";
 import { GiftInboxHost } from "@/components/engagement/GiftInbox";
@@ -332,6 +333,7 @@ export default function RootLayout({
           <ConnectionSaver />
           <PartySheetHost />
           <BigMissionsHost />
+          <PlaySheetHost />
           <DrawPopupHost />
           <DailyLoginHost />
           <GiftInboxHost />

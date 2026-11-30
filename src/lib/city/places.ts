@@ -1073,6 +1073,7 @@ const goldShop = (name: string, blurb: string) => venue(name, "Gold & jewellery"
   activities: [
     { id: "haggle", label: "Buy gold: check it and haggle", icon: "🪙", arcade: "goldsouk", desc: "Loupe, scale and magnet, then bargain against the merchant's patience." },
     { id: "trader", label: "Gold trader job: run the stall", icon: "🏷️", arcade: "goldsouk", arcadeParams: { career: true }, desc: "Quote Local customers and read their patience." },
+    { id: "player-souk", label: "Walk the Souk: player stalls & haggling merchants", icon: "🕌", href: "/souk", desc: "The 3D market: buy from other players' stalls, haggle with the merchants, find the hidden lamps." },
   ],
 });
 
@@ -1215,6 +1216,7 @@ export const PLACES: Place[] = [
       blurb: "Plastic chairs on the pavement, the rotisserie spinning outside, karak in paper cups. Cheap, quick and always busy.",
       palette: { floor: "#d6d3d1", wall: "#fef3c7", accent: "#b91c1c" },
       role: "Cafeteria man",
+      activities: [{ id: "karak-rush", label: "Karak Rush: run the café (3D game)", icon: "☕", href: "/cafe?play=1", desc: "Brew, bake and serve before customers run out of patience. Pays AED." }],
       products: [
         { id: "ykc:karak", name: "Karak chai", price: 1, icon: "☕", desc: "Strong tea boiled with cardamom and evaporated milk, in a paper cup.", station: "counter", consumable: { need: "energy", amount: 12 } },
         { id: "ykc:shawarma", name: "Chicken shawarma", price: 7, icon: "🌯", desc: "Sliced off the spit, with garlic toum, pickles and fries in the wrap.", station: "counter", consumable: { need: "hunger", amount: 28 } },
@@ -1306,7 +1308,11 @@ export const PLACES: Place[] = [
     ticket("at-the-top:124", "At the Top — Levels 124 & 125", 169, "Non-prime hours. Prime sunset slots cost more."),
     ticket("at-the-top:prime", "At the Top — prime hours", 250, "Sunset entry, Levels 124 & 125."),
     ticket("at-the-top:sky", "At the Top SKY — Level 148", 399, "Lounge, refreshments and guided tour.", "🌆"),
-  ], [{ id: "telescope", label: "Look through the telescope", icon: "🔭", animation: "wave", reward: 0 }])),
+  ], [
+    { id: "telescope", label: "Look through the telescope", icon: "🔭", animation: "wave", reward: 0 },
+    { id: "build-burj", label: "Build the Burj: the crane game", icon: "🏗️", href: "/landmarks", desc: "Stack floors with the crane; every stage you build pays AED." },
+    { id: "sky-show", label: "New Year Sky Show: fireworks game", icon: "🎆", href: "/newyear", desc: "Tap the fireworks over the Burj and fill the city's Sky Meter." },
+  ])),
   single("dubai-aquarium", "Dubai Aquarium & Underwater Zoo", "attraction", attraction("Dubai Aquarium & Underwater Zoo", "A 10-million-litre tank with sharks and rays, plus the Underwater Zoo.", "aquarium", [
     ticket("aquarium:entry", "Aquarium Tunnel + Underwater Zoo", 175, "Online price; AED 200 at the gate.", "🐠"),
     ticket("aquarium:boat", "Glass-bottom boat ride", 45, "Float over the sharks.", "🚤"),

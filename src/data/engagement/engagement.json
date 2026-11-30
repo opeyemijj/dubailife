@@ -893,8 +893,60 @@
         "target": 4,
         "gems": 200000,
         "xp": 60
+      },
+      {
+        "id": "cafe",
+        "label": "Play 3 Karak Rush shifts",
+        "icon": "☕",
+        "target": 3,
+        "gems": 250000,
+        "xp": 60,
+        "game": true,
+        "href": "/cafe?play=1"
+      },
+      {
+        "id": "burj",
+        "label": "Build 25 floors in Build the Burj",
+        "icon": "🏗️",
+        "target": 25,
+        "gems": 250000,
+        "xp": 60,
+        "game": true,
+        "href": "/landmarks"
+      },
+      {
+        "id": "souk",
+        "label": "Strike a deal with a Souk merchant",
+        "icon": "🕌",
+        "target": 1,
+        "gems": 200000,
+        "xp": 60,
+        "game": true,
+        "href": "/souk"
+      },
+      {
+        "id": "lamps",
+        "label": "Find 5 lamps in the Souk",
+        "icon": "🪔",
+        "target": 5,
+        "gems": 200000,
+        "xp": 60,
+        "game": true,
+        "href": "/souk"
+      },
+      {
+        "id": "sneak",
+        "label": "Sneak into a friend's party",
+        "icon": "🥷",
+        "target": 1,
+        "gems": 250000,
+        "xp": 60,
+        "game": true,
+        "href": "/profile"
       }
-    ]
+    ],
+    "_note": "7 quests a week, the same for everyone: gamesPerWeek of them from the quests marked game (the 3D games), the rest from the others. Progress is counted from what really happened (weekly_count); href is where the Go button takes you.",
+    "gamesPerWeek": 2
   },
   "seasonPass": {
     "s2": {
