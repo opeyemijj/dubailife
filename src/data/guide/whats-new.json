@@ -6,17 +6,15 @@
       "icon": "🎮",
       "title": "New 3D games that pay AED",
       "text": "Karak Rush, Build the Burj, the Souk and Sneak In. Sky Show from 24 Dec.",
-      "how": "Tap 🎮 Play on the map or Home.",
       "cta": "Play now",
-      "href": "/cafe?play=1"
+      "href": "play:"
     },
     {
       "id": "2026-11-30-busy-cities",
       "date": "2026-11-30",
       "icon": "🛥️",
-      "title": "Busier Abu Dhabi and Doha: yacht parties, quick courses and 2,000 homes",
-      "text": "Abu Dhabi grows to 21 districts (Hudayriyat's Surf Abu Dhabi, Al Maryah's towers, Al Reem's Shams, Mina Zayed's fish market and Iranian souq, Masdar City, MBZ City, Al Jubail Island…) and Doha to 25 (Al Mansoura, the Lusail Marina District, Al Duhail, Al Wukair). Between them: over 2,000 homes to rent or buy, neighbourhood centres with a supermarket, pharmacy, salon and café, clinics, parks, jet skis, and four floating superyacht marinas where you host a yacht party for up to 50 guests with a DJ and lights. The universities now teach quick courses: 15 minutes, three lessons and a quiz, then a certificate and skill experience. And To do and Places now show what there is in the city you're in.",
-      "how": "Fly to Abu Dhabi or Doha, then open To do, or a university on the map.",
+      "title": "Busier Abu Dhabi and Doha",
+      "text": "Yacht parties, quick courses and over 2,000 homes to rent or buy.",
       "cta": "See what to do",
       "href": "/explore"
     },
@@ -24,19 +22,17 @@
       "id": "2026-11-29-doha",
       "date": "2026-11-29",
       "icon": "🇶🇦",
-      "title": "Fly to Doha: Qatar's capital, with a visa",
-      "text": "Doha is open: 21 districts in Qatar's own colours. West Bay's towers (Doha Tower, the Tornado Tower, the Sheraton pyramid), The Pearl's Porto Arabia marina and Qanat Quartier's pastel canals, Lusail's golden stadium, Katara Towers, Place Vendôme and the circuit, the Museum of Islamic Art and the National Museum on the Corniche, Souq Waqif's falcons, gold and spices, Katara's amphitheatre, Aspire's Torch and Villaggio's gondolas, Mall of Qatar, Doha Quest, Winter Wonderland, all the World Cup stadiums, jet skis, flyboards and parasailing at five watersports beaches, yachts at five marinas, dhow cruises, mangrove kayaking at Purple Island and Al Thakhira, horse racing at Al Rayyan, camel racing at Al Shahaniya, the Inland Sea desert, and 560 homes to rent or buy, from Pearl penthouses to lagoon villas and Al Waab compounds. You live in the UAE, so you'll need a Qatar visa first: apply at the check-in counter (a tourist e-visa is AED 100) and it's approved in about a minute.",
-      "how": "Tap Doha on the cities strip, or go to the airport and pick Doha at the counter.",
-      "cta": "Apply for a Qatar visa",
+      "title": "Fly to Doha",
+      "text": "Qatar's capital is open: West Bay, The Pearl, Souq Waqif. Get a visa first.",
+      "cta": "Get a Qatar visa",
       "href": "/visa/qatar"
     },
     {
       "id": "2026-11-28-abu-dhabi-passport",
       "date": "2026-11-28",
       "icon": "🛂",
-      "title": "The Abu Dhabi Passport, and things only Abu Dhabi has",
-      "text": "Collect 16 stamps around Abu Dhabi, one at each landmark: tour the Grand Mosque, ride Formula Rossa, kayak through the mangroves, dive for pearls at the Heritage Village or sail a dhow on the Corniche, watch the turtles nest on Saadiyat, hold a falcon at the Falcon Hospital, see the flamingos at Al Wathba and climb Moreeb Dune. Stamps pay AED 500, 1,500 and 3,000 at 4, 8 and 12, and the full book pays AED 10,000 with the Abu Dhabi Explorer title on your profile. Abu Dhabi's map has its own look too: honeycomb-screened towers, Arabian villas and townhouses with wind towers, souk-style malls and domed resorts.",
-      "how": "Fly to Abu Dhabi, then tap Passport on its map.",
+      "title": "The Abu Dhabi Passport",
+      "text": "Collect 16 landmark stamps for AED 15,000 in rewards.",
       "cta": "See the Passport",
       "href": "/abu-dhabi/passport"
     },
@@ -44,9 +40,8 @@
       "id": "2026-11-27-abu-dhabi",
       "date": "2026-11-27",
       "icon": "✈️",
-      "title": "Fly to Abu Dhabi with Dubai Life Airways",
-      "text": "Check in at DXB Terminal 3 (Economy, Business or First), pass the smart gates, shop duty free and board down the jet bridge. Watch the take-off from outside or from your window seat, fly over the Gulf and land at AUH. Then take a taxi to a hotel, or rent or buy a home: towers on the Corniche and Al Reem, villas on Saadiyat, Al Raha and Khalifa City, and a Saadiyat mansion. Abu Dhabi has the Grand Mosque, the Louvre, Emirates Palace, Qasr Al Watan, Ferrari World, Yas Mall, the Yas Marina circuit, Yas Bay's clubs, yachts at Yas Marina, camel racing at Al Wathba and a desert safari.",
-      "how": "Map → DXB Terminal 3: you go straight in to check-in. Fly back from AUH.",
+      "title": "Fly to Abu Dhabi",
+      "text": "Check in, board and fly with Dubai Life Airways.",
       "cta": "Go to the airport",
       "href": "/fly?from=dubai&to=abu-dhabi"
     },
@@ -54,9 +49,8 @@
       "id": "2026-11-26-mansions",
       "date": "2026-11-26",
       "icon": "🏰",
-      "title": "Mansions, and bigger villas and penthouses",
-      "text": "Eight Signature Mansions on the Palm fronds: 30 m wide over two floors, with a home gym, a cinema, a library, a games room with billiards and a bar, an indoor lap pool and jacuzzi, five en-suite bedrooms and a car gallery that parks every car you own. Villas and penthouses are now 18 m wide, with a gym, library, cinema and games room added. Everything you'd placed stays where it was. Train on the treadmill or the weights to build stamina and strength, read in the library, play billiards or watch a film.",
-      "how": "Map → Palm Jumeirah fronds → a Mansion; in your villa or penthouse, look round the new wings.",
+      "title": "Mansions and bigger villas",
+      "text": "Bigger homes with more rooms, pools and gardens.",
       "cta": "See your home",
       "href": "/home"
     },
@@ -64,9 +58,8 @@
       "id": "2026-11-20-race-days",
       "date": "2026-11-20",
       "icon": "🏇",
-      "title": "Horse, camel and superbike racing",
-      "text": "Ride a thoroughbred on the Dubai World Cup turf at Meydan, race camels with robot jockeys at Al Marmoom, or take a 300 km/h superbike round the Autodrome's five circuits, live against your friends. Pick yours from the stable: no need to own one. Push at the right time, hug the rail and ride the slipstream. Entry fees, prizes and dead heats work as in the car races.",
-      "how": "Phone → Horse Race, Camel Race or Superbikes; More → the same; or Meydan Racecourse and Al Marmoom Camel Racetrack on the map (Cars & Racing).",
+      "title": "Horse, camel and bike racing",
+      "text": "Race days at Meydan and beyond. Bet, ride and win.",
       "cta": "Go to Meydan",
       "href": "/racing/horse"
     },
@@ -74,9 +67,8 @@
       "id": "2026-11-16-hotel-suites",
       "date": "2026-11-16",
       "icon": "🏨",
-      "title": "Stay in a luxury hotel suite",
-      "text": "Book a suite at any hotel in the city, check in at the front desk and go up to your room in 3D: a king bed, a jacuzzi on the terrace, a spa room with massage and steam, a gaming lounge, a minibar and room service.",
-      "how": "Tap any hotel on the map → Book a luxury suite. Or Phone → Hotels.",
+      "title": "Luxury hotel suites",
+      "text": "Book a suite for the night and invite friends up.",
       "cta": "See the hotels",
       "href": "/hotels"
     },
@@ -84,9 +76,8 @@
       "id": "2026-11-16-autodrome",
       "date": "2026-11-16",
       "icon": "🏁",
-      "title": "Race your friends at Dubai Autodrome",
-      "text": "Open a race, invite friends who have cars and go wheel to wheel live: up to 10 cars, a real steering wheel and a screaming V10. Set an entry fee: the winner takes the pot, or 1st, 2nd and 3rd share it. Anyone can watch the race live.",
-      "how": "Phone → Car Race, More → Car race, or the 🏁 Autodrome on the map (Cars & Racing).",
+      "title": "Race at Dubai Autodrome",
+      "text": "Take your car on the track and race your friends.",
       "cta": "Go racing",
       "href": "/autodrome"
     },
@@ -94,9 +85,8 @@
       "id": "2026-11-10-party-games",
       "date": "2026-11-10",
       "icon": "🎲",
-      "title": "Play a game at a house party",
-      "text": "Start Connect Four, garden chess, Ludo or pool at any house party. The board goes up outside: on a glass deck over the pool, on the lawn, or on a terrace beside a flat. Any guest can join, and everyone else watches, cheers and predicts the winner.",
-      "how": "At a party: 🎉 Party → 🎲 Let's play. Tap the board itself to play. 👀 Watch takes you to it.",
+      "title": "Games at house parties",
+      "text": "Play a game with your guests when you host.",
       "cta": "Go home",
       "href": "/home"
     },
@@ -104,18 +94,18 @@
       "id": "2026-11-10-two-finger",
       "date": "2026-11-10",
       "icon": "✌️",
-      "title": "Slide round your house with two fingers",
-      "text": "On a phone, one finger turns the view and two fingers slide it, so you can see the pool, the garden or a party game round the side of the house.",
-      "how": "In your home, put two fingers on the screen and slide. Or tap a stop on the bar at the bottom (Pool, Garden, Game)."
+      "title": "Two-finger sliding",
+      "text": "Slide round your house with two fingers.",
+      "cta": "Try it at home",
+      "href": "/home"
     },
     {
       "id": "2026-11-10-old-dubai",
       "date": "2026-11-10",
       "icon": "🕌",
-      "title": "Bur Dubai and Deira are on the map",
-      "text": "Old Dubai is open, behind Dubai Frame: Al Fahidi, Meena Bazaar, BurJuman and Dubai Courts in Bur Dubai, and across the creek by abra, the Gold Souk, the Spice Souk and City Centre Deira.",
-      "how": "Scroll the map past Dubai Frame. Take the abra across the creek.",
-      "cta": "See the Gold Souk",
+      "title": "Bur Dubai and Deira",
+      "text": "The old town is on the map: souks, the creek and abras.",
+      "cta": "Go to the Gold Souk",
       "href": "/place/gold-souk"
     },
     {
@@ -123,8 +113,7 @@
       "date": "2026-11-10",
       "icon": "🪙",
       "title": "Haggle at the Gold Souk",
-      "text": "Gold is sold by weight at the day's rate. Check the hallmark, use the magnet on fakes and talk the merchant down, or run a stall yourself and sell to tourists.",
-      "how": "Map → Deira → Dubai Gold Souk → Damas, Joyalukkas or Malabar.",
+      "text": "Check the gold, then bargain with the merchant.",
       "cta": "Go to the Gold Souk",
       "href": "/place/gold-souk"
     },
@@ -132,9 +121,8 @@
       "id": "2026-11-10-court",
       "date": "2026-11-10",
       "icon": "⚖️",
-      "title": "Take a case to Dubai Courts",
-      "text": "Cross-examine witnesses, present your evidence and win the judgment over deposits, fines, scams and wages. You can also work the marriage registry.",
-      "how": "Map → Bur Dubai → Dubai Courts.",
+      "title": "Dubai Courts",
+      "text": "Take a case to court, or defend a client as a lawyer.",
       "cta": "Go to court",
       "href": "/place/dubai-courts"
     },
@@ -142,10 +130,9 @@
       "id": "2026-11-10-hospital",
       "date": "2026-11-10",
       "icon": "🤰",
-      "title": "Pregnancy scans and giving birth",
-      "text": "Expecting? Book your scans at Latifa Women and Children Hospital or Dubai Hospital, then go into labour in the delivery suite. Coach the breathing and push at the peaks for a healthy start.",
-      "how": "Map → Bur Dubai → Latifa Hospital, or Deira → Dubai Hospital.",
-      "cta": "Go to Latifa Hospital",
+      "title": "Scans and giving birth",
+      "text": "Pregnancy scans and the delivery suite at Latifa Hospital.",
+      "cta": "Go to the hospital",
       "href": "/place/latifa-hospital"
     },
     {
@@ -153,9 +140,8 @@
       "date": "2026-11-10",
       "icon": "🏋️",
       "title": "Train at the gym",
-      "text": "Run on the treadmill, row and hit the heavy bag. Training builds your strength and stamina, and they count in the boxing ring.",
-      "how": "Fitness First (BurJuman or Dubai Marina Mall), or UFC Gym on JBR's The Walk.",
-      "cta": "Go to BurJuman",
+      "text": "Work out at BurJuman and get stronger.",
+      "cta": "Go to the gym",
       "href": "/place/burjuman"
     },
     {
@@ -163,8 +149,7 @@
       "date": "2026-11-10",
       "icon": "🥊",
       "title": "Celebrity boxing",
-      "text": "Challenge someone to a celebrity boxing match: jab, hook, block and counter in a 3D ring. The fitter you are from the gym, the harder you hit.",
-      "how": "At a party: 🎉 Party → 🥊 Boxing. Or train at UFC Gym JBR.",
+      "text": "Step into the ring at JBR.",
       "cta": "Go to JBR",
       "href": "/place/jbr"
     },
@@ -172,9 +157,8 @@
       "id": "2026-11-10-halls",
       "date": "2026-11-10",
       "icon": "💒",
-      "title": "Book an event hall for your wedding",
-      "text": "Hotels have ballrooms for weddings, birthdays and more. Book the hall, hire a player decorator or dress it yourself, and your guests walk in live from the invite for the zaffa, the first dance, the cake and the bouquet.",
-      "how": "Map → Bur Dubai → Grand Hyatt Dubai → Baniyas Ballroom, or any hotel with an event hall.",
+      "title": "Wedding halls",
+      "text": "Book an event hall for your wedding.",
       "cta": "See the Grand Hyatt",
       "href": "/place/grand-hyatt-dubai"
     },
@@ -182,9 +166,8 @@
       "id": "2026-11-10-bridal",
       "date": "2026-11-10",
       "icon": "👰",
-      "title": "Find your wedding outfit",
-      "text": "Try gowns, lehengas and sherwanis on the podium, say yes to the one, then pin the alterations. You can also work as a bridal consultant.",
-      "how": "Map → Bur Dubai → Meena Bazaar → Manyavar & Mohey.",
+      "title": "Wedding outfits",
+      "text": "Find your bridal or groom's outfit.",
       "cta": "Go to Meena Bazaar",
       "href": "/place/meena-bazaar"
     },
@@ -193,9 +176,8 @@
       "date": "2026-11-10",
       "icon": "💅",
       "title": "Paint your nails",
-      "text": "Shape every nail, paint inside the lines, add French tips, glitter or gems and cure them under the UV lamp. The set goes on your look, or you can work as a nail technician for tips.",
-      "how": "NStyle at The Dubai Mall or City Centre Deira, or The Nail Spa at Dubai Marina Mall.",
-      "cta": "Go to The Dubai Mall",
+      "text": "Design a set at the nail bar, or work there for tips.",
+      "cta": "Go to Dubai Mall",
       "href": "/place/dubai-mall"
     },
     {
@@ -203,8 +185,7 @@
       "date": "2026-11-10",
       "icon": "🏠",
       "title": "Decorate your ceiling",
-      "text": "The roof now shows in the Inside and Eye views. Pick a finish (tray, coffered, beams, arabesque or a starry sky) and a paint colour.",
-      "how": "Home → Menu → Decorate, then pick a ceiling beside the floors and walls.",
+      "text": "Lights, paint and patterns overhead.",
       "cta": "Go home",
       "href": "/home"
     },
@@ -212,10 +193,9 @@
       "id": "2026-10-28-marathon",
       "date": "2026-10-28",
       "icon": "🏅",
-      "title": "The Dubai Life Marathon, every Friday",
-      "text": "Run together with everyone at 7pm Dubai time past Burj Khalifa, Sheikh Zayed Road and the Museum of the Future. Free to enter; the top 3 win AED 50,000, 25,000 and 10,000.",
-      "how": "Phone → Marathon → Sign up, then invite your friends with your link.",
-      "cta": "Sign up for the marathon",
+      "title": "The Friday marathon",
+      "text": "Run the Dubai Life Marathon every Friday.",
+      "cta": "Sign up",
       "href": "/marathon"
     },
     {
@@ -223,8 +203,7 @@
       "date": "2026-10-28",
       "icon": "🏃",
       "title": "Go for a run",
-      "text": "Run out of your front door along City Walk, the JBR Beach Walk or round the block, and back home.",
-      "how": "Home → Rituals → Go for a run.",
+      "text": "Run round your neighbourhood to stay fit.",
       "cta": "Go home and run",
       "href": "/home"
     },
@@ -232,57 +211,64 @@
       "id": "2026-10-27-hayati",
       "date": "2026-10-27",
       "icon": "💞",
-      "title": "Love, proposals and weddings",
-      "text": "Ask a friend out, go on dates, propose with a ring at Burj Al Arab, and plan a wedding with a guest list, bridesmaids and a best man. Guests send gifts and you both say \"I do\" live.",
-      "how": "Phone → Family. Share your wedding invitation link so friends can RSVP."
+      "title": "Love and weddings",
+      "text": "Date, propose and marry on Hayati.",
+      "cta": "Open Hayati",
+      "href": "phone:hayati"
     },
     {
       "id": "2026-10-27-city-services",
       "date": "2026-10-27",
       "icon": "⚖️",
       "title": "Doctors, police and courts",
-      "text": "Get ill and see a doctor, get arrested over a suspicious transfer and hire a lawyer, or become the doctor, officer or lawyer yourself. Every job now starts with an interview.",
-      "how": "Phone → Dubai Health, Dubai Police or Jobs."
+      "text": "See a doctor when you're ill; get a lawyer if you're arrested.",
+      "cta": "Open Dubai Health",
+      "href": "phone:clinic"
     },
     {
       "id": "2026-10-27-daily-apps",
       "date": "2026-10-27",
       "icon": "🛵",
-      "title": "Order food, groceries and rides",
-      "text": "Yalla Eats, Cluck Shack, Golden Bun, Daily Basket and Yalla Ride are on your phone. Food is delivered wherever you are and fills you up.",
-      "how": "Tap the phone beside Profile in the bottom bar, then any of the new apps on the first row."
+      "title": "Food, groceries and rides",
+      "text": "Order to your door or book a ride from your phone.",
+      "cta": "Order food",
+      "href": "phone:food"
     },
     {
       "id": "2026-10-27-phone",
       "date": "2026-10-27",
       "icon": "📱",
-      "title": "A new phone and a cleaner map",
-      "text": "Your phone now opens right over the map with all your apps. Tap the arrow at the top for the time, your mood, streak, wallet and music.",
-      "how": "Tap the phone beside Profile in the bottom bar. Tap any place on the map to read about it and see who's there before you go."
+      "title": "A new phone",
+      "text": "All your apps in one place, and a cleaner map.",
+      "cta": "Open your phone",
+      "href": "phone:home"
     },
     {
       "id": "2026-10-27-invite-home",
       "date": "2026-10-27",
       "icon": "🏠",
-      "title": "Invite friends to your home",
-      "text": "Send a friend a link to your door from any chat. They go on your guest list and can walk straight in.",
-      "how": "Phone → Messages → open a chat → 🏠 Invite to my home."
+      "title": "Invite friends home",
+      "text": "Send friends a link to come to your place.",
+      "cta": "Go home",
+      "href": "/home"
     },
     {
       "id": "2026-10-26-two-storey",
       "date": "2026-10-27",
       "icon": "🏡",
-      "title": "Duplexes, townhouses and luxury interiors",
-      "text": "Two-storey homes with stairs you can climb, grand pianos, chandeliers, fireplaces and aquariums. Restyle floors, walls and panelling.",
-      "how": "Open Home, then the ✨ Style tab. Tap the stairs to go up."
+      "title": "Duplexes and townhouses",
+      "text": "Two-storey homes and luxury interiors.",
+      "cta": "Find a home",
+      "href": "/explore"
     },
     {
       "id": "2026-10-26-metro-voice",
       "date": "2026-10-27",
       "icon": "🚇",
-      "title": "Metro announcements on phones",
-      "text": "The Red Line voice now speaks on iPhone and Android, in English and Arabic.",
-      "how": "Take the metro from any station on the map with your sound on."
+      "title": "Metro announcements",
+      "text": "Hear the stops called out on the metro.",
+      "cta": "Open the map",
+      "href": "/explore"
     }
   ]
 }

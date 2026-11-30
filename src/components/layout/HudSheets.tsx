@@ -4,7 +4,8 @@
 // the Suggestion box (offered once a week). Open one with openSheet("whats-new" | "suggest").
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { goNews } from "@/lib/newsLink";
 import { Sheet, SheetChip } from "@/components/ui/sheet";
 import { useCitizen } from "@/lib/citizenStore";
 import { supabase } from "@/lib/supabase/client";
@@ -63,6 +64,7 @@ export function HudSheets() {
 }
 
 function WhatsNew({ onClose }: { onClose: () => void }) {
+  const router = useRouter();
   const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   return (
     <Sheet icon="✨" title="What's new" subtitle="Fresh in Dubai Life" onClose={onClose}>
@@ -74,8 +76,10 @@ function WhatsNew({ onClose }: { onClose: () => void }) {
               <h3 className="flex-1 font-black text-lg leading-snug">{n.title}</h3>
               <span className="text-sm text-slate-500 shrink-0 pt-0.5">{fmt(n.date)}</span>
             </div>
-            <p className="text-slate-500 leading-relaxed">{n.text}</p>
-            <p className="rounded-2xl bg-slate-100 px-4 py-3 text-slate-700 leading-relaxed">{n.how}</p>
+            <p className="text-slate-500 leading-snug line-clamp-2">{n.text}</p>
+            {n.cta && n.href && (
+              <button onClick={() => { onClose(); goNews(n.href, router.push); }} className="h-10 px-4 rounded-full bg-slate-900 text-white text-sm font-black active:scale-95 transition-transform">{n.cta} →</button>
+            )}
           </div>
         </article>
       ))}

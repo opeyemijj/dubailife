@@ -3,6 +3,7 @@
 // Once per login on the map, for everyone: what's new if there's something you haven't seen, then slides that each
 // take you somewhere to do something (src/data/guide/first-city.json). Swipe or drag between them.
 
+import { goNews } from "@/lib/newsLink";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import FIRST_CITY from "@/data/guide/first-city.json";
@@ -77,7 +78,7 @@ export function FirstTimeTour() {
   const last = at === slides.length - 1;
   const go = () => {
     finish();
-    if (s.href) router.push(s.href);
+    if (s.href) goNews(s.href, router.push);
     else openSheet("whats-new");
   };
   const endDrag = () => {
