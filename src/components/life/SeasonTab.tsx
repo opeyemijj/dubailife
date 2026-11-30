@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Gem, Lock } from "lucide-react";
 import { itemById } from "@/lib/gems";
+import { VIP, claimVipGems, vipGemsClaimed } from "@/lib/playloops";
 import { supabase } from "@/lib/supabase/client";
 import { Checkout } from "@/components/commerce/Checkout";
 import { buyPassWithGems, buySkips, claimPlusFrame, claimReward, cosmeticName, equip, frameColour, mySeason, passRewardFor, rewardFor, seasonById, SEASONS, type MySeason, type PassReward } from "@/lib/seasons";
@@ -19,6 +20,8 @@ export function SeasonTab() {
   const [note, setNote] = useState<string | null>(null);
   const [buying, setBuying] = useState<"pass" | "plus" | null>(null);
   const [now] = useState(() => Date.now());
+  const [vipClaimed, setVipClaimed] = useState(true);
+  useEffect(() => { void vipGemsClaimed().then((r) => setVipClaimed(r.data !== false)); }, []);
   const load = useCallback(async () => setMe(await mySeason()), []);
   useEffect(() => { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); }, [load]);
 
@@ -121,8 +124,11 @@ export function SeasonTab() {
           <li>🎟️ The premium season track, every season</li>
           <li>🧊 2 streak freezes a week (instead of 1)</li>
           <li>🖼️ A new member frame every month, plus the Plus badge</li>
+          <li>💎 {VIP.monthlyGems} Gems every month</li>
+          <li>🏷️ {VIP.storeDiscountPct}% off everything in the Store</li>
         </ul>
         <p className="text-[11px] text-slate-500">Cosmetic and convenience only: Plus never adds AED, points, visa progress or wages.</p>
+        {me.plus && !vipClaimed && <button onClick={async () => { const r = await claimVipGems(); if (r.error) setNote(r.error); else { gameAudio.playCoinSound(); setNote(`+${r.data} Gems`); setVipClaimed(true); } }} className="w-full h-11 rounded-2xl bg-fuchsia-600 text-white font-black text-sm">Collect this month&apos;s {VIP.monthlyGems} Gems</button>}
         {me.plus
           ? <button onClick={async () => { const e = await claimPlusFrame(); setNote(e ?? "This month's frame is yours 🖼️"); void load(); }} className="w-full h-11 rounded-2xl bg-emerald-600 text-white font-black text-sm">Claim this month&apos;s frame</button>
           : <button onClick={() => setBuying("plus")} className="w-full h-11 rounded-2xl bg-emerald-600 text-white font-black text-sm">Join Dubai Plus</button>}

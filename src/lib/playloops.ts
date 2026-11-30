@@ -101,3 +101,62 @@ export function newBoard(): Board {
   CHAINS.forEach((chain, i) => { cells[mid + 2 + i] = { k: "gen", chain, charges: CAFE.generatorCharges, readyAt: 0 }; });
   return { cells, store: [], seen: {} };
 }
+
+// ---------------------------------------------------------------- Phase 4: crews, tournaments, live events, VIP
+
+export const CREWS = ENG.crews;
+export const TOURNAMENTS = ENG.tournaments;
+export const LIVE_EVENTS = ENG.liveEvents;
+export const VIP = ENG.vip;
+
+Object.assign(ERRORS, {
+  already_in_crew: "You're already in a crew.",
+  invalid_name: "Pick a name of 3 to 24 letters (no links or phone numbers).",
+  name_taken: "That crew name is taken.",
+  crew_full: "That crew is full.",
+  crew_closed: "That crew isn't taking new members.",
+  not_in_crew: "Join a crew first.",
+  not_owner: "Only the crew's owner can do that.",
+  no_links: "No links in crew chat.",
+  slow_down: "Slow down a little.",
+  no_prize: "No prize this time.",
+  not_running: "That isn't on right now.",
+  not_over: "It isn't over yet.",
+  not_joined: "You didn't join that one.",
+  needs_plus: "That's for Dubai Plus members.",
+  profiles_balance_check: "Not enough AED in your wallet.",
+});
+
+export interface CrewMember { id: string; username: string; look?: Parameters<typeof import("@/components/avatar/roster").presetFor>[0] | null; role: string; points: number }
+export interface MyCrew {
+  id: number; name: string; badge: string; open: boolean; mine: boolean; week: number; endsAt: string;
+  members: CrewMember[]; war: { rank: number; points: number; crews: number } | null;
+  lastWar: { week: number; rank: number; claimed: boolean } | null;
+  build: { name: string; energy: number; milestones: Array<{ energy: number; gems: number }>; claimed: string[] };
+  chat: Array<{ id: number; username: string; body: string; at: string }>;
+}
+export interface CrewRow { id: number; name: string; badge: string; open: boolean; members: number; points: number; rank: number | null }
+export const loadMyCrew = () => call<MyCrew | null>("my_crew");
+export const findCrews = (q?: string) => call<CrewRow[]>("find_crews", { p_q: q || null });
+export const createCrew = async (name: string, badge: string) => { const r = await call<number>("create_crew", { p_name: name, p_badge: badge }); if (!r.error) refreshCitizen(); return r; };
+export const joinCrew = (id: number) => call<null>("join_crew", { p_crew: id });
+export const leaveCrew = () => call<null>("leave_crew");
+export const kickMember = (id: string) => call<null>("crew_kick", { p_user: id });
+export const setCrewOpen = (open: boolean) => call<null>("crew_set_open", { p_open: open });
+export const crewSay = (body: string) => call<null>("crew_say", { p_body: body });
+export const crewBuildGive = (n: number) => call<number>("crew_build_give", { p_energy: n });
+export const crewClaim = async (what: string) => { const r = await call<number>("crew_claim", { p_what: what }); if (!r.error) emitGems(); return r; };
+
+export type Tournament = (typeof TOURNAMENTS)[number];
+export interface WhatsOn {
+  live: Array<(typeof LIVE_EVENTS)[number] & { claimed: boolean }>;
+  tournaments: Array<Tournament & { joined: boolean; claimed: boolean }>;
+  boosts: Array<{ id: string; label: string; kind: string; x: number }>;
+}
+export const loadWhatsOn = () => call<WhatsOn>("whats_on");
+export const joinTournament = (id: string) => call<number>("join_tournament", { p_id: id });
+export const tournamentView = (id: string) => call<{ joined: boolean; claimed: boolean; standings: Array<{ id: string; username: string; score: number; me: boolean }> }>("tournament_view", { p_id: id });
+export const claimTournament = async (id: string) => { const r = await call<number>("claim_tournament", { p_id: id }); if (!r.error) emitGems(); return r; };
+export const claimLiveEvent = async (id: string) => { const r = await call<{ gems: number; item?: string }>("claim_live_event", { p_id: id }); if (!r.error) emitGems(); return r; };
+export const claimVipGems = async () => { const r = await call<number>("claim_vip_gems"); if (!r.error) emitGems(); return r; };
+export const vipGemsClaimed = () => call<boolean>("vip_gems_claimed");

@@ -5,6 +5,7 @@
 // limit, and this week's quests. Every price and what you own comes from the server (store_state); Gems are virtual and
 // can't be cashed out (G-4). Nothing here is random (G-1).
 
+import { sendPushNotification } from "@/lib/push/client";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -245,7 +246,7 @@ function GiftPicker({ item, price, gems, onDone, onError }: { item: StoreItem; p
         </div>
       )}
       {to && <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 80))} placeholder={`A note for @${to.username} (optional)`} className="w-full h-10 rounded-xl bg-white text-zinc-900 px-3 text-sm outline-none" />}
-      <button disabled={!to || busy || gems < price} onClick={async () => { setBusy(true); const e = await giftItem(item.id, to!.id, note); setBusy(false); if (e) onError(e); else { gameAudio.playCoinSound(); onDone(`Sent to @${to!.username} 🎁`); } }}
+      <button disabled={!to || busy || gems < price} onClick={async () => { setBusy(true); const e = await giftItem(item.id, to!.id, note); setBusy(false); if (e) onError(e); else { gameAudio.playCoinSound(); void sendPushNotification(to!.id, { title: "🎁 You got a gift!", body: `A friend sent you the ${item.name}${note ? `: “${note}”` : ""}.`, url: "/store", tag: `eng-gift-${item.id}` }); onDone(`Sent to @${to!.username} 🎁`); } }}
         className="w-full h-11 rounded-2xl bg-fuchsia-500 font-black text-sm disabled:opacity-40">{to ? `Send to @${to.username}` : "Choose a friend"}</button>
     </div>
   );

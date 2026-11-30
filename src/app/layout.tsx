@@ -3,6 +3,7 @@ import { DrawPopupHost } from "@/components/draw/DrawPopup";
 import { DailyLoginHost } from "@/components/engagement/DailyLogin";
 import { GiftInboxHost } from "@/components/engagement/GiftInbox";
 import { CrashInboxHost } from "@/components/engagement/Crash";
+import { LiveNowHost } from "@/components/engagement/LiveNow";
 import { TripInviteHost } from "@/components/trips/TripInviteHost";
 import type { Metadata, Viewport } from "next";
 import { PhoneFab } from "@/components/layout/PhoneFab";
@@ -335,6 +336,7 @@ export default function RootLayout({
           <DailyLoginHost />
           <GiftInboxHost />
           <CrashInboxHost />
+          <LiveNowHost />
           <TripInviteHost />
           <TapLayer />
           <HudSheets />

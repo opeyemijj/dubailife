@@ -4,6 +4,7 @@
 // AED (2% of their cash, capped). A shield blocks it; you get one back every day, up to 3. The crashed friend sees who did
 // it and can crash back.
 
+import { sendPushNotification } from "@/lib/push/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCitizen } from "@/lib/citizenStore";
@@ -13,6 +14,7 @@ import { CRASH, crashPlayer, loadCrashes, seenCrashes, type MyCrashes } from "@/
 import { gameAudio } from "@/utils/gameAudio";
 
 export function CrashButton({ id, username }: { id: string; username: string }) {
+  const me = useCitizen().citizen?.username ?? "someone";
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const go = async () => {
@@ -22,6 +24,9 @@ export function CrashButton({ id, username }: { id: string; username: string }) 
     setBusy(false);
     if (r.error || !r.data) return setMsg({ ok: false, text: r.error ?? "Couldn't crash it." });
     gameAudio.playCoinSound();
+    void sendPushNotification(id, { title: r.data.shielded ? "🛡️ Your shield blocked a party crash" : "🥧 Your party got crashed!",
+      body: r.data.shielded ? `@${me} tried to crash your party. Your security turned them away.` : `@${me} crashed your party${r.data.amount ? ` and took AED ${r.data.amount.toLocaleString()}` : ""}. Crash back?`,
+      url: `/u/${me}`, tag: `eng-crash-${me}` });
     setMsg(r.data.shielded ? { ok: false, text: `🛡️ @${username}'s security turned you away. Their shield blocked it.` }
       : { ok: true, text: r.data.amount > 0 ? `🎉 You crashed @${username}'s party and took AED ${r.data.amount.toLocaleString()}!` : `🎉 You crashed @${username}'s party, but their wallet was empty.` });
   };

@@ -5,6 +5,7 @@
 // Gems and AED; finishing the album, a Legendary frame. Spares (2 or more) can be sent to friends; ask for a missing one
 // on WhatsApp. Gold (5-star) stickers move only on gold trade weekends.
 
+import { sendPushNotification } from "@/lib/push/client";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -138,7 +139,11 @@ function StickerSheet({ id, n, album, username, asker, onClose, onSent, onError 
   const gold = k.stars === 5;
   const send = async (to: Friend) => {
     const r = await sendSticker(to.id, id);
-    if (r.error) onError(r.error); else { gameAudio.playCoinSound(); onSent(`Sent ${k.name} to @${to.username} 📨`); }
+    if (r.error) onError(r.error); else {
+      gameAudio.playCoinSound();
+      void sendPushNotification(to.id, { title: "📒 A sticker for your album!", body: `@${username} sent you ${k.name}.`, url: "/album", tag: `eng-sticker-${id}` });
+      onSent(`Sent ${k.name} to @${to.username} 📨`);
+    }
   };
   const ask = () => openWhatsApp(`Can you send me the "${k.name}" sticker for my Dubai Life album? 📒 If you have a spare, tap here: ${SITE.url}/album?ask=${id}&from=${encodeURIComponent(username)}\nNot playing yet? Join here and start your own album:`, username);
   return (
