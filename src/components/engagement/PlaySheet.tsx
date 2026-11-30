@@ -18,6 +18,7 @@ const NY = ENG.newYear;
 export const PLAY_GAMES: PlayGame[] = [
   { id: "karak", icon: "☕", name: "Karak Rush", hook: "Run the café: brew karak, bake, serve customers before they storm off.", pays: "AED every shift", href: "/cafe?play=1", tone: "from-amber-500 to-orange-600", quest: "cafe" },
   { id: "jam", icon: "🚗", name: "Traffic Jam", hook: "Tap the cars out of Dubai's jammed junctions. Crash and you pay the repairs. Hundreds of levels.", pays: "Up to AED 70k+ a level", href: "/jam", tone: "from-sky-500 to-blue-700" },
+  { id: "match", icon: "💎", name: "Gold Souk Match", hook: "Swipe gold, pearls and gems into lines of three. Rockets, bombs and hundreds of levels.", pays: "Up to AED 85k+ a level", href: "/match", tone: "from-fuchsia-600 to-amber-600" },
   { id: "burj", icon: "🏗️", name: "Build the Burj", hook: "Swing floors in with the crane and stack the tallest tower in the city.", pays: "Up to AED 500k a stage", href: "/landmarks", tone: "from-sky-500 to-indigo-600", quest: "burj" },
   { id: "souk", icon: "🕌", name: "The Souk", hook: "Walk the market, haggle with the merchants, buy from players' stalls, find hidden lamps.", pays: "Bargains + AED lamps", href: "/souk", tone: "from-yellow-500 to-amber-700", quest: "souk" },
   { id: "sky", icon: "🎆", name: NY.name, hook: "Tap the fireworks over the skyline and fill the city's Sky Meter together.", pays: "Up to AED 150k a show", href: "/newyear", tone: "from-violet-600 to-pink-600",

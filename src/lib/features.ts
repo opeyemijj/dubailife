@@ -27,6 +27,7 @@ export const FEATURES: Feature[] = [
   { id: "cafe", name: "Café puzzle", icon: "🧩", home: "play", section: "3D games", go: "/cafe", keywords: ["merge", "orders", "café", "cafe", "piggy"], blurb: "Merge and fill orders" },
   { id: "burj", name: "Build the Burj", icon: "🏗️", home: "play", section: "3D games", go: "/landmarks", keywords: ["landmarks", "crane", "tower", "stack", "build"], blurb: "Stack floors with the crane" },
   { id: "jam", name: "Traffic Jam", icon: "🚗", home: "play", section: "3D games", go: "/jam", keywords: ["cars", "puzzle", "levels", "traffic", "roadblock", "parking", "unblock"], blurb: "Clear the junction" },
+  { id: "match", name: "Gold Souk Match", icon: "💎", home: "play", section: "3D games", go: "/match", keywords: ["match 3", "match-3", "gems", "jewels", "candy", "puzzle", "levels", "gold", "pearls"], blurb: "Match gold and gems" },
   { id: "souk", name: "The Souk", icon: "🕌", home: "play", section: "3D games", go: "/souk", keywords: ["market", "haggle", "sell", "buy", "trade", "merchant", "lamps"], blurb: "Haggle and trade" },
   { id: "sky", name: "New Year Sky Show", icon: "🎆", home: "play", section: "3D games", go: "/newyear", keywords: ["fireworks", "new year", "countdown"], blurb: "Fireworks over the city" },
   { id: "sneak", name: "Sneak In", icon: "🥷", home: "play", section: "3D games", go: "/profile", keywords: ["crash", "party", "guards", "steal"], blurb: "Crash a friend's party" },
