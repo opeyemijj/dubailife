@@ -40,6 +40,14 @@ export default function EventsPage() {
         {note && <p role="status" className={`rounded-2xl px-4 py-2 text-sm font-bold ${note.ok ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>{note.text}</p>}
         {!on ? <p className="text-center text-white/50 py-16">Loading…</p> : (
           <>
+            {now < Date.parse(ENG.newYear.closes) && (
+              <Link href="/newyear" className="block rounded-3xl bg-gradient-to-br from-indigo-900 via-violet-800 to-pink-700 p-5 space-y-1 shadow-xl ring-1 ring-amber-300/40">
+                <p className="text-xs font-black uppercase tracking-widest text-amber-300">{now < Date.parse(ENG.newYear.opens) ? `Opens ${new Date(ENG.newYear.opens).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · practise now` : "Live now"}</p>
+                <h2 className="text-2xl font-black">🎆 {ENG.newYear.name}</h2>
+                <p className="text-sm text-white/80">A 3D fireworks game over the city. Fill the Sky Meter with everyone, send up a wish lantern and be there for the midnight countdown.</p>
+                <p className="text-sm font-black text-amber-300">Play ▶</p>
+              </Link>
+            )}
             {on.live.map((e) => (
               <section key={e.id} className="rounded-3xl bg-gradient-to-br from-rose-500 to-amber-500 p-5 text-center space-y-2 shadow-xl">
                 <p className="text-6xl animate-bounce">{e.fx}</p>

@@ -731,6 +731,12 @@
       "rarity": "epic",
       "gems": 0,
       "availability": "reward"
+    },
+    "badge:ny:sky-2027": {
+      "name": "Sky Maker 2027 badge",
+      "rarity": "legendary",
+      "gems": 0,
+      "availability": "reward"
     }
   },
   "dailyLogin": {
@@ -3123,7 +3129,7 @@
             "look": {
               "color": "#eab308",
               "glass": "#fde68a",
-              "w": 3.0
+              "w": 3
             }
           },
           {
@@ -3187,7 +3193,7 @@
             "look": {
               "color": "#d6b77a",
               "glass": "#fbbf24",
-              "w": 3.0
+              "w": 3
             }
           }
         ]
@@ -3344,10 +3350,10 @@
       }
     },
     "stations": {
-      "kettle": 3.0,
-      "sweets": 3.0,
-      "oven": 4.0,
-      "saffron": 1.0,
+      "kettle": 3,
+      "sweets": 3,
+      "oven": 4,
+      "saffron": 1,
       "burnAfter": 10
     },
     "days": {
@@ -3408,5 +3414,90 @@
       }
     ],
     "maxTargetX": 2.5
+  },
+  "newYear": {
+    "_note": "The New Year Sky Show (src/components/newyear3d/SkyShow.tsx, /newyear): a 3D fireworks game over the Burj, open from opens to closes. Tap each rocket as its ring closes; a show lasts seconds, the first paidShowsPerDay a day pay aedPerPoint per point (at most maxAedPerShow). The server refuses runs shorter than minSeconds and caps score and bursts by time. Every burst fills the shared Sky Meter; when it passes a tier, everyone who played a show collects it. At midnight the liveEvent (liveEvents) is collected on the same page. wishes are the lanterns players send up.",
+    "id": "ny-2027",
+    "name": "New Year Sky Show",
+    "opens": "2026-12-24T00:00:00Z",
+    "closes": "2027-01-01T20:00:00Z",
+    "midnight": "2026-12-31T20:00:00Z",
+    "liveEvent": "ny-2027",
+    "seconds": 60,
+    "minSeconds": 20,
+    "paidShowsPerDay": 5,
+    "aedPerPoint": 40,
+    "maxAedPerShow": 150000,
+    "pointsPerSecond": 300,
+    "burstsPerSecond": 3.5,
+    "points": {
+      "good": 10,
+      "perfect": 25,
+      "goldX": 3,
+      "lantern": 50,
+      "comboStep": 5,
+      "maxMult": 4
+    },
+    "tiers": [
+      {
+        "bursts": 5000,
+        "aed": 250000
+      },
+      {
+        "bursts": 15000,
+        "aed": 500000
+      },
+      {
+        "bursts": 30000,
+        "aed": 1000000
+      },
+      {
+        "bursts": 60000,
+        "aed": 2000000,
+        "item": "badge:ny:sky-2027"
+      }
+    ],
+    "wishes": [
+      {
+        "id": "money",
+        "icon": "💰",
+        "label": "More money"
+      },
+      {
+        "id": "love",
+        "icon": "❤️",
+        "label": "Love"
+      },
+      {
+        "id": "health",
+        "icon": "🌿",
+        "label": "Good health"
+      },
+      {
+        "id": "travel",
+        "icon": "✈️",
+        "label": "Travel"
+      },
+      {
+        "id": "home",
+        "icon": "🏡",
+        "label": "A new home"
+      },
+      {
+        "id": "family",
+        "icon": "👨‍👩‍👧",
+        "label": "Family"
+      },
+      {
+        "id": "success",
+        "icon": "🚀",
+        "label": "Success"
+      },
+      {
+        "id": "peace",
+        "icon": "🕊️",
+        "label": "Peace"
+      }
+    ]
   }
 }

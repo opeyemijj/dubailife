@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCitizen } from "@/lib/citizenStore";
 import { loadWhatsOn, type WhatsOn } from "@/lib/playloops";
+import ENG from "@/data/engagement/engagement.json";
 
 export function LiveNowHost() {
   const { citizen } = useCitizen();
@@ -23,9 +24,10 @@ export function LiveNowHost() {
   const ev = on?.live.find((e) => !e.claimed);
   const boost = on?.boosts[0];
   if (!ev && !boost) return null;
-  if (path?.startsWith("/events") || (boost && !ev && path?.startsWith("/cafe"))) return null;
+  const ny = ev?.id === ENG.newYear.liveEvent;
+  if (path?.startsWith("/events") || path?.startsWith("/newyear") || (boost && !ev && path?.startsWith("/cafe"))) return null;
   return (
-    <Link href={ev ? "/events" : "/cafe"}
+    <Link href={ev ? (ny ? "/newyear" : "/events") : "/cafe"}
       className="fixed left-1/2 -translate-x-1/2 top-[calc(max(0.6rem,env(safe-area-inset-top))+3.4rem)] z-[49] rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-black px-4 py-1.5 shadow-lg animate-pulse whitespace-nowrap">
       {ev ? `${ev.fx} Live now: ${ev.name}. Tap to be there` : `⚡ ${boost!.label} for a few minutes!`}
     </Link>

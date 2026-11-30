@@ -272,3 +272,10 @@ html[data-clean] .dl-hide-clean { display: none !important; }
   0%, 100% { transform: translateX(-26px); }
   50% { transform: translateX(26px); }
 }
+
+/* New Year Sky Show: the score that floats up off a burst. */
+@keyframes nyPop {
+  0% { opacity: 0; transform: translate(-50%, -60%) scale(0.7); }
+  20% { opacity: 1; transform: translate(-50%, -110%) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -260%) scale(1); }
+}
