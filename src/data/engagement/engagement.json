@@ -3254,5 +3254,111 @@
   },
   "privateParty": {
     "gems": 500000
+  },
+  "karakRush": {
+    "_note": "The 3D café game (src/components/cafe3d/KarakRush.tsx). Coins are earned in a shift and paid out as game AED (aedPerCoin); the server checks a shift's length and how many orders could fit in it.",
+    "shiftSeconds": 150,
+    "minSeconds": 40,
+    "secondsPerServe": 5,
+    "aedPerCoin": 1000,
+    "maxCoinsPerOrder": 90,
+    "dailyPaidShifts": 20,
+    "menu": {
+      "karak": {
+        "name": "Karak",
+        "icon": "☕",
+        "coins": 10,
+        "from": 1
+      },
+      "luqaimat": {
+        "name": "Luqaimat",
+        "icon": "🍩",
+        "coins": 12,
+        "from": 1
+      },
+      "manakish": {
+        "name": "Manakish",
+        "icon": "🍕",
+        "coins": 15,
+        "from": 2
+      },
+      "saffron": {
+        "name": "Saffron karak",
+        "icon": "🧡",
+        "coins": 22,
+        "from": 3
+      },
+      "kunafa": {
+        "name": "Kunafa",
+        "icon": "🧀",
+        "coins": 28,
+        "from": 4
+      }
+    },
+    "stations": {
+      "kettle": 3.0,
+      "sweets": 3.0,
+      "oven": 4.0,
+      "saffron": 1.0,
+      "burnAfter": 10
+    },
+    "days": {
+      "spawnStart": 8.5,
+      "spawnStep": 0.5,
+      "spawnMin": 3.5,
+      "patienceStart": 32,
+      "patienceStep": 1.2,
+      "patienceMin": 18,
+      "twoItemsFrom": 3,
+      "targetStart": 110,
+      "targetStep": 35
+    },
+    "comboSeconds": 4,
+    "comboBonus": 3,
+    "upgrades": [
+      {
+        "id": "stoves",
+        "name": "Faster stoves",
+        "icon": "🔥",
+        "about": "Everything cooks 15% faster a level.",
+        "costs": [
+          2000000,
+          6000000,
+          15000000
+        ]
+      },
+      {
+        "id": "patience",
+        "name": "Comfy seats",
+        "icon": "🛋️",
+        "about": "Customers wait 15% longer a level.",
+        "costs": [
+          1500000,
+          5000000,
+          12000000
+        ]
+      },
+      {
+        "id": "tray",
+        "name": "Serving tray",
+        "icon": "🍽️",
+        "about": "Carry 3 things instead of 2.",
+        "costs": [
+          4000000
+        ]
+      },
+      {
+        "id": "decor",
+        "name": "Nicer décor",
+        "icon": "🪴",
+        "about": "Tips 20% bigger a level.",
+        "costs": [
+          2500000,
+          8000000,
+          20000000
+        ]
+      }
+    ],
+    "maxTargetX": 2.5
   }
 }

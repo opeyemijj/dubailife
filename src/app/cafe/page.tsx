@@ -21,6 +21,7 @@ import {
 } from "@/lib/playloops";
 import { gameAudio } from "@/utils/gameAudio";
 import { CafeExtras } from "@/components/engagement/CafeExtras";
+import { KarakRush } from "@/components/cafe3d/KarakRush";
 
 type Tab = "board" | "story" | "renovate";
 // Used only in tap handlers and effects (item drops, bubbles, recharge times).
@@ -46,6 +47,7 @@ function CafePage() {
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [now, setNow] = useState(() => clock());
   const [piggyBuy, setPiggyBuy] = useState(false);
+  const [rush, setRush] = useState(params.get("play") === "1");
   const taps = useRef(0);
   const flushT = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveT = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -238,8 +240,17 @@ function CafePage() {
 
       {helpId && <HelpBanner id={helpId} say={say} />}
 
+      {/* The main game: Karak Rush in 3D. */}
+      <button onClick={() => { gameAudio.playConfirmSound(); setRush(true); }}
+        className="w-full rounded-3xl p-4 text-left bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 shadow-xl shadow-orange-900/40 active:scale-[0.99] transition-transform">
+        <p className="text-xs font-black uppercase tracking-widest text-white/80">Play in 3D</p>
+        <p className="text-2xl font-black">☕ Karak Rush</p>
+        <p className="text-sm font-bold text-white/90">Run the counter: brew, bake and serve before your customers lose patience. Tips, combos, a new dish every day.</p>
+        <span className="mt-2 inline-block rounded-full bg-white text-orange-700 px-4 py-1.5 text-sm font-black">Open the café ▶</span>
+      </button>
+
       <nav className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white/5">
-        {([["board", "Café"], ["story", "Story"], ["renovate", "Renovate"]] as const).map(([id, label]) => (
+        {([["board", "Puzzle"], ["story", "Story"], ["renovate", "Renovate"]] as const).map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} className={`h-9 rounded-xl text-sm font-black ${tab === id ? "bg-white text-zinc-950" : "text-white/70"}`}>{label}</button>
         ))}
       </nav>
@@ -327,6 +338,7 @@ function CafePage() {
           note="You get exactly the game money shown. It's virtual and can't be cashed out."
           onConfirm={() => orderPiggy()} onClose={() => { setPiggyBuy(false); void load(); }} />
       )}
+      {rush && <KarakRush reno={cafe.reno} onClose={() => { setRush(false); void load(); }} />}
     </Shell>
   );
 }
