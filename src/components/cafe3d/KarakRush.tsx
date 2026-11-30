@@ -27,6 +27,8 @@ import { useMoney } from "@/lib/money";
 import { emitGems } from "@/lib/gems";
 import { STORY } from "@/lib/playloops";
 import ENG from "@/data/engagement/engagement.json";
+import { continuePrice, errorText, lgDemo, lgDemoBoosters, lgDemoChest, lgDemoLoseLife, lgRefill } from "@/lib/levelGames";
+import { BoosterPicker, ContinueOffer, LivesPill, MoneyLines, OutOfLives, type Tone } from "@/components/levelgames/LevelUI";
 import { gameAudio } from "@/utils/gameAudio";
 
 const CFG = ENG.karakRush;
@@ -66,6 +68,10 @@ interface Live {
   hands: Item[]; stations: Record<StationId, Station>;
   customers: Customer[]; nextId: number; spawnIn: number; vipIn: number;
   coins: number; served: number; lost: number; combo: number; lastServe: number;
+  /** Coins lost to burnt or binned food, and fines for customers who walked out (paid shifts are charged these). */
+  waste: number; fines: number;
+  /** How long the shift is (overtime adds to it), and the Calm crowd booster. */
+  len: number; calm: boolean;
   near: { kind: "station"; id: StationId } | { kind: "customer"; id: number } | null;
   pops: Array<{ id: number; text: string; at: number; x: number; z: number }>;
   over: boolean; spots: Array<[number, number]>;
@@ -82,15 +88,20 @@ const capacity = (up: Record<string, number>) => 2 + (lvl(up, "tray") > 0 ? 1 : 
 const ICON: Record<Item, string> = { ...Object.fromEntries(DISHES.map((d) => [d, CFG.menu[d].icon])), cheese: "🧀", burnt: "💨" } as Record<Item, string>;
 const NAME: Record<Item, string> = { ...Object.fromEntries(DISHES.map((d) => [d, CFG.menu[d].name])), cheese: "Cheese", burnt: "Burnt food" } as Record<Item, string>;
 
-function freshLive(day: number): Live {
+function freshLive(day: number, boosters: string[] = [], extra = 0): Live {
   const st = (): Station => ({ cook: null, start: 0, dur: 0 });
-  return {
+  const s: Live = {
     t: 0, x: 0, z: -1.2, yaw: Math.PI, moving: false, hands: [],
     stations: { kettle: st(), saffron: st(), oven: st(), fridge: st(), sweets: st(), bin: st() },
     customers: [], nextId: 1, spawnIn: 1.5, vipIn: 35 + day * 2, coins: 0, served: 0, lost: 0, combo: 0, lastServe: -99,
-    near: null, pops: [], over: false, spots: [],
+    near: null, pops: [], over: false, spots: [], waste: 0, fines: 0, len: CFG.shiftSeconds + extra, calm: boosters.includes("calm"),
   };
+  // Pre-brewed: a karak ready on the kettle and luqaimat on the stand.
+  if (boosters.includes("prebrew")) { s.stations.kettle = { cook: "karak", start: -1, dur: 0.5 }; s.stations.sweets = { cook: "luqaimat", start: -1, dur: 0.5 }; }
+  return s;
 }
+/** What wasting a dish costs (in coins). */
+const wasteOf = (it: Item) => (it in CFG.menu ? Math.round(CFG.menu[it as Dish].coins * CFG.money.wastePct / 100) : 0);
 
 // ---------------------------------------------------------------- the food you see
 
@@ -207,7 +218,7 @@ function Scene({ live, controls, keys, day, upgrades, reno, onAction, look, snap
     camera.lookAt(camX.current, 0.4, -0.6);
 
     // Customers: come in, wait (patience runs down), leave.
-    const shiftLeft = CFG.shiftSeconds - s.t;
+    const shiftLeft = s.len - s.t;
     s.spawnIn -= dt; s.vipIn -= dt;
     const free = SPOTS.map((_, i) => i).filter((i) => !s.customers.some((c) => c.spot === i && c.state !== "out"));
     const slot = Array.from({ length: SLOTS }, (_, i) => i).find((i) => !s.customers.some((c) => c.slot === i));
@@ -217,7 +228,7 @@ function Scene({ live, controls, keys, day, upgrades, reno, onAction, look, snap
       const vip = s.vipIn <= 0 ? VIPS[Math.floor(rnd() * VIPS.length)] : null;
       if (vip) s.vipIn = 40 + rnd() * 20;
       const spot = free[Math.floor(rnd() * free.length)];
-      const max = patienceFor(day, upgrades) * (vip ? 0.85 : 1) * (n === 2 ? 1.35 : 1);
+      const max = patienceFor(day, upgrades) * (vip ? 0.85 : 1) * (n === 2 ? 1.35 : 1) * (s.calm ? 1.3 : 1);
       const order = Array.from({ length: n }, () => menu[Math.floor(rnd() * menu.length)]);
       s.customers.push({ id: s.nextId++, look: lookOf(s.nextId + day * 3), spot, x: DOOR[0], z: DOOR[1], state: "in",
         order, patience: max, max, vip, mood: "ok", slot, value: order.reduce((a, o) => a + CFG.menu[o].coins, 0) });
@@ -232,7 +243,13 @@ function Scene({ live, controls, keys, day, upgrades, reno, onAction, look, snap
         c.patience -= dt;
         if (c.patience <= 0 || shiftLeft <= 0) {
           c.state = "out"; c.mood = "angry";
-          if (shiftLeft > 0) { s.lost++; s.combo = 0; s.pops.push({ id: s.nextId++, text: "😠 Left!", at: s.t, x: c.x, z: c.z }); }
+          if (shiftLeft > 0) {
+            // A customer who walks out: a fine of walkoutPct of their order.
+            const fine = Math.round(c.value * CFG.money.walkoutPct / 100);
+            s.lost++; s.combo = 0; s.fines += fine;
+            s.pops.push({ id: s.nextId++, text: `😠 Left! −${fine}`, at: s.t, x: c.x, z: c.z });
+            gameAudio.sfx("error");
+          }
         }
       }
       const g = groups.current[c.slot];
@@ -263,7 +280,7 @@ function Scene({ live, controls, keys, day, upgrades, reno, onAction, look, snap
     spots.current = list.slice(0, 6);
     s.spots = spots.current;
 
-    if (s.t >= CFG.shiftSeconds) s.over = true;
+    if (s.t >= s.len) s.over = true;
   });
 
   return (
@@ -336,7 +353,7 @@ function Scene({ live, controls, keys, day, upgrades, reno, onAction, look, snap
 // ---------------------------------------------------------------- the HUD's view of the game
 
 interface Snapshot {
-  t: number; coins: number; served: number; lost: number; combo: number; moving: boolean; hands: Item[];
+  t: number; len: number; coins: number; waste: number; fines: number; served: number; lost: number; combo: number; moving: boolean; hands: Item[];
   stations: Record<StationId, { cook: Item | null; progress: number; burn: number }>;
   customers: Array<{ id: number; slot: number; look: AvatarLookProps; x: number; z: number; state: Customer["state"]; order: Dish[]; frac: number; vip: string | null; mood: Customer["mood"] }>;
   pops: Array<{ id: number; text: string; x: number; z: number; age: number }>;
@@ -351,7 +368,7 @@ function snapshot(s: Live, day: number, up: Record<string, number>): Snapshot {
     return [st.id, { cook: x.cook, progress, burn }];
   })) as Snapshot["stations"];
   return {
-    t: s.t, coins: s.coins, served: s.served, lost: s.lost, combo: s.combo, moving: s.moving, hands: [...s.hands], stations,
+    t: s.t, len: s.len, coins: s.coins, waste: s.waste, fines: s.fines, served: s.served, lost: s.lost, combo: s.combo, moving: s.moving, hands: [...s.hands], stations,
     customers: s.customers.map((c) => ({ id: c.id, slot: c.slot, look: c.look, x: c.x, z: c.z, state: c.state, order: [...c.order], frac: Math.max(0, c.patience / c.max), vip: c.vip, mood: c.mood })),
     pops: s.pops.map((p) => ({ id: p.id, text: p.text, x: p.x, z: p.z, age: s.t - p.at })),
     action: actionLabel(s, day, up), hint: hintFor(s, day), over: s.over,
@@ -395,9 +412,20 @@ function hintFor(s: Live, day: number): string {
 
 // ---------------------------------------------------------------- the game
 
-type Phase = "menu" | "play" | "done";
-interface Result { served: number; coins: number; stars: number; aed: number; nextDay: boolean; pack: boolean; paidOut: boolean }
-interface RushState { day: number; upgrades: Record<string, number>; best: Record<string, number>; stars: number; target: number; balance: number; paidToday: number; dailyPaid: number }
+type Phase = "menu" | "play" | "continue" | "done";
+interface Result {
+  served: number; coins: number; stars: number; aed: number; nextDay: boolean; pack: boolean; paidOut: boolean;
+  paid?: boolean; takings?: number; waste?: number; fines?: number; taken?: number; stock?: number; net?: number;
+  chest?: { aed: number; level: number } | null; lives?: number; max?: number; nextAt?: string | null; balance?: number;
+}
+interface RushState {
+  day: number; upgrades: Record<string, number>; best: Record<string, number>; stars: number; target: number; balance: number; paidToday: number; dailyPaid: number;
+  stock: number; boosters: Record<string, number>; chests: number; lives: number; max: number; nextAt: string | null;
+}
+interface Shift { id: number; day: number; target: number; upgrades: Record<string, number>; paid: boolean; stock: number; boosters: string[]; extra: number; continues: number }
+const TONE: Tone = { panel: "from-amber-900 to-stone-950", accent: "bg-amber-400", accentText: "text-amber-950", node: "bg-amber-700 text-white" };
+const PER = CFG.aedPerCoin;
+const stockFor = (target: number) => Math.ceil(target * CFG.money.stockPct / 100) * PER;
 
 export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; reno?: Record<string, number>;
   /** Development only (/dev/karak): play without the server, starting on this day. Nothing is saved or paid. */
@@ -406,7 +434,9 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
   const money = useMoney();
   const [state, setState] = useState<RushState | null>(null);
   const [phase, setPhase] = useState<Phase>("menu");
-  const [shift, setShift] = useState<{ id: number; day: number; target: number; upgrades: Record<string, number> } | null>(null);
+  const [shift, setShift] = useState<Shift | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const live = useRef<Live>(freshLive(1));
@@ -418,7 +448,12 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
   useEffect(() => { if (demo) (window as unknown as { __KR: unknown }).__KR = { live, act }; });
 
   const load = useCallback(async () => {
-    if (demo) { setState({ day: demo.day, upgrades: {}, best: {}, stars: 0, target: CFG.days.targetStart + CFG.days.targetStep * (demo.day - 1), balance: 0, paidToday: 0, dailyPaid: CFG.dailyPaidShifts }); return; }
+    if (demo) {
+      const d = lgDemo("karak", demo.day), day = Math.max(demo.day, d.level), target = CFG.days.targetStart + CFG.days.targetStep * (day - 1);
+      setState({ day, upgrades: {}, best: {}, stars: 0, target, balance: d.balance, paidToday: d.paidToday, dailyPaid: d.dailyPaid,
+        stock: stockFor(target), boosters: { ...d.boosters }, chests: d.chests, lives: d.lives, max: d.max, nextAt: d.nextAt });
+      return;
+    }
     const { data, error: e } = await supabase().rpc("karak_state");
     if (e) setError("Couldn't open the café. Try again."); else setState(data as RushState);
   }, []);
@@ -477,10 +512,17 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
     }
     const st = STATIONS.find((x) => x.id === n.id)!, x = s.stations[n.id];
     if (st.from > day) return;
-    if (n.id === "bin") { if (s.hands.length) { s.hands.pop(); gameAudio.playClickSound(); } return; }
+    if (n.id === "bin") {
+      if (s.hands.length) {
+        const w = wasteOf(s.hands.pop()!);
+        if (w) { s.waste += w; s.pops.push({ id: s.nextId++, text: `🗑️ Wasted −${w}`, at: s.t, x: s.x, z: s.z }); }
+        gameAudio.playClickSound();
+      }
+      return;
+    }
     if (n.id === "fridge") { if (s.hands.length < cap) { s.hands.push("cheese"); gameAudio.playClickSound(); } return; }
     if (n.id === "saffron") { const i = s.hands.indexOf("karak"); if (i >= 0) { s.hands[i] = "saffron"; gameAudio.playClickSound(); } return; }
-    if (x.cook === "burnt") { x.cook = null; s.coins = Math.max(0, s.coins - 2); gameAudio.playClickSound(); return; }
+    if (x.cook === "burnt") { x.cook = null; gameAudio.playClickSound(); return; }
     if (x.cook && s.t >= x.start + x.dur) { if (s.hands.length < cap) { s.hands.push(x.cook); x.cook = null; gameAudio.playClickSound(); } return; }
     if (x.cook) return;
     let make: Item | null = null;
@@ -502,7 +544,11 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
       const s = live.current;
       for (const st of STATIONS) {
         const x = s.stations[st.id];
-        if (x.cook && x.cook !== "burnt" && s.t >= x.start + x.dur + CFG.stations.burnAfter) x.cook = "burnt";
+        if (x.cook && x.cook !== "burnt" && x.cook !== "cheese" && s.t >= x.start + x.dur + CFG.stations.burnAfter) {
+          const w = wasteOf(x.cook); s.waste += w; x.cook = "burnt";
+          s.pops.push({ id: s.nextId++, text: `💨 Burnt −${w}`, at: s.t, x: st.x, z: ST_FRONT });
+          gameAudio.sfx("error");
+        }
       }
     }, 250);
     return () => clearInterval(t);
@@ -510,11 +556,30 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
 
   const start = async () => {
     setError(null);
-    const { data, error: e } = demo ? { data: { shift: 0, day: state?.day ?? demo.day, target: state?.target ?? 100, upgrades: {} }, error: null } : await supabase().rpc("karak_start");
-    if (e || !data) { setError("Couldn't start the shift. Try again."); return; }
-    const sh = data as { shift: number; day: number; target: number; upgrades: Record<string, number> };
-    setShift({ id: sh.shift, day: sh.day, target: sh.target, upgrades: sh.upgrades });
-    live.current = freshLive(sh.day);
+    if (busy) return;
+    setBusy(true);
+    let data: unknown = null, e: { message?: string } | null = null;
+    if (demo) {
+      // The server's rules, in memory: lives, stock for a paid shift, boosters.
+      const d = lgDemo("karak", demo.day);
+      try {
+        if (d.lives <= 0) throw { message: "no_lives" };
+        const paid = d.paidToday < d.dailyPaid, stock = paid ? stockFor(state?.target ?? 100) : 0;
+        if (d.balance < stock) throw { message: "not_enough_aed" };
+        d.balance -= stock;
+        const used = lgDemoBoosters(d, "karak", picked);
+        if (paid) d.paidToday++;
+        const ot = used.includes("overtime") ? (CFG.boosters.find((b) => b.id === "overtime") as { seconds?: number })?.seconds ?? 0 : 0;
+        data = { shift: Date.now(), day: state?.day ?? demo.day, target: state?.target ?? 100, upgrades: {}, paid, stock, boosters: used, extra: ot };
+      } catch (x) { e = x as { message?: string }; }
+    } else ({ data, error: e } = await supabase().rpc("karak_start", { p_boosters: picked }));
+    setBusy(false);
+    if (e || !data) { setError(e ? errorText(e) : "Couldn't start the shift. Try again."); void load(); return; }
+    const sh = data as { shift: number; day: number; target: number; upgrades: Record<string, number>; paid?: boolean; stock?: number; boosters?: string[]; extra?: number };
+    setShift({ id: sh.shift, day: sh.day, target: sh.target, upgrades: sh.upgrades, paid: sh.paid ?? true, stock: sh.stock ?? 0, boosters: sh.boosters ?? [], extra: sh.extra ?? 0, continues: 0 });
+    setPicked([]);
+    emitGems();
+    live.current = freshLive(sh.day, sh.boosters ?? [], sh.extra ?? 0);
     setSnap(snapshot(live.current, sh.day, sh.upgrades));
     setResult(null);
     setPhase("play");
@@ -526,24 +591,56 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
 
   // The shift ends: the server checks it and pays.
   const ending = useRef(false);
-  useEffect(() => {
-    if (phase !== "play" || !snap.over || ending.current || !shift) return;
+  const finish = useCallback(() => {
+    if (ending.current || !shift) return;
     ending.current = true;
     const s = live.current;
-    const end = demo ? Promise.resolve({ data: { served: s.served, coins: s.coins, stars: starsFor(s.coins), aed: 0, nextDay: false, pack: false, paidOut: false }, error: null })
-      : supabase().rpc("karak_end", { p_shift: shift.id, p_served: s.served, p_coins: s.coins, p_stars: starsFor(s.coins) });
+    const end = demo ? Promise.resolve({ data: demoEnd(shift, s, starsFor(s.coins)), error: null })
+      : supabase().rpc("karak_end", { p_shift: shift.id, p_served: s.served, p_coins: s.coins, p_stars: starsFor(s.coins), p_waste: s.waste, p_fines: s.fines });
     void Promise.resolve(end).then(({ data, error: e }) => {
       ending.current = false;
       if (e) setError(/too_short/.test(e.message) ? "That shift was too short to count." : "Couldn't save the shift.");
-      setResult((data as Result) ?? { served: s.served, coins: s.coins, stars: 0, aed: 0, nextDay: false, pack: false, paidOut: false });
+      const r = (data as Result) ?? { served: s.served, coins: s.coins, stars: 0, aed: 0, nextDay: false, pack: false, paidOut: false };
+      setResult(r);
       setPhase("done");
       emitGems();
-      gameAudio.playCoinSound();
+      if ((r.net ?? 0) < 0 || !r.stars) gameAudio.sfx("lose"); else { gameAudio.playCoinSound(); gameAudio.sfx("win"); }
       void load();
     });
+  }, [shift]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Time's up: short of the target, you're offered overtime (for AED) before the shift is counted.
+  useEffect(() => {
+    if (phase !== "play" || !snap.over || ending.current || !shift) return;
+    const t = setTimeout(() => {
+      if (starsFor(live.current.coins) === 0 && continuePrice(shift.continues) !== null) setPhase("continue"); else finish();
+    }, 0);
+    return () => clearTimeout(t);
   }, [snap.over, phase, shift]); // eslint-disable-line react-hooks/exhaustive-deps
+  const overtime = async () => {
+    if (!shift || busy) return;
+    setBusy(true); setError(null);
+    let secs = CFG.continueSeconds, e: { message?: string } | null = null;
+    if (demo) {
+      const d = lgDemo("karak"), price = continuePrice(shift.continues);
+      if (price === null || d.balance < price) e = { message: "not_enough_aed" }; else d.balance -= price;
+    } else {
+      const r = await supabase().rpc("karak_continue", { p_shift: shift.id });
+      e = r.error; if (r.data) secs = (r.data as { seconds: number }).seconds;
+    }
+    setBusy(false);
+    if (e) { setError(errorText(e)); return; }
+    emitGems();
+    setShift({ ...shift, continues: shift.continues + 1 });
+    if (state && demo) setState({ ...state, balance: lgDemo("karak").balance });
+    const s = live.current; s.len += secs; s.over = false; s.spawnIn = 0.5;
+    setSnap(snapshot(s, day, upgrades));
+    setPhase("play");
+    gameAudio.playConfirmSound();
+  };
 
-  const left = Math.max(0, Math.ceil(CFG.shiftSeconds - snap.t));
+  const left = Math.max(0, Math.ceil(snap.len - snap.t));
+  // Money so far this shift: takings less waste and walk-outs, less the stock you paid (paid shifts only).
+  const netNow = shift?.paid ? (snap.coins - snap.waste - snap.fines) * PER - shift.stock : 0;
   const pct = Math.min(1, snap.coins / (2 * target));
 
   return (
@@ -563,6 +660,12 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
                 {[0.5, 0.75, 1].map((m, i) => <span key={m} className="absolute top-0 h-full w-0.5 bg-white/60" style={{ left: `${m * 100 - 0.5}%` }} title={`${i + 1} star`} />)}
               </div>
               <div className="mt-1 flex justify-between text-[11px] font-black"><span>🪙 {snap.coins} coins · {snap.served} served{snap.lost ? ` · ${snap.lost} left` : ""}</span><span>{"⭐".repeat(starsFor(snap.coins)) || `Target ${target}`}</span></div>
+              {shift?.paid && (
+                <div className="mt-0.5 flex justify-between text-[11px] font-black">
+                  <span className="text-white/60">{snap.waste || snap.fines ? `Lost ${money((snap.waste + snap.fines) * PER)} to waste & walk-outs` : "No waste yet 👌"}</span>
+                  <span className={netNow >= 0 ? "text-emerald-300" : "text-rose-300"}>{netNow >= 0 ? "+" : "−"}{money(Math.abs(netNow))}</span>
+                </div>
+              )}
             </div>
             <button onClick={() => { live.current.over = true; }} className="pointer-events-auto rounded-full bg-black/60 px-3 py-2 text-xs font-black">End shift</button>
           </div>
@@ -581,25 +684,45 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
 
       {phase === "menu" && (
         <Panel>
-          {!state ? <p className="text-center py-10 text-white/60">{error ?? "Opening the café…"}</p> : (
+          {!state ? <p className="text-center py-10 text-white/60">{error ?? "Opening the café…"}</p> : state.lives <= 0 ? (
+            <OutOfLives game="karak" nextAt={state.nextAt} balance={state.balance} tone={TONE} onBack={onClose}
+              onRefill={async () => { try { await lgRefill("karak", !!demo); gameAudio.playConfirmSound(); void load(); } catch (x) { setError(errorText(x as { message?: string })); } }} />
+          ) : (
             <>
+              <div className="flex items-center justify-between"><LivesPill lives={state.lives} max={state.max} nextAt={state.nextAt} /><span className="text-xs font-black text-white/70">💳 {money(state.balance)}</span></div>
               <p className="text-center text-5xl">☕</p>
               <h1 className="text-center text-3xl font-black">Karak Rush · Day {state.day}</h1>
               <p className="text-center text-sm text-white/70">Serve as many customers as you can in {Math.round(CFG.shiftSeconds / 60 * 10) / 10} minutes. Target: {state.target} coins for ⭐, {Math.ceil(state.target * 1.5)} for ⭐⭐, {state.target * 2} for ⭐⭐⭐.</p>
               <MenuToday day={state.day} />
-              <ul className="text-xs text-white/70 space-y-1 rounded-2xl bg-white/5 p-3">
-                <li>🕹️ Move with the stick (or WASD). Tap the big button (or Space) to do things.</li>
-                <li>🫖 Brew, fry and bake at the stations behind you; take it across the counter to whoever ordered it.</li>
-                <li>🔥 Don&apos;t leave food on the stove too long: it burns.</li>
-                <li>⚡ Serve fast for tips and combos. VIP guests tip double.</li>
-              </ul>
-              <p className="text-center text-xs text-white/60">Coins pay out as game money: 1 coin = {money(CFG.aedPerCoin)}. {state.paidToday >= state.dailyPaid ? "You've had today's paid shifts: these ones are for practice and stars." : `${state.dailyPaid - state.paidToday} paid shifts left today.`}</p>
+              {state.paidToday < state.dailyPaid ? (
+                <div className="rounded-2xl bg-black/25 p-3 text-xs space-y-1">
+                  <p className="font-black text-sm">💰 The money</p>
+                  <p className="text-white/75">Stock for today: <b className="text-white">{money(state.stock)}</b>, paid when you open.</p>
+                  <p className="text-white/75">Every coin you take = <b className="text-emerald-300">{money(PER)}</b>. A ⭐⭐⭐ shift makes about <b className="text-emerald-300">{money(state.target * 2 * PER - state.stock)}</b>.</p>
+                  <p className="text-white/75">Burnt or binned food costs {CFG.money.wastePct}% of the dish. A customer who walks out: a fine of {CFG.money.walkoutPct}% of their order.</p>
+                  <p className="text-white/50">No stars = you lose a ❤️ life. {state.dailyPaid - state.paidToday} paid shifts left today.</p>
+                </div>
+              ) : <p className="text-center text-xs text-white/60">You&apos;ve had today&apos;s paid shifts: these ones are free practice (no stock, no pay).</p>}
+              <p className="text-sm font-black">Boosters for this shift</p>
+              <BoosterPicker game="karak" owned={state.boosters} picked={picked} balance={state.balance - (state.paidToday < state.dailyPaid ? state.stock : 0)}
+                onToggle={(id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))} />
               {error && <p className="text-center text-sm font-bold text-rose-300">{error}</p>}
-              <button onClick={() => void start()} className="w-full h-14 rounded-2xl bg-amber-400 text-amber-950 text-lg font-black">Open the café ▶</button>
+              <button disabled={busy} onClick={() => void start()} className="w-full h-14 rounded-2xl bg-amber-400 text-amber-950 text-lg font-black disabled:opacity-50">
+                Open the café ▶{state.paidToday < state.dailyPaid ? ` · ${money(state.stock + picked.reduce((a, id) => a + ((state.boosters[id] ?? 0) > 0 ? 0 : CFG.boosters.find((b) => b.id === id)?.aed ?? 0), 0))}` : ""}
+              </button>
+              {state.balance < state.stock && state.paidToday < state.dailyPaid && <a href="/wallet" className="block text-center rounded-2xl bg-emerald-500 text-emerald-950 py-3 text-sm font-black">💳 Not enough for stock · Get AED</a>}
               <Upgrades state={state} onBought={() => void load()} />
               <button onClick={onClose} className="w-full text-sm font-bold text-white/50">Back</button>
             </>
           )}
+        </Panel>
+      )}
+
+      {phase === "continue" && shift && (
+        <Panel>
+          <ContinueOffer what={`⏱️ +${CFG.continueSeconds} s overtime`} price={continuePrice(shift.continues) ?? 0} balance={demo ? lgDemo("karak").balance : state?.balance ?? 0} busy={busy} tone={TONE}
+            losing={shift.paid ? `a ❤️ life and your ${money(shift.stock)} stock` : "a ❤️ life"} onContinue={() => void overtime()} onGiveUp={finish} />
+          {error && <p className="text-center text-sm font-bold text-rose-300">{error}</p>}
         </Panel>
       )}
 
@@ -608,8 +731,18 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
           <p className="text-center text-5xl">{result.stars ? "⭐".repeat(result.stars) : "😅"}</p>
           <h2 className="text-center text-2xl font-black">{result.stars >= 3 ? "Perfect shift!" : result.stars ? "Shift done!" : "Not quite the target"}</h2>
           <div className="grid grid-cols-3 gap-2 text-center">
-            <Stat k="Served" v={String(result.served)} /><Stat k="Coins" v={String(result.coins)} /><Stat k="Paid" v={result.paidOut ? money(result.aed) : "—"} />
+            <Stat k="Served" v={String(result.served)} /><Stat k="Coins" v={String(result.coins)} /><Stat k="Walked out" v={String(snap.lost)} />
           </div>
+          {result.paid !== false && result.net !== undefined ? (
+            <MoneyLines net={result.net} lines={[
+              { label: "Takings", aed: result.takings ?? 0 },
+              { label: "Burnt & binned food", aed: -(result.waste ?? 0) },
+              { label: "Walk-out fines", aed: -(result.fines ?? 0) },
+              { label: "Stock", aed: -(result.stock ?? 0) },
+            ]} />
+          ) : <p className="text-center text-xs text-white/60">A practice shift: nothing paid or charged.</p>}
+          {result.chest && <p className="rounded-2xl bg-fuchsia-500/25 text-fuchsia-100 text-center p-2 text-sm font-black">🎁 Chest for day {result.chest.level}: {money(result.chest.aed)} and one of each booster!</p>}
+          {!result.stars && result.lives !== undefined && <p className="text-center text-sm font-black text-rose-300">💔 You lost a life · {result.lives}/{result.max} left</p>}
           {result.nextDay && <p className="rounded-2xl bg-emerald-500/20 text-emerald-200 text-center p-2 text-sm font-black">Day {day + 1} unlocked{CFG.menu && unlocked(day + 1).length > unlocked(day).length ? `: new dish, ${NAME[unlocked(day + 1).at(-1)!]}!` : "!"}</p>}
           {result.pack && <p className="text-center text-sm font-bold text-cyan-200">📒 You earned a sticker pack.</p>}
           {result.stars > 0 && <p className="text-center text-xs text-white/60">Your ⭐ unlock the café&apos;s story (Story tab).</p>}
@@ -620,6 +753,21 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
       )}
     </main>
   );
+}
+
+/** Development only: karak_end's money rules, in memory. */
+function demoEnd(sh: Shift, s: Live, stars: number): Result {
+  const d = lgDemo("karak");
+  const takings = sh.paid ? s.coins * PER : 0, cost = sh.paid ? (s.waste + s.fines) * PER : 0;
+  const aed = Math.max(0, takings - cost);
+  const taken = cost > takings ? Math.min(cost - takings, sh.stock * CFG.money.maxLossX, Math.max(0, d.balance)) : 0;
+  d.balance += aed - taken;
+  const nextDay = stars >= 1 && sh.day === d.level;
+  let chest = null;
+  if (nextDay) { d.level++; chest = lgDemoChest(d, "karak", sh.day); }
+  if (!stars) lgDemoLoseLife(d);
+  return { served: s.served, coins: s.coins, stars, aed, nextDay, pack: false, paidOut: aed > 0, paid: sh.paid, takings, waste: s.waste * PER, fines: s.fines * PER,
+    taken, stock: sh.stock, net: aed - taken - sh.stock, chest, lives: d.lives, max: d.max, nextAt: d.nextAt, balance: d.balance };
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
