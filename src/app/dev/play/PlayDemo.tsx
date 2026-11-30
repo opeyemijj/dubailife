@@ -1,7 +1,7 @@
 "use client";
 
-import { PlaySheet } from "@/components/engagement/PlaySheet";
+import { PlayHub } from "@/components/engagement/PlayHub";
 
 export function PlayDemo() {
-  return <main className="min-h-[100dvh] bg-slate-800"><PlaySheet onClose={() => {}} /></main>;
+  return <main className="min-h-[100dvh] bg-slate-950 text-white pb-10"><PlayHub /></main>;
 }

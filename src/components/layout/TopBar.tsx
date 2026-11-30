@@ -1,5 +1,6 @@
 "use client";
 
+import { openMore } from "@/components/layout/MoreMenu";
 import Link from "next/link";
 import { useMoney } from "@/lib/money";
 import { useEffect, useState } from "react";
@@ -58,9 +59,9 @@ export function TopBar({ walletBalance: walletOverride, cities = false }: TopBar
       <div className="max-w-4xl mx-auto pointer-events-auto flex items-center justify-between gap-2 bg-white/95 backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] pl-1.5 pr-1.5 py-1.5 rounded-full">
         <div className="flex items-center gap-1.5 min-w-0">
           <button
-            onClick={() => { gameAudio.playClickSound(); openLife("profile"); }}
-            title="Open Profile, Visa & Budget, and League"
-            aria-label="Open Profile, Visa & Budget, and League"
+            onClick={() => { gameAudio.playClickSound(); openMore(); }}
+            title="Me: profile, wallet, store, goals and more"
+            aria-label="Me: profile, wallet, store, goals and more"
             className="relative flex items-center gap-1.5 pr-2 pl-0.5 py-0.5 rounded-full bg-slate-900/5 hover:bg-slate-900/10 border border-slate-200/80 active:scale-95 transition-all shrink-0 cursor-pointer"
           >
             <div className="relative">

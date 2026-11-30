@@ -560,7 +560,7 @@ export const WIKI_HUBS: WikiHub[] = [
         title: "12 Solo & Multiplayer Games in Game City",
         badge: "Instant Arcade & PvP",
         summary:
-          "Head to **Game City** on the map or open **Phone → Games** to play 12 classic and arcade games solo, against AI bots, or in live multiplayer rooms.",
+          "Head to **Game City** on the map or tap **Play → Arcade** to play 12 classic and arcade games solo, against AI bots, or in live multiplayer rooms.",
         bullets: [
           "**🎱 3D 8-Ball Pool**: Switch between **3D Lounge View** (with standing 3D avatars around the table) and **2D Top View**. Drag to aim, release to shoot, and tap **📲 Challenge Friend** to broadcast a join link!",
           "**🎲 Board & Card Classics**: **Ludo, Chess, Checkers, Whot, Ayo, Dominoes, Connect Four, and Tic-Tac-Toe**.",

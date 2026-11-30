@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Camera, Home, LayoutGrid, Map, Smartphone, X } from "lucide-react";
+import { Camera, Gamepad2, Home, Map, Smartphone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
-import { openMore, useMoreBadge } from "@/components/layout/MoreMenu";
 import { useCitizen } from "@/lib/citizenStore";
 import { useUnreadTotal } from "@/lib/unread";
 import { useLifeLoop, visaInfo } from "@/lib/lifeLoop";
@@ -21,7 +20,7 @@ import { useCityMapPath } from "@/lib/city/presence";
 import { leftToEarn, millions, openBigMissions, useBigMissions } from "@/lib/bigMissions";
 import { DRAW, drawOpen, isReturning, openDraw, useDraw } from "@/lib/draw";
 import { goalSlot, RailButton } from "@/components/layout/mapRail";
-import { openPlay, useUnplayed } from "@/components/engagement/PlaySheet";
+import { useUnplayed } from "@/components/engagement/PlaySheet";
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -47,9 +46,9 @@ export function BottomNav() {
           <nav className="relative h-[60px] p-1.5 flex items-center">
             <NavItem href="/home" icon={<Home className="w-6 h-6" />} label="Home" active={isActive("/home")} />
             <NavItem href={mapPath} icon={<Map className="w-6 h-6" />} label="Map" active={isActive(mapPath)} />
+            {citizen?.id && <PlayButton active={isActive("/play")} />}
             {citizen?.id && <CityButton active={isActive("/gram")} />}
             <PhoneButton unread={unread} />
-            {citizen?.id && <MoreButton active={isActive("/top") || isActive("/wiki")} />}
           </nav>
         </div>
       </div>
@@ -86,25 +85,20 @@ function CityButton({ active }: { active: boolean }) {
   );
 }
 
-/** More: opens the menu of everywhere to go (MoreMenu), with the To do count on it. */
-function MoreButton({ active }: { active: boolean }) {
-  const count = useMoreBadge();
+/** Play: every game and competition (the Play tab), with how many new games you haven't opened yet. */
+function PlayButton({ active }: { active: boolean }) {
+  const unplayed = useUnplayed();
   return (
-    <button
-      onClick={() => { gameAudio.playClickSound(); openMore(); }}
-      aria-label={count ? `More, ${count} to try` : "More"}
+    <Link href="/play" onClick={() => gameAudio.playClickSound()} aria-label={unplayed ? `Play, ${unplayed} new games` : "Play"} aria-current={active ? "page" : undefined}
       className={`relative h-full rounded-full flex items-center justify-center gap-2 transition-all active:scale-95 ${
         active ? "flex-[1.6] bg-emerald-50 text-emerald-700 font-bold text-lg" : "flex-1 text-slate-600 hover:text-slate-900"
-      }`}
-    >
-      <LayoutGrid className="w-6 h-6" />
-      {active && <span>More</span>}
-      {count > 0 && (
-        <span className="absolute top-1 left-1/2 ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-white">
-          {count > 99 ? "99+" : count}
-        </span>
+      }`}>
+      <Gamepad2 className="w-6 h-6" />
+      {active && <span>Play</span>}
+      {unplayed > 0 && !active && (
+        <span className="absolute top-1 left-1/2 ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-white">{unplayed}</span>
       )}
-    </button>
+    </Link>
   );
 }
 
@@ -156,7 +150,6 @@ function MapRail() {
   const alert = useServiceAlert();
   const pulse = useCityPulse();
   const [pulseOpen, setPulseOpen] = useState(false);
-  const unplayed = useUnplayed();
   const visa = life && life.visaTier !== "GOLDEN" ? visaInfo(life.visaTier) : null;
   const items: { key: string; icon: string; badge: string; label: string; tone?: string; alert?: boolean; go: () => void }[] = [];
   // Big Missions first: invite friends on WhatsApp for the biggest rewards in the game.
@@ -166,8 +159,6 @@ function MapRail() {
   const draw = useDraw(citizen && isReturning(citizen.createdAt) ? citizen.id : null);
   if (citizen && draw && drawOpen()) items.push({ key: "draw", icon: "🎟️", badge: `${draw.joined % DRAW.target}/${DRAW.target}`, label: `${DRAW.title}: invite ${DRAW.target} friends, win AED ${DRAW.prizeAed.toLocaleString()} real money`, tone: "bg-gradient-to-br from-emerald-400 to-green-600 text-white", alert: true, go: openDraw });
   if (citizen && big && bigLeft > 0) items.push({ key: "big", icon: "💰", badge: millions(bigLeft).replace("AED ", ""), label: `Big Missions: earn ${millions(bigLeft)}`, tone: "bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950", alert: true, go: openBigMissions });
-  // Play: every game, always there (NEW count until you've opened them).
-  if (citizen) items.push({ key: "play", icon: "🎮", badge: unplayed > 0 ? `${unplayed}` : "", label: unplayed > 0 ? `Play: ${unplayed} new 3D games` : "Play: all the games", tone: "bg-gradient-to-br from-violet-500 to-pink-600 text-white", alert: unplayed > 0, go: openPlay });
   if (missions && !missions.box.claimed) {
     const done = missions.missions.filter((m) => m.done).length;
     items.push({ key: "vault", icon: "🎁", badge: done >= 3 ? "!" : `${done}/3`, label: done >= 3 ? "Daily Vault: unlock it" : `Daily Vault: ${done} of 3 missions`, tone: "bg-slate-900 text-white", alert: done >= 3, go: () => openLife("goals") });

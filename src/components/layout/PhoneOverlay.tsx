@@ -11,11 +11,9 @@ import { ModalPortal } from "@/components/ui/modal-portal";
 import { useCitizen } from "@/lib/citizenStore";
 import { useUnreadTotal } from "@/lib/unread";
 import { openDiscover } from "@/lib/discover";
-import { openLife } from "@/components/life/LifeHub";
 import { GAMES } from "@/lib/games/registry";
 import { dubaiTime, useNow } from "@/lib/dubaiClock";
 import { gameAudio } from "@/utils/gameAudio";
-import { openSheet } from "@/components/layout/HudSheets";
 import { useServices } from "@/lib/cityServices";
 import { JobsApp } from "@/components/phone/JobsApp";
 import { ClinicApp } from "@/components/phone/ClinicApp";
@@ -36,7 +34,10 @@ import { useSpacesStore } from "@/lib/spaces";
 import { useLove } from "@/lib/love";
 import APPS from "@/data/phone/apps.json";
 import { useScreenBusy } from "@/lib/popups";
-import { PHONE_FOLDER, isNewApp, loadPopularity, noteAppOpen, orderApps } from "@/lib/phoneOrder";
+import { isNewApp, loadPopularity, noteAppOpen } from "@/lib/phoneOrder";
+import { feature, searchFeatures, sectionsOf, type Feature } from "@/lib/features";
+import { goFeature } from "@/lib/featureGo";
+import { placeHref, searchPlaces, searchPlayers } from "@/lib/globalSearch";
 
 /** Opens the phone, on an app's screen if given. */
 export const openPhone = (app?: Screen) => window.dispatchEvent(new CustomEvent("dubai:open-phone", { detail: app }));
@@ -126,49 +127,51 @@ function Phone({ me, start, onClose, onMetro }: { me: string; start: Screen; onC
     { id: "cars", name: "My Car", icon: "🚗", bg: "from-slate-600 to-slate-900", screen: "cars" },
     { id: "invites", name: "Invites", icon: "🎉", bg: "from-fuchsia-500 to-violet-700", screen: "invites", badge: invitesBadge },
     { id: "messages", name: "Messages", icon: "💬", bg: "from-sky-400 to-blue-600", screen: "page:/phone", badge: unread },
-    { id: "city", name: "Gram", icon: "📸", bg: "from-fuchsia-500 to-rose-600", href: "/gram" },
-    { id: "racing", name: "Car Race", icon: "🏁", bg: "from-red-500 to-slate-900", href: "/autodrome" },
     { id: "hotels", name: "Hotels", icon: "🏨", bg: "from-amber-400 to-yellow-700", href: "/hotels" },
-    { id: "horse-race", name: "Horse Race", icon: "🏇", bg: "from-emerald-600 to-emerald-950", href: "/racing/horse" },
-    { id: "camel-race", name: "Camel Race", icon: "🐪", bg: "from-amber-500 to-orange-900", href: "/racing/camel" },
-    { id: "bike-race", name: "Superbikes", icon: "🏍️", bg: "from-sky-500 to-slate-950", href: "/racing/bike" },
     { id: "driving", name: "Driving", icon: "🚗", bg: "from-slate-500 to-slate-800", href: "/driving" },
-    { id: "marathon", name: "Marathon", icon: "🏅", bg: "from-emerald-500 to-teal-700", href: "/marathon" },
     { id: "decor", name: "Decor", icon: "🧑‍🎨", bg: "from-emerald-400 to-teal-700", screen: "decor" },
     { id: "jobs", name: "Jobs", icon: "💼", bg: "from-emerald-400 to-emerald-700", screen: "jobs" },
-    { id: "goals", name: "Goals", icon: "🎯", bg: "from-teal-400 to-emerald-700", screen: "page:/goals" },
-    { id: "wallet", name: "Wallet", icon: "💳", bg: "from-amber-300 to-orange-500", screen: "page:/wallet" },
-    { id: "games", name: "Games", icon: "🎱", bg: "from-emerald-500 to-green-800", screen: "games" },
-    { id: "metro", name: "Map", icon: "🗺️", bg: "from-cyan-300 to-teal-600", href: "/explore" },
+    { id: "online", name: "Online now", icon: "🟢", bg: "from-emerald-400 to-emerald-700", href: "/top?tab=online" },
     { id: "people", name: "People", icon: "👥", bg: "from-violet-400 to-purple-700", screen: "page:/phone?tab=contacts" },
-    { id: "todo", name: "To do", icon: "✅", bg: "from-lime-300 to-green-600", run: () => openDiscover("do") },
     { id: "places", name: "Places", icon: "📍", bg: "from-rose-400 to-red-600", run: () => openDiscover("places") },
     { id: "uni", name: "Academy", icon: "🎓", bg: "from-indigo-400 to-indigo-700", screen: "page:/academics" },
     { id: "business", name: "Business", icon: "🏪", bg: "from-fuchsia-400 to-pink-600", screen: "page:/business" },
     { id: "ventures", name: "Ventures", icon: "📈", bg: "from-teal-400 to-emerald-700", screen: "page:/ventures" },
-    { id: "tournament", name: "Tournament", icon: "🏆", bg: "from-yellow-300 to-amber-600", screen: "page:/tournament" },
-    { id: "skills", name: "Skills", icon: "⭐", bg: "from-orange-300 to-orange-600", run: () => openLife("skills") },
     { id: "scams", name: "Scam Check", icon: "🛡️", bg: "from-red-400 to-rose-700", screen: "page:/scam-check" },
-    { id: "news", name: "What's new", icon: "✨", bg: "from-violet-300 to-indigo-500", run: () => openSheet("whats-new") },
-    { id: "ideas", name: "Ideas", icon: "💡", bg: "from-yellow-200 to-amber-400", run: () => openSheet("suggest") },
     { id: "alerts", name: "Alerts", icon: "🔔", bg: "from-rose-300 to-pink-600", screen: "page:/phone?tab=alerts" },
     { id: "guide", name: "Guide", icon: "🧭", bg: "from-sky-300 to-cyan-600", screen: "page:/guide" },
-    { id: "profile", name: "Profile", icon: "🙂", bg: "from-zinc-300 to-zinc-500", run: () => openLife("profile") },
   ], [unread, clinicBadge, courtBadge, loveBadge, liveSpacesBadge, invitesBadge]);
 
-  // The home screen's order, set once as the phone opens (lib/phoneOrder): it never shuffles while open.
-  const [order] = useState(() => orderApps(apps.map((a) => a.id)));
-  const [folder, setFolder] = useState(false);
-  const home = () => { setScreen("home"); setFolder(false); };
+  // The home screen: the registry's phone sections (src/lib/features.ts), always in the same places so you learn
+  // where things are. The brand stores ride along after the food app.
+  const home = () => { setScreen("home"); setQ(""); };
   // App screens are white, so the status bar and home bar turn dark on them.
   const light = screen !== "home" && screen !== "games";
-  const byId = new Map<string, App>(apps.map((a) => [a.id, { ...a, isNew: isNewApp(a.id) }]));
-  const shown = q.trim()
-    ? apps.filter((a) => a.name.toLowerCase().includes(q.trim().toLowerCase()))
-    : folder
-      ? PHONE_FOLDER.map((id) => byId.get(id)).filter((a): a is App => !!a)
-      : order.map((id) => byId.get(id)).filter((a): a is App => !!a);
-  const folderApps = PHONE_FOLDER.map((id) => byId.get(id)).filter((a): a is App => !!a);
+  const byId = new Map<string, App>(apps.map((a) => [a.id, { ...a, name: feature(a.id)?.name ?? a.name, isNew: isNewApp(a.id) }]));
+  const stores = APPS.delivery.stores.filter((st) => st.home).map((st) => st.id);
+  const sections = sectionsOf("phone").map((sec) => ({
+    title: sec.title,
+    apps: sec.items.flatMap((f) => (f.id === "food" ? [f.id, ...stores] : [f.id])).map((id) => byId.get(id)).filter((a): a is App => !!a),
+  }));
+  // Search: apps and features anywhere in the game, places in every city, and players.
+  const term = q.trim();
+  const found = term ? searchFeatures(term) : [];
+  const places = term ? searchPlaces(term) : [];
+  const [players, setPlayers] = useState<string[]>([]);
+  useEffect(() => {
+    if (term.length < 2) return;
+    let live = true;
+    const t = setTimeout(() => void searchPlayers(term).then((r) => { if (live) setPlayers(r); }), 250);
+    return () => { live = false; clearTimeout(t); };
+  }, [term]);
+  const shownPlayers = term.length < 2 ? [] : players;
+  const openFeature = (f: Feature) => {
+    gameAudio.playClickSound();
+    const app = byId.get(f.id);
+    if (app) { launch(app); return; }
+    onClose();
+    void goFeature(f.go, router.push);
+  };
   const launch = (a: App) => {
     gameAudio.playClickSound();
     noteAppOpen(a.id);
@@ -240,32 +243,32 @@ function Phone({ me, start, onClose, onMetro }: { me: string; start: Screen; onC
                 )}
                 <label className="mt-4 flex items-center gap-2 h-12 px-4 rounded-full bg-white/25 backdrop-blur text-white">
                   <Search className="w-5 h-5 shrink-0" />
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search apps" className="flex-1 min-w-0 bg-transparent outline-none placeholder:text-white/80 text-base" />
+                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search apps, places, people" className="flex-1 min-w-0 bg-transparent outline-none placeholder:text-white/80 text-base" />
                 </label>
-                {folder && !q.trim() && (
-                  <button onClick={() => setFolder(false)} className="mt-4 flex items-center gap-1 font-bold text-white/90"><ChevronLeft className="w-5 h-5" /> All apps</button>
-                )}
-                <div className="grid grid-cols-4 gap-x-3 gap-y-4 mt-5">
-                  {shown.map((a) => (
-                    <button key={a.id} onClick={() => launch(a)} className="flex flex-col items-center gap-1.5 active:scale-90 transition-transform">
-                      <span className={`relative w-[62px] h-[62px] max-w-full aspect-square rounded-[18px] bg-gradient-to-br ${a.bg} flex items-center justify-center text-3xl shadow-[0_4px_10px_rgba(0,0,0,0.25)]`}>
-                        {a.icon}
-                        {a.badge ? <span className="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-500 text-white text-xs font-black flex items-center justify-center">{a.badge > 99 ? "99+" : a.badge}</span>
-                          : a.isNew ? <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">NEW</span> : null}
-                      </span>
-                      <span className="max-w-full px-1.5 rounded-md bg-slate-900/45 text-[12px] font-semibold leading-tight truncate">{a.name}</span>
-                    </button>
-                  ))}
-                  {!folder && !q.trim() && folderApps.length > 0 && (
-                    <button onClick={() => { gameAudio.playClickSound(); setFolder(true); }} className="flex flex-col items-center gap-1.5 active:scale-90 transition-transform">
-                      <span className="relative w-[62px] h-[62px] max-w-full aspect-square rounded-[18px] bg-white/25 backdrop-blur grid grid-cols-2 gap-1 p-2 shadow-[0_4px_10px_rgba(0,0,0,0.25)]">
-                        {folderApps.slice(0, 4).map((f) => <span key={f.id} className="flex items-center justify-center text-sm leading-none">{f.icon}</span>)}
-                      </span>
-                      <span className="max-w-full px-1.5 rounded-md bg-slate-900/45 text-[12px] font-semibold leading-tight truncate">More</span>
-                    </button>
-                  )}
-                </div>
-                {shown.length === 0 && <p className="text-center text-white/90 font-bold mt-8">No app called “{q}”.</p>}
+                {term ? (
+                  <div className="mt-4 space-y-3">
+                    {found.length > 0 && <Results title="Apps & features">{found.slice(0, 8).map((f) => <Row key={f.id} icon={f.icon} title={f.name} sub={WHERE[f.home]} onClick={() => openFeature(f)} />)}</Results>}
+                    {places.length > 0 && <Results title="Places">{places.map(({ place, city }) => <Row key={place.id} icon="📍" title={place.name} sub={city} onClick={() => { gameAudio.playClickSound(); onClose(); router.push(placeHref(place)); }} />)}</Results>}
+                    {shownPlayers.length > 0 && <Results title="Players">{shownPlayers.map((u) => <Row key={u} icon="🙂" title={`@${u}`} sub="Profile" onClick={() => { gameAudio.playClickSound(); onClose(); router.push(`/u/${u}`); }} />)}</Results>}
+                    {!found.length && !places.length && !shownPlayers.length && <p className="text-center text-white/90 font-bold mt-8">Nothing called “{term}”.</p>}
+                  </div>
+                ) : sections.map((sec) => (
+                  <section key={sec.title} className="mt-5">
+                    <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-white/80">{sec.title}</h3>
+                    <div className="grid grid-cols-4 gap-x-3 gap-y-4">
+                      {sec.apps.map((a) => (
+                        <button key={a.id} onClick={() => launch(a)} className="flex flex-col items-center gap-1.5 active:scale-90 transition-transform">
+                          <span className={`relative w-[62px] h-[62px] max-w-full aspect-square rounded-[18px] bg-gradient-to-br ${a.bg} flex items-center justify-center text-3xl shadow-[0_4px_10px_rgba(0,0,0,0.25)]`}>
+                            {a.icon}
+                            {a.badge ? <span className="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-500 text-white text-xs font-black flex items-center justify-center">{a.badge > 99 ? "99+" : a.badge}</span>
+                              : a.isNew ? <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black">NEW</span> : null}
+                          </span>
+                          <span className="max-w-full px-1.5 rounded-md bg-slate-900/45 text-[12px] font-semibold leading-tight truncate">{a.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                ))}
               </div>
             )}
             <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1.5 rounded-full z-10 ${light ? "bg-slate-800" : "bg-white/80"}`} aria-hidden />
@@ -290,5 +293,18 @@ function PageApp({ path, title, onBack }: { path: string; title: string; onBack:
         <iframe src={path} title={title} onLoad={() => setLoaded(true)} className={`absolute inset-0 w-full h-full border-0 ${loaded ? "" : "opacity-0"}`} />
       </div>
     </div>
+  );
+}
+
+const WHERE: Record<Feature["home"], string> = { nav: "Bottom bar", play: "Play", phone: "Phone", me: "Me (your photo)" };
+function Results({ title, children }: { title: string; children: React.ReactNode }) {
+  return <div><h3 className="mb-1.5 text-xs font-black uppercase tracking-widest text-white/80">{title}</h3><div className="rounded-3xl bg-white/90 text-slate-900 overflow-hidden divide-y divide-slate-100">{children}</div></div>;
+}
+function Row({ icon, title, sub, onClick }: { icon: string; title: string; sub: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="w-full flex items-center gap-3 px-3 py-2.5 text-left active:bg-slate-100">
+      <span className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">{icon}</span>
+      <span className="flex-1 min-w-0"><span className="block font-black truncate">{title}</span><span className="block text-xs text-slate-500">{sub}</span></span>
+    </button>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { openMore } from "@/components/layout/MoreMenu";
 import { MoveStick } from "@/components/street/StreetWorld";
 import { isDirty } from "@/components/avatar/Flies";
 import { askLogout } from "@/components/layout/LogoutConfirm";
@@ -1692,15 +1693,15 @@ export default function HomePage() {
       {!cleanScreen && (
         <header className="absolute top-[max(0.75rem,env(safe-area-inset-top))] sm:top-5 left-0 w-full z-40 pointer-events-none px-3 sm:px-6">
           <div className="max-w-4xl mx-auto flex items-center justify-between pointer-events-auto bg-white/95 hover:bg-white backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] pl-1.5 pr-2.5 sm:pr-4 py-1.5 rounded-full transition-all">
-            {/* Avatar (Opens Profile, Visa & Budget, League Modal) + Clock & Mood */}
+            {/* Avatar (opens Me: profile, wallet, store, goals…) + Clock & Mood */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs sm:text-sm font-bold text-slate-800 min-w-0">
               <button
                 onClick={() => {
                   gameAudio.playClickSound();
-                  openLife("profile");
+                  openMore();
                 }}
-                title="Open Profile, Visa & Budget, and League"
-                aria-label="Open Profile, Visa & Budget, and League"
+                title="Me: profile, wallet, store, goals and more"
+                aria-label="Me: profile, wallet, store, goals and more"
                 className="relative flex items-center gap-1.5 pr-2 pl-0.5 py-0.5 rounded-full bg-slate-900/5 hover:bg-slate-900/10 border border-slate-200/80 active:scale-95 transition-all shrink-0 cursor-pointer"
               >
                 <div className="relative">

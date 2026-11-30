@@ -1,14 +1,10 @@
 "use client";
 
-// Play: every game in one place, from the 🎮 button on the map and Home's right-hand rail (and the More menu's Games
-// group). Each card says what you do and what it pays, shows this week's quest for that game if there is one, and is
+// Play: the game cards on the Play tab (/play). Each card says what you do and what it pays, shows this week's quest for that game if there is one, and is
 // tagged NEW until you've opened it on this device (a convenience only; nothing depends on it).
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
-import { ModalPortal } from "@/components/ui/modal-portal";
-import { useCitizen } from "@/lib/citizenStore";
 import { QUEST_INFO, loadWeeklyQuests, type WeeklyQuest } from "@/lib/gems";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import ENG from "@/data/engagement/engagement.json";
@@ -54,52 +50,44 @@ export function useUnplayed(): number {
   return LIVE_GAMES.filter((g) => g.id !== "arcade" && !s.has(g.id)).length;
 }
 
+/** "Open Play" from anywhere (What's new, old links): the Play tab. */
 export function PlaySheetHost() {
-  const { citizen } = useCitizen();
-  const [open, setOpen] = useState(false);
-  useEffect(() => { const f = () => setOpen(true); window.addEventListener(OPEN, f); return () => window.removeEventListener(OPEN, f); }, []);
-  if (!open || !citizen) return null;
-  return <PlaySheet onClose={() => setOpen(false)} />;
+  const router = useRouter();
+  useEffect(() => { const f = () => router.push("/play"); window.addEventListener(OPEN, f); return () => window.removeEventListener(OPEN, f); }, [router]);
+  return null;
 }
 
-export function PlaySheet({ onClose }: { onClose: () => void }) {
+/** The game cards at the top of the Play tab: what you do, what it pays, NEW until opened, this week's quest. */
+export function PlayCards() {
   const router = useRouter();
   const seen = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, readSeen, () => "");
   const [quests, setQuests] = useState<WeeklyQuest[] | null>(null);
   useEffect(() => { void loadWeeklyQuests().then((q) => setQuests(q?.quests ?? [])); }, []);
   const go = (g: PlayGame) => {
-    gameAudio.playConfirmSound(); markSeen(g.id); onClose();
+    gameAudio.playConfirmSound(); markSeen(g.id);
     if (g.phone) openPhone(g.phone); else if (g.href) router.push(g.href);
   };
   const seenSet = new Set(seen.split(","));
   return (
-    <ModalPortal>
-      <div className="fixed inset-0 z-[300] bg-black/70 flex items-end sm:items-center justify-center" onClick={onClose}>
-        <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-[2rem] sm:rounded-[2rem] bg-slate-950 text-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
-          <div className="flex items-center justify-between">
-            <div><h2 className="text-2xl font-black">🎮 Play</h2><p className="text-xs text-white/60">3D games that pay game AED. Pick one!</p></div>
-            <button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center"><X className="w-4 h-4" /></button>
-          </div>
-          {LIVE_GAMES.map((g) => {
-            const q = g.quest ? quests?.find((x) => x.id === g.quest && !x.claimed) : undefined, info = q ? QUEST_INFO[q.id] : null, when = g.when?.();
-            return (
-              <button key={g.id} onClick={() => go(g)} className={`relative w-full text-left rounded-3xl bg-gradient-to-br ${g.tone} p-4 shadow-lg active:scale-[0.98] transition-transform`}>
-                {!seenSet.has(g.id) && g.id !== "arcade" && <span className="absolute right-3 top-3 rounded-full bg-white text-rose-600 text-[10px] font-black px-2 py-0.5">NEW</span>}
-                <div className="flex items-start gap-3">
-                  <span className="text-4xl leading-none">{g.icon}</span>
-                  <div className="flex-1 min-w-0 pr-8">
-                    <p className="font-black text-lg leading-tight">{g.name}</p>
-                    <p className="text-xs text-white/85 mt-0.5">{g.hook}</p>
-                    <p className="text-[11px] font-black mt-1.5 text-white/95">💰 {g.pays}{when ? ` · ${when}` : ""}</p>
-                    {g.id === "sneak" && <p className="text-[11px] text-white/75 mt-0.5">Open a friend&apos;s profile and tap “Crash their party”.</p>}
-                    {q && info && <p className="mt-2 inline-block rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-black">📋 This week: {info.label} · {q.count}/{q.target}{q.done ? " ✓ collect in Quests" : ""}</p>}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </ModalPortal>
+    <div className="space-y-3">
+      {LIVE_GAMES.filter((g) => g.id !== "arcade").map((g) => {
+        const q = g.quest ? quests?.find((x) => x.id === g.quest && !x.claimed) : undefined, info = q ? QUEST_INFO[q.id] : null, when = g.when?.();
+        return (
+          <button key={g.id} onClick={() => go(g)} className={`relative w-full text-left rounded-3xl bg-gradient-to-br ${g.tone} p-4 shadow-lg active:scale-[0.98] transition-transform`}>
+            {!seenSet.has(g.id) && <span className="absolute right-3 top-3 rounded-full bg-white text-rose-600 text-[10px] font-black px-2 py-0.5">NEW</span>}
+            <div className="flex items-start gap-3">
+              <span className="text-4xl leading-none">{g.icon}</span>
+              <div className="flex-1 min-w-0 pr-8">
+                <p className="font-black text-lg leading-tight">{g.name}</p>
+                <p className="text-xs text-white/85 mt-0.5">{g.hook}</p>
+                <p className="text-[11px] font-black mt-1.5 text-white/95">💰 {g.pays}{when ? ` · ${when}` : ""}</p>
+                {g.id === "sneak" && <p className="text-[11px] text-white/75 mt-0.5">Open a friend&apos;s profile and tap “Crash their party”.</p>}
+                {q && info && <p className="mt-2 inline-block rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-black">📋 This week: {info.label} · {q.count}/{q.target}{q.done ? " ✓ collect in Quests" : ""}</p>}
+              </div>
+            </div>
+          </button>
+        );
+      })}
+    </div>
   );
 }
