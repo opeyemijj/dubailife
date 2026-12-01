@@ -11,6 +11,7 @@ import { CitizenAvatar, StudioEnvironment } from "@/components/avatar/CitizenAva
 export type { AvatarLookProps } from "@/components/avatar/roster";
 import type { AvatarLookProps } from "@/components/avatar/roster";
 import { PerfProbe } from "@/components/perf/PerfProbe";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 function Pedestal() {
   return (
@@ -76,13 +77,13 @@ export function AvatarCanvas({ look }: { look: AvatarLookProps }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={rosterThumb(presetFor(look))} alt="" className="absolute inset-0 m-auto h-[80%] object-contain opacity-80" />
       )}
-      {ready && <Canvas
+      {ready && <Canvas frameloop="demand"
         camera={{ position: [0, -0.55, 3.4], fov: 40 }}
         onCreated={({ camera }) => camera.lookAt(0, -0.85, 0)}
         style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
         shadows={quality.shadows}
         dpr={quality.dpr}
-      >
+      ><AdaptiveFrames idle={30} />
         <PerfProbe scene="AvatarCanvas" />
         <StudioEnvironment intensity={0.7} />
         <hemisphereLight args={["#fff7ed", "#94a3b8", 0.6]} />

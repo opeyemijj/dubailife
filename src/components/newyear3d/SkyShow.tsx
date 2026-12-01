@@ -16,6 +16,7 @@ import * as THREE from "three";
 import { CitySkyline } from "@/components/fly/AirportStyle";
 import { canvasQuality } from "@/lib/device";
 import ENG from "@/data/engagement/engagement.json";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const NY = ENG.newYear;
 const PT = NY.points;
@@ -371,7 +372,7 @@ export function SkyCanvas({ live, city, lanterns, onPop, onBurst }: {
         const b = el.getBoundingClientRect();
         s.taps.push({ x: ((e.clientX - b.left) / b.width) * 2 - 1, y: -(((e.clientY - b.top) / b.height) * 2 - 1) });
       }}>
-      <Canvas dpr={quality.dpr} camera={{ position: CAM, fov: 55, near: 0.1, far: 900 }} gl={{ powerPreference: quality.powerPreference, antialias: true }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: CAM, fov: 55, near: 0.1, far: 900 }} gl={{ powerPreference: quality.powerPreference, antialias: true }}><AdaptiveFrames idle={60} />
         <Scene live={live} city={city} lanterns={lanterns} onPop={onPop} onBurst={onBurst} />
       </Canvas>
     </div>

@@ -28,6 +28,7 @@ import { gameAudio } from "@/utils/gameAudio";
 import { ActionSpots, FadeContext, FloorGuide, Followers, RESIDENT_OF, Sheet, Sign, Suitcase, countryOf, deskOf, styleOf, type Route } from "./AirportWalk";
 import { CitySkyline, Column, PalmColumn, Planting, Roof, type AirportStyleId, type Hall, type Planter } from "./AirportStyle";
 import type { Companion } from "./Flight";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 type Look = Parameters<typeof CitizenAvatar>[0]["look"];
 type Arr = (typeof WALK.airports)["dubai"]["arrival"];
@@ -466,7 +467,7 @@ export function ArrivalWalk({ from, city, look, seed, onDone, onSkip, companions
 
   return (
     <main className="fixed inset-0 z-[60] bg-slate-950 select-none touch-none">
-      <Canvas dpr={quality.dpr} camera={{ position: [0, 6.5, -6], fov: 60, near: 0.1, far: 400 }} gl={{ powerPreference: quality.powerPreference }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [0, 6.5, -6], fov: 60, near: 0.1, far: 400 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
         <World palette={cfg.palette} style={styleOf(cfg)} desk={desk && !domestic} companions={companions} look={look} mine={mine} myBag={myBag} code={code} beltNo={beltNo} to={cityName} live={live} controls={controls} onNear={setNear} onEvent={onEvent} />
       </Canvas>
       <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] inset-x-3 flex flex-col gap-2 pointer-events-none">

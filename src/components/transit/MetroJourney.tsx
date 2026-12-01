@@ -17,6 +17,7 @@ import { BurjKhalifa, CityBlocks, dubaiSky, MetroStation as Station, MetroTrain,
 import { announce, doorsClosing, doorsOpening, isTransitMuted, nolTap, setLoopSpeed, setTransitMuted, startLoop, stopLoops, stopSpeech, warmUpVoices } from "./transitAudio";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 type Stage = "gate" | "waiting" | "boarding" | "riding" | "dwell" | "arriving" | "done";
 type View = "front" | "window" | "outside";
@@ -73,7 +74,7 @@ export function MetroJourney({ fromMap, toMap, gold, look, onPay, onArrive, onCa
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] bg-slate-950 select-none">
-        <Canvas camera={{ fov: 60, near: 0.1, far: 900, position: [PLAT_X + 5, VIADUCT.deck + 3, 16] }} dpr={[1, 1.75]}>
+        <Canvas frameloop="demand" camera={{ fov: 60, near: 0.1, far: 900, position: [PLAT_X + 5, VIADUCT.deck + 3, 16] }} dpr={[1, 1.75]}><AdaptiveFrames idle={60} />
           <PerfProbe scene="MetroJourney" />
           <SkyAndLight sky={sky} />
           <Road travel={travel} sky={sky} />

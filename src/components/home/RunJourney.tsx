@@ -19,6 +19,7 @@ import { footstep } from "@/components/transit/transitAudio";
 import RUNS from "@/data/life/runs.json";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 export type RouteId = "citywalk" | "jbr" | "block";
 export { RUNS };
@@ -388,7 +389,7 @@ export function RunJourney({ route, distance, look, onDone }: { route: RouteId; 
 
   return (
     <div className="fixed inset-0 z-[180] bg-black">
-      <Canvas shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false} dpr={quality.dpr} camera={{ position: [0, 2.2, -4], fov: 55 }}>
+      <Canvas frameloop="demand" shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false} dpr={quality.dpr} camera={{ position: [0, 2.2, -4], fov: 55 }}><AdaptiveFrames idle={60} />
         <PerfProbe scene="RunJourney" />
         <SkyAndLight sky={sky} />
         {/* Night in Dubai is lit: street lights, shopfronts and towers keep the walk bright. */}

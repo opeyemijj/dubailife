@@ -3,6 +3,7 @@
 import { Suspense, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import { BikeModel, CamelModel, HorseModel, type Motion } from "@/components/racing/Mounts";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 export function ModelsPreview() {
   const q = typeof window !== "undefined" ? new URLSearchParams(location.search) : null;
@@ -11,7 +12,7 @@ export function ModelsPreview() {
   const silks = { body: "#dc2626", trim: "#facc15" };
   const view = q?.get("view") ?? "side";
   return <div style={{ position: "fixed", inset: 0, background: "#bcd" }}>
-    <Canvas camera={{ position: view === "side" ? [9, 1.4, 0] : [0, 1.6, -6], fov: 40 }} onCreated={({ camera }) => camera.lookAt(0, 1.1, 0)}>
+    <Canvas frameloop="demand" camera={{ position: view === "side" ? [9, 1.4, 0] : [0, 1.6, -6], fov: 40 }} onCreated={({ camera }) => camera.lookAt(0, 1.1, 0)}><AdaptiveFrames idle={30} />
       <hemisphereLight args={["#fff", "#886", 1]} /><directionalLight position={[5, 6, 3]} intensity={2} />
       <gridHelper args={[10, 10]} rotation={[0, 0, Math.PI / 2]} position={[-1.5, 0, 0]} />
       <gridHelper args={[10, 10]} />

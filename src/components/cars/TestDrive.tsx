@@ -15,6 +15,7 @@ import type { Car } from "@/lib/cars";
 import { CarModel } from "./CarModel";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const LANE = 2;
 const LENGTH = 1400;
@@ -62,7 +63,7 @@ export function TestDrive({ car, onDone }: { car: Car; look?: AvatarLookProps; o
 
   return (
     <div className="fixed inset-0 z-[180] bg-black select-none">
-      <Canvas dpr={quality.dpr} camera={{ position: [0, 3.2, 8.5], fov: 58, near: 0.05, far: 900 }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [0, 3.2, 8.5], fov: 58, near: 0.05, far: 900 }}><AdaptiveFrames idle={60} />
         <PerfProbe scene="TestDrive" />
         <SkyAndLight sky={sky} />
         <Road travel={travel} sky={sky} />

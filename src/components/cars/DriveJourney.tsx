@@ -30,6 +30,7 @@ import { ArrestScene, noLicenceArrest, stolenVehicleArrest, type ArrestStory } f
 import { SteeringWheel } from "./SteeringWheel";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const DR = CARS.driving;
 const RADAR = DR.radarOver / 3.6;
@@ -877,7 +878,7 @@ export function DriveJourney({ drivables, metres, destination, look, balance, ha
 
   return (
     <div className="fixed inset-0 z-[180] bg-black select-none touch-none">
-      <Canvas dpr={quality.dpr} camera={{ position: [laneX(4), 3, 8], fov: 56, near: 0.1, far: 900 }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [laneX(4), 3, 8], fov: 56, near: 0.1, far: 900 }}><AdaptiveFrames idle={60} />
         <PerfProbe scene="DriveJourney" />
         <SkyAndLight sky={sky} />
         <Road travel={sim as unknown as React.RefObject<{ s: number; speed: number }>} sky={sky} />

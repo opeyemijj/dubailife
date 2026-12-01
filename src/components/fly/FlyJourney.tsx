@@ -28,6 +28,7 @@ import { useFamily, useLove } from "@/lib/love";
 import { bookFamilyTrip, kidLook, purposeOf, refreshTrips, tripFlight, tripTotal, TRIPS, useTrips, type Purpose } from "@/lib/trips";
 import type { Companion } from "./Flight";
 import { ArrivalWalk } from "./ArrivalWalk";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 // "walk": the airport walk (./AirportWalk), where you walk the terminal yourself from check-in to the gate.
 // "arrival": the arrivals walk after landing (./ArrivalWalk): passport control, baggage claim and customs.
@@ -287,7 +288,7 @@ export function FlyJourney({ from: fromCity, to: toCity, dev, trip }: { from: Ci
 
   return (
     <main className="fixed inset-0 bg-slate-950 select-none touch-none">
-      <Canvas dpr={quality.dpr} camera={{ position: [-7, FLOOR + 6, -6], fov: 50, near: 0.1, far: 60000 }} gl={{ powerPreference: quality.powerPreference }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [-7, FLOOR + 6, -6], fov: 50, near: 0.1, far: 60000 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
         {stage === "flight" || stage === "arrived"
           ? <FlightScene companions={companions} to={to} cabin={booking?.class ?? cabin} view={{ inside }} timeRef={flightTime} onPhase={(p) => setPhase(p)} />
           : <TerminalStage walker={walker} look={look} gatesOpen={gatesOpen} bridge={bridge} spin={spin} from={dep.code} to={cityName} />}

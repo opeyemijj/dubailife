@@ -13,6 +13,7 @@ import { ModalPortal } from "@/components/ui/modal-portal";
 import { canvasQuality } from "@/lib/device";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const OUTDOOR = ["townhouse", "villa"];
 const WALK_END = 4.4;
@@ -127,7 +128,7 @@ export function MoveInWalk({ look, homeId, homeLabel, caption, onDone }: { look:
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[210] bg-stone-200" role="dialog" aria-modal="true" aria-label="Moving in">
-        <Canvas dpr={quality.dpr} camera={{ position: [0.25, 1.75, -12], fov: 55 }}>
+        <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [0.25, 1.75, -12], fov: 55 }}><AdaptiveFrames idle={60} />
           <PerfProbe scene="MoveInWalk" />
           <Walk look={look} outdoor={OUTDOOR.includes(homeId)} onInside={inside} />
         </Canvas>

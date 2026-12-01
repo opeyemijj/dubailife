@@ -21,6 +21,7 @@ import { monthlyPay } from "@/lib/goals";
 import { gameAudio } from "@/utils/gameAudio";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 type Stage = "arrive" | "ask" | "react" | "checking" | "passed" | "call" | "failed";
 const BOOTHS = ["City Metro", "Gulf Hotels", "Dubai Health", "Swift Delivery", "Marina Mall Group", "Desert Tours", "Dubai Police", "Falcon Analytics"];
@@ -207,7 +208,7 @@ export function InterviewScene({ job, look, onDone }: { job: BoardJob; look?: Av
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[200] bg-slate-200 select-none" role="dialog" aria-modal="true" aria-label={`Interview at ${job.venture}`}>
-        <Canvas dpr={quality.dpr} camera={{ position: [1.4, 2.4, 12], fov: 50, near: 0.1, far: 120 }}>
+        <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [1.4, 2.4, 12], fov: 50, near: 0.1, far: 120 }}><AdaptiveFrames idle={30} />
           <PerfProbe scene="InterviewScene" />
           <Scene company={job.venture} look={look} stage={stage} interviewerAnim={bossAnim}
             onSeated={() => { setStage("ask"); setSay(questions[0].q); }} />

@@ -20,6 +20,7 @@ import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
 import { useCurrentCity } from "@/lib/city/presence";
 import type { CityId } from "@/lib/city/cities";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 type Stage = "kerb" | "pullup" | "board" | "ride" | "arrive" | "pay" | "done";
 type View = "seat" | "window" | "outside";
@@ -168,7 +169,7 @@ export function TaxiJourney({ metres, destination, look, onPay, onArrive, onCanc
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] bg-slate-950 select-none">
-        <Canvas camera={{ fov: 62, near: 0.05, far: 900, position: [PAVE_X + 3, 2.2, 10] }} dpr={[1, 1.75]}>
+        <Canvas frameloop="demand" camera={{ fov: 62, near: 0.05, far: 900, position: [PAVE_X + 3, 2.2, 10] }} dpr={[1, 1.75]}><AdaptiveFrames idle={60} />
           <PerfProbe scene="TaxiJourney" />
           <SkyAndLight sky={sky} />
           <Road travel={travel} sky={sky} />

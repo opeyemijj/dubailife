@@ -21,6 +21,7 @@ import { gameAudio } from "@/utils/gameAudio";
 import { DailyMissions } from "./DailyMissions";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { POPUP, usePopupTurn } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const STAMP_REWARDS = [
   { day: 1, icon: "🚇", label: "Nol Top-Up", aed: 150 },
@@ -147,7 +148,7 @@ export function MorningScene() {
 
   return (
     <div className="fixed inset-0 z-[204] bg-stone-900 text-white" role="dialog" aria-modal="true" aria-label="Good morning">
-      <Canvas dpr={quality.dpr} camera={{ position: [1.9, 3.4, 2.2], fov: 50 }} className="!absolute inset-0">
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [1.9, 3.4, 2.2], fov: 50 }} className="!absolute inset-0"><AdaptiveFrames idle={30} />
         <PerfProbe scene="MorningScene" />
         <Bedroom look={citizen.look} upRef={up} />
       </Canvas>

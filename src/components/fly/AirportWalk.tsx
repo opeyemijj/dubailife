@@ -31,6 +31,7 @@ import { adjustBalance, useCitizen } from "@/lib/citizenStore";
 import { CitySkyline, Column, PalmColumn, Planting, Roof, type AirportStyleId, type Hall, type Planter } from "./AirportStyle";
 import { canvasQuality } from "@/lib/device";
 import { gameAudio } from "@/utils/gameAudio";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 type Look = Parameters<typeof CitizenAvatar>[0]["look"];
 type Cfg = (typeof WALK.airports)["dubai"];
@@ -1008,7 +1009,7 @@ export function AirportWalk({ from, to, seat, seed, look, onDone, onSkip, cabin 
 
   return (
     <main className="fixed inset-0 z-[60] bg-slate-950 select-none touch-none">
-      <Canvas dpr={quality.dpr} camera={{ position: [0, 6.5, -7], fov: 60, near: 0.1, far: 600 }} gl={{ powerPreference: quality.powerPreference }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [0, 6.5, -7], fov: 60, near: 0.1, far: 600 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
         <World scaleText={onScale ? `${bagKg}.0 kg` : "0.0 kg"} desk={desk} companions={companions} look={look} cfg={cfg} code={airportOf(from).code} gate={gate} gateDest={gateDest} to={toName} live={live} controls={controls} onNear={setNear} onEvent={onEvent} />
       </Canvas>
 

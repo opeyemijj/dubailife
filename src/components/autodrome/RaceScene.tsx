@@ -24,6 +24,7 @@ import { Crowd, Hooves, RemoteEngine, V10, setRaceVolume } from "@/lib/raceAudio
 import { BikeModel, CamelModel, HorseModel, silksFor, type Motion } from "@/components/racing/Mounts";
 import { SnapProbe } from "@/components/social/SnapProbe";
 import { SnapButton } from "@/components/social/SnapButton";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 interface Remote { dist: number; offset: number; speed: number; at: number; done?: boolean }
 /** How often each car sends its position: three times a second with a few cars, down to once a second with ten or
@@ -816,7 +817,7 @@ export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car
   
   return (
     <div className="fixed inset-0 z-[150] bg-slate-900 select-none touch-none">
-      <Canvas dpr={quality.dpr} camera={{ fov: legs ? 58 : 62, near: 0.3, far: 2600, position: [-30, 6, 0] }} gl={{ powerPreference: quality.powerPreference }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ fov: legs ? 58 : 62, near: 0.3, far: 2600, position: [-30, 6, 0] }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
         <PerfProbe scene={sport === "car" ? "Autodrome" : `Racing ${sport}`} />
         <SnapProbe />
         <color attach="background" args={[track.def.theme.sky]} />

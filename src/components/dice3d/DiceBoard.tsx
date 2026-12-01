@@ -15,6 +15,7 @@ import { canvasQuality } from "@/lib/device";
 import { useMoney } from "@/lib/money";
 import { DB, diceBuild, diceBuyRolls, diceError, diceRoll, diceState, type BuildResult, type DiceState, type RollResult } from "@/lib/diceBoard";
 import { gameAudio } from "@/utils/gameAudio";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const SP = 1.2;
 const tilePos = (i: number): [number, number] => {
@@ -250,7 +251,7 @@ export function DiceBoard({ onClose, demo }: { onClose: () => void; demo?: boole
   return (
     <main className="fixed inset-0 z-[70] bg-sky-950 text-white select-none touch-none">
       {state && (
-        <Canvas dpr={quality.dpr} camera={{ fov: 45, near: 0.1, far: 120, position: [0, 10, 6] }} gl={{ powerPreference: quality.powerPreference }}>
+        <Canvas frameloop="demand" dpr={quality.dpr} camera={{ fov: 45, near: 0.1, far: 120, position: [0, 10, 6] }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
           <Scene live={live} state={state} flash={flash} />
         </Canvas>
       )}

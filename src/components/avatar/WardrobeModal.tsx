@@ -40,6 +40,7 @@ import type { Accessory } from "@/lib/city/types";
 import { canvasQuality, isEcoMode, toggleEcoMode } from "@/lib/device";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 /** Which occasions suit each venue dress code. */
 const SUITS: Record<DressCodeType, Occasion[]> = {
@@ -587,7 +588,7 @@ export function WardrobeModal({ open, onOpenChange }: WardrobeModalProps) {
           {/* 3D Turntable Preview */}
           <div className="md:col-span-5 relative h-72 sm:h-80 md:h-auto md:min-h-[500px] shrink-0 bg-gradient-to-b from-slate-950/80 to-slate-900 border-b md:border-b-0 md:border-r border-white/10 flex flex-col items-center justify-center">
             <div className="absolute inset-0" style={{ touchAction: "pan-y" }}>
-              <Canvas
+              <Canvas frameloop="demand"
                 camera={{ position: [0, 0.08, 4.4], fov: 38 }}
                 dpr={quality.dpr}
                 gl={{
@@ -595,7 +596,7 @@ export function WardrobeModal({ open, onOpenChange }: WardrobeModalProps) {
                   alpha: true,
                   powerPreference: quality.powerPreference,
                 }}
-              >
+              ><AdaptiveFrames idle={30} />
                 <PerfProbe scene="WardrobeModal" />
                 <ambientLight intensity={1.25} />
                 <directionalLight position={[2, 4, 3]} intensity={1.9} />

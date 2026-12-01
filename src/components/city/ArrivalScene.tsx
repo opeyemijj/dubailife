@@ -21,6 +21,7 @@ import type { Car } from "@/lib/cars";
 import type { Place } from "@/lib/city/types";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 export type ArrivalKind = "club" | "hotel" | "mall" | "cafeteria" | "attraction" | "restaurant";
 
@@ -331,7 +332,7 @@ export function ArrivalScene({ place, label, look, taxi, own, onDone }: { place:
   const [say, setSay] = useState<string | null>(null);
   return (
     <div className="fixed inset-0 z-[190] bg-black">
-      <Canvas shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false} dpr={quality.dpr} camera={{ position: [1.5, 3.4, -7], fov: 55 }}>
+      <Canvas frameloop="demand" shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false} dpr={quality.dpr} camera={{ position: [1.5, 3.4, -7], fov: 55 }}><AdaptiveFrames idle={30} />
         <PerfProbe scene="ArrivalScene" />
         <Scene kind={kind} name={place.name.split("·")[0].trim()} look={look} taxi={taxi || !!own} own={own} onSay={setSay} onDone={onDone} />
       </Canvas>

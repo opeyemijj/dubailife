@@ -16,6 +16,7 @@ import { LOCALS } from "@/lib/locals";
 import { gameAudio } from "@/utils/gameAudio";
 import type { BoardProps, GameModule } from "./types";
 import { PerfProbe } from "@/components/perf/PerfProbe";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 interface Ball { n: number; x: number; y: number; in: boolean }
 type Group = "solids" | "stripes";
@@ -510,7 +511,7 @@ function Board({ state, me, seats, onMove, canMove }: BoardProps<PoolState>) {
         onPointerCancel={() => setAim(null)}
       >
         {mode3D ? (
-          <Canvas dpr={quality.dpr} shadows={quality.shadows} camera={{ position: [0, 3.05, 1.95], fov: 42 }}>
+          <Canvas frameloop="demand" dpr={quality.dpr} shadows={quality.shadows} camera={{ position: [0, 3.05, 1.95], fov: 42 }}><AdaptiveFrames idle={60} />
             <PerfProbe scene="Pool" />
             <Pool3DScene livePosRef={livePosRef} ns={ns} aim={aim} myLook={citizen?.look} turn={state.turn} />
           </Canvas>

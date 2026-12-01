@@ -20,6 +20,7 @@ import { gameAudio } from "@/utils/gameAudio";
 import { useNow } from "@/lib/dubaiClock";
 import { CarModel } from "./CarModel";
 import { PaintPicker } from "./PaintPicker";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 function Spin({ car }: { car: Car }) {
   const g = useRef<THREE.Group>(null);
@@ -108,7 +109,7 @@ export function TuningGarage() {
     <main className="fixed inset-0 bg-zinc-950 text-white flex flex-col select-none">
       <div className="relative h-[38dvh] shrink-0">
         {model && (
-          <Canvas shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false} dpr={quality.dpr} camera={{ position: [5.5, 3, 7], fov: 45 }}>
+          <Canvas frameloop="demand" shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false} dpr={quality.dpr} camera={{ position: [5.5, 3, 7], fov: 45 }}><AdaptiveFrames idle={30} />
             <color attach="background" args={["#18181b"]} />
             <StudioEnvironment intensity={0.8} />
             <hemisphereLight args={["#ffffff", "#52525b", 0.7]} />

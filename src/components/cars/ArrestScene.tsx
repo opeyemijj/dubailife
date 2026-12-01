@@ -19,6 +19,7 @@ import { CarModel } from "./CarModel";
 import { CARS, type Car } from "@/lib/cars";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 // No police uniform in the avatar set: the pilot captain's dark uniform with epaulettes reads as an officer's.
 const OFFICER: AvatarLookProps = { gender: "man", preset: "Male_Adult_08", wear: "Pilot_Male_01" };
@@ -200,7 +201,7 @@ export function ArrestScene({ look, story = FAKE_LICENCE_ARREST, onDone }: { loo
   const [say, setSay] = useState<string | null>(null);
   return (
     <div className="fixed inset-0 z-[200] bg-black">
-      <Canvas dpr={quality.dpr} camera={{ position: [4.5, 3.2, -3.5], fov: 55 }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [4.5, 3.2, -3.5], fov: 55 }}><AdaptiveFrames idle={60} />
         <PerfProbe scene="ArrestScene" />
         <Scene look={look} story={story} onSay={setSay} onDone={onDone} />
       </Canvas>

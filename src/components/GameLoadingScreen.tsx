@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useProgress } from "@react-three/drei";
 import { PerfProbe } from "@/components/perf/PerfProbe";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 /** What's loading, in friendly words, from the asset URL. */
 function describe(item: string) {
@@ -48,7 +49,7 @@ export function SmallLoader({ label = "Loading" }: { label?: string }) {
 
 /**
  * Shows progress while a 3D scene's models download, then fades away. Doesn't appear when everything
- * is already cached. Place it next to (not inside) the <Canvas>
+ * is already cached. Place it next to (not inside) the <Canvas frameloop="demand"><AdaptiveFrames idle={30} />
    <PerfProbe scene="GameLoadingScreen" />; it sits at the top of the parent.
  */
 export function SceneLoadingOverlay({ label }: { label?: string }) {

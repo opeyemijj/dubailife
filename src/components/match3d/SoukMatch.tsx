@@ -15,6 +15,7 @@ import { COLS, MATCH_AREAS, MatchGame, ROWS, matchLevel, matchStars, type Cell, 
 import { LevelShell, type PlayProps } from "@/components/levelgames/LevelShell";
 import type { Tone } from "@/components/levelgames/LevelUI";
 import { gameAudio } from "@/utils/gameAudio";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const G = LG.games.match;
 const TONE: Tone = { panel: "from-amber-800 to-stone-950", accent: "bg-yellow-400", accentText: "text-amber-950", node: "bg-amber-600 text-white" };
@@ -263,7 +264,7 @@ function MatchPlay({ run, continues, paused, stuck, won, quit }: PlayProps) {
 
   return (
     <div className="absolute inset-0">
-      <Canvas dpr={quality.dpr} camera={{ fov: 42, near: 0.1, far: 100, position: [0, 14, 4] }} gl={{ powerPreference: quality.powerPreference }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ fov: 42, near: 0.1, far: 100, position: [0, 14, 4] }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
         <color attach="background" args={["#1c0f07"]} />
         <ambientLight intensity={0.65} />
         <directionalLight position={[3, 10, 6]} intensity={1.5} />

@@ -27,6 +27,7 @@ import { gameAudio } from "@/utils/gameAudio";
 import { CarModel } from "./CarModel";
 import { TestDrive } from "./TestDrive";
 import { PerfProbe } from "@/components/perf/PerfProbe";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 function Room({ shop }: { shop: Shop }) {
   const W = 22, D = 16;
@@ -126,7 +127,7 @@ export function Showroom({ shop }: { shop: Shop }) {
 
   return (
     <main className="fixed inset-0 bg-slate-900 select-none">
-      <Canvas shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false} dpr={quality.dpr} camera={{ position: [0, 4.6, 14], fov: 50 }}>
+      <Canvas frameloop="demand" shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false} dpr={quality.dpr} camera={{ position: [0, 4.6, 14], fov: 50 }}><AdaptiveFrames idle={30} />
         <PerfProbe scene="Showroom" />
         <color attach="background" args={["#0f172a"]} />
         <StudioEnvironment intensity={0.9} />

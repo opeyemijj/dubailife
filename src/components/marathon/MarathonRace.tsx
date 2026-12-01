@@ -23,6 +23,7 @@ import { MARATHON, raceClock, reportProgress, serverNow, shownKm, type Overview 
 import { gameAudio } from "@/utils/gameAudio";
 import { RaceMusic, type RaceMood } from "./raceMusic";
 import { PerfProbe } from "@/components/perf/PerfProbe";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const COURSE = MARATHON.courseMetres;
 const ROAD_W = 16;
@@ -429,7 +430,7 @@ export function MarathonRace({ o, myId, look, onExit, onFinished }: { o: Overvie
 
   return (
     <div className="fixed inset-0 z-[180] bg-black select-none">
-      <Canvas shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false} dpr={quality.dpr} camera={{ position: [-5, 2.6, 0], fov: 60, far: 1500 }}>
+      <Canvas frameloop="demand" shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false} dpr={quality.dpr} camera={{ position: [-5, 2.6, 0], fov: 60, far: 1500 }}><AdaptiveFrames idle={60} />
         <PerfProbe scene="MarathonRace" />
         <SkyAndLight sky={sky} />
         <ambientLight intensity={night ? 0.9 : 0.3} color={night ? "#c7d2fe" : "#ffffff"} />

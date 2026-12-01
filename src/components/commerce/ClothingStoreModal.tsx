@@ -18,6 +18,7 @@ import type { AvatarLookProps } from "@/components/avatar/roster";
 import type { Accessory } from "@/lib/city/types";
 import { gameAudio } from "@/utils/gameAudio";
 import { PerfProbe } from "@/components/perf/PerfProbe";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 interface ClothingStoreModalProps {
   open: boolean;
@@ -202,10 +203,10 @@ export function ClothingStoreModal({
           <div className="lg:col-span-5 relative h-72 sm:h-80 lg:h-full bg-gradient-to-b from-slate-950/90 via-slate-900 to-slate-950 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-white/10">
             {/* Turntable Canvas */}
             <div className="absolute inset-0">
-              <Canvas
+              <Canvas frameloop="demand"
                 camera={{ position: [0, 1.25, 2.6], fov: 38 }}
                 gl={{ antialias: true, alpha: true }}
-              >
+              ><AdaptiveFrames idle={30} />
                 <PerfProbe scene="ClothingStoreModal" />
                 <ambientLight intensity={1.2} />
                 <directionalLight position={[2, 4, 3]} intensity={1.9} />

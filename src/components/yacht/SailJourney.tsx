@@ -13,6 +13,7 @@ import { MarinaSkyline } from "@/components/interior/scenery";
 import { gameAudio } from "@/utils/gameAudio";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 /** The course: buoys to round in order, then the dock. Metres, the harbour at the origin. */
 const BUOYS: Array<[number, number]> = [[0, -60], [-45, -130], [-20, -210], [50, -190], [70, -110], [30, -40]];
@@ -64,7 +65,7 @@ export function SailJourney({ name, onDone }: { name: string; onDone: (r: SailRe
   const target = hud.next < BUOYS.length ? `Buoy ${hud.next + 1} of ${BUOYS.length}` : "Back to the dock";
   return (
     <div className="fixed inset-0 z-[120] bg-sky-300" role="dialog" aria-label={`Sailing ${name}`}>
-      <Canvas dpr={[1, 1.5]} camera={{ fov: 62, position: [0, 9, 22], near: 0.5, far: 900 }}>
+      <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 62, position: [0, 9, 22], near: 0.5, far: 900 }}><AdaptiveFrames idle={60} />
         <PerfProbe scene="SailJourney" />
         <Sea state={state} controls={controls} onDock={() => { gameAudio.playCoinSound(); end(true); }} onBuoy={() => gameAudio.playClickSound()} />
       </Canvas>

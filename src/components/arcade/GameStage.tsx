@@ -13,6 +13,7 @@ import { canvasQuality, isWebGLAvailable, useDocumentVisible } from "@/lib/devic
 import { StudioEnvironment } from "@/components/avatar/CitizenAvatar";
 import { stageFx, useStageTicker, type QualityTier } from "./stage";
 import { PerfProbe } from "@/components/perf/PerfProbe";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const QualityContext = createContext<QualityTier>(2);
 /** The stage's quality tier: 2 full, 1 reduced, 0 lowest. */
@@ -47,13 +48,13 @@ export function GameStage({ children, camera, background = "#0b1020", paused = f
   }
   return (
     <Canvas
-      frameloop={paused || !visible ? "never" : "always"}
+      frameloop={paused || !visible ? "never" : "demand"}
       shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false}
       dpr={quality.dpr}
       camera={{ position: camera?.position ?? [0, 2, 6], fov: camera?.fov ?? 50 }}
       gl={{ powerPreference: quality.powerPreference, antialias: tier === 2, failIfMajorPerformanceCaveat: false }}
       className="!absolute inset-0 touch-none"
-    >
+    ><AdaptiveFrames idle={60} />
       <PerfProbe scene="GameStage" />
       <color attach="background" args={[background]} />
       {environment > 0 && <StudioEnvironment intensity={environment} />}

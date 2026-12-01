@@ -27,6 +27,7 @@ import { RARITY, emitGems, itemById, type StoreItem } from "@/lib/gems";
 import { buyListing, type Listing, type Souk } from "@/lib/playloops";
 import ENG from "@/data/engagement/engagement.json";
 import { gameAudio } from "@/utils/gameAudio";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const SG = ENG.soukGame;
 const WALK = 2.4, RUN = 4.6, PITCH = 3.2, STALL_X = 3.6;
@@ -463,7 +464,7 @@ export function SoukWalk({ souk, world, demo, onList, onReload, onSell }: {
 
   return (
     <main className="fixed inset-0 z-[60] bg-[#2a1a0e] text-white select-none touch-none">
-      <Canvas dpr={quality.dpr} shadows camera={{ position: [0, 4.6, 18], fov: 58, near: 0.1, far: 80 }} gl={{ powerPreference: quality.powerPreference }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} shadows camera={{ position: [0, 4.6, 18], fov: 58, near: 0.1, far: 80 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
         <Scene live={live} controls={controls} keys={keys} spots={spots} theme={theme} lamps={lamps} look={citizen?.look ?? { gender: "woman" }}
           moving={mv.moving} running={mv.running} anims={anims} onNear={onNear} onLamp={onLamp} />
       </Canvas>

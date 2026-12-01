@@ -23,6 +23,7 @@ import { emitGems } from "@/lib/gems";
 import { sendPushNotification } from "@/lib/push/client";
 import ENG from "@/data/engagement/engagement.json";
 import { gameAudio } from "@/utils/gameAudio";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const SN = ENG.crash.sneak;
 const R = 0.35, SNEAK = 2.1, RUN = 4.2, RANGE = 5.6, HALF = THREE.MathUtils.degToRad(32), GUARD_SPEED = 1.45, HEAR = 6;
@@ -291,7 +292,7 @@ export function SneakIn({ targetId, targetName, onClose, demo }: {
   const left = Math.max(0, Math.ceil(SN.seconds - snap.t));
   return (
     <main className="fixed inset-0 z-[70] bg-slate-950 select-none touch-none text-white">
-      <Canvas dpr={quality.dpr} shadows camera={{ position: [0, 12.5, 18.5], fov: 55, near: 0.1, far: 120 }} gl={{ powerPreference: quality.powerPreference }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} shadows camera={{ position: [0, 12.5, 18.5], fov: 55, near: 0.1, far: 120 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
         <Scene active={phase === "play"} live={live} controls={controls} keys={keys} look={citizen?.look ?? { gender: "woman" }} snap={snap} />
       </Canvas>
       {phase === "play" && (

@@ -3846,11 +3846,15 @@ export const IsometricBillboard: React.FC<IsometricBillboardProps> = ({
   const [isFading, setIsFading] = useState(false);
 
   useEffect(() => {
+    // One ad (most billboards: the "your ad here" slide): nothing to rotate, so no redrawing every few seconds.
+    if (slides.length < 2) return;
     const idHash = (id || 'bb').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     // Periodically transition ads every 4.5s to 6.5s, slightly staggered per billboard
     const cycleTime = 4500 + (idHash % 5) * 500;
 
     const interval = setInterval(() => {
+      // Nobody's looking (another tab): skip the redraw.
+      if (document.hidden) return;
       setIsFading(true);
       setTimeout(() => {
         setSlideIndex((prev) => (prev + 1) % slides.length);

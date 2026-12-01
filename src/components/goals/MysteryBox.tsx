@@ -12,6 +12,7 @@ import { ModalPortal } from "@/components/ui/modal-portal";
 import { MISSIONS } from "@/lib/missions";
 import { gameAudio } from "@/utils/gameAudio";
 import { PerfProbe } from "@/components/perf/PerfProbe";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 function Box({ openRef }: { openRef: React.RefObject<number> }) {
   const lid = useRef<THREE.Group>(null);
@@ -102,7 +103,7 @@ export function MysteryBox({ prize, xp, onDone }: { prize: number; xp: number; o
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[206] bg-slate-950 text-white select-none" role="dialog" aria-modal="true" aria-label="Daily mystery box">
-        <Canvas dpr={quality.dpr} camera={{ position: [0, 3.6, 8.5], fov: 45 }} onClick={tap} className="!absolute inset-0">
+        <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [0, 3.6, 8.5], fov: 45 }} onClick={tap} className="!absolute inset-0"><AdaptiveFrames idle={30} />
           <PerfProbe scene="MysteryBox" />
           <color attach="background" args={["#0f0a1f"]} />
           <ambientLight intensity={0.4} />

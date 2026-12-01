@@ -16,6 +16,7 @@ import { JAM_AREAS, blocker, cellsOf, jamLevel, jamStars, type JamCar, type JamL
 import { LevelShell, type PlayProps } from "@/components/levelgames/LevelShell";
 import type { Tone } from "@/components/levelgames/LevelUI";
 import { gameAudio } from "@/utils/gameAudio";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const G = LG.games.jam;
 const TONE: Tone = { panel: "from-sky-900 to-slate-950", accent: "bg-yellow-400", accentText: "text-slate-950", node: "bg-sky-600 text-white" };
@@ -246,7 +247,7 @@ function JamPlay({ run, continues, paused, stuck, won, quit }: PlayProps) {
 
   return (
     <div className="absolute inset-0">
-      <Canvas dpr={quality.dpr} shadows={false} camera={{ fov: 45, near: 0.1, far: 120, position: [0, 12, 6] }} gl={{ powerPreference: quality.powerPreference }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} shadows={false} camera={{ fov: 45, near: 0.1, far: 120, position: [0, 12, 6] }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
         <Scene L={L} live={live} onTap={(id) => tapRef.current(id)} towing={towing} />
       </Canvas>
       <div className="absolute z-[80] top-[max(0.6rem,env(safe-area-inset-top))] inset-x-3 flex items-start gap-2 pointer-events-none">

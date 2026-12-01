@@ -13,6 +13,7 @@ import { CitizenAvatar, type AvatarLookProps } from "@/components/avatar/Citizen
 import { gameAudio } from "@/utils/gameAudio";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { useScreenBusy } from "@/lib/popups";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 // The ride, step by step: each step starts when the last ends (or when you tap), and the scene draws it from the
 // step and how long it's been going.
@@ -66,7 +67,7 @@ export function TowerArrival({ floor, unit, tower, look, onDone }: { floor: numb
 
   return (
     <div className="fixed inset-0 z-[60] bg-slate-900" role="dialog" aria-label={`Taking the lift to ${unit}`}>
-      <Canvas shadows={false} dpr={[1, 1.75]} camera={{ fov: 72, position: [0.4, 2.3, 9.6], near: 0.05, far: 80 }}>
+      <Canvas frameloop="demand" shadows={false} dpr={[1, 1.75]} camera={{ fov: 72, position: [0.4, 2.3, 9.6], near: 0.05, far: 80 }}><AdaptiveFrames idle={30} />
         <PerfProbe scene="TowerArrival" />
         <Scene look={look} unit={unit} stepRef={stepRef} ride={ride} onCall={call} />
       </Canvas>

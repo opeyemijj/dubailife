@@ -30,6 +30,7 @@ import ENG from "@/data/engagement/engagement.json";
 import { continuePrice, errorText, lgDemo, lgDemoBoosters, lgDemoChest, lgDemoLoseLife, lgRefill } from "@/lib/levelGames";
 import { BoosterPicker, ContinueOffer, LivesPill, MoneyLines, OutOfLives, type Tone } from "@/components/levelgames/LevelUI";
 import { gameAudio } from "@/utils/gameAudio";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const CFG = ENG.karakRush;
 type Dish = keyof typeof CFG.menu;
@@ -645,7 +646,7 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
 
   return (
     <main className="fixed inset-0 z-[70] bg-amber-950 select-none touch-none text-white">
-      <Canvas dpr={quality.dpr} camera={{ position: [0, 8.6, 9.4], fov: 55, near: 0.1, far: 80 }} gl={{ powerPreference: quality.powerPreference }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [0, 8.6, 9.4], fov: 55, near: 0.1, far: 80 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
         <color attach="background" args={["#2a1a10"]} />
         <Scene live={live} controls={controls} keys={keys} day={day} upgrades={upgrades} reno={reno} onAction={act} look={citizen?.look ?? { gender: "woman" }} snap={snap} />
       </Canvas>

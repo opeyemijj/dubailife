@@ -18,6 +18,7 @@ import { useMoney } from "@/lib/money";
 import { emitGems } from "@/lib/gems";
 import ENG from "@/data/engagement/engagement.json";
 import { gameAudio } from "@/utils/gameAudio";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 const CFG = ENG.landmarks;
 const H = 0.55, PERFECT = 0.12, AMP = 4.6;
@@ -257,7 +258,7 @@ export function BuildTower({ lm, stage, best, onClose, demo }: {
 
   return (
     <main className="fixed inset-0 z-[70] bg-sky-300 select-none touch-none text-white">
-      <Canvas dpr={quality.dpr} shadows camera={{ position: [8, 7, 12], fov: 55, near: 0.1, far: 400 }} gl={{ powerPreference: quality.powerPreference }}>
+      <Canvas frameloop="demand" dpr={quality.dpr} shadows camera={{ position: [8, 7, 12], fov: 55, near: 0.1, far: 400 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
         <Scene live={live} lm={lm} onDrop={drop} tower={tower} onOver={() => void finish()} />
       </Canvas>
 

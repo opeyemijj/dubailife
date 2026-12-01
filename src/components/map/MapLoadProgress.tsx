@@ -10,11 +10,14 @@ export function MapLoadProgress({ rootRef, drawing }: { rootRef: React.RefObject
 
   useEffect(() => {
     let since = 0;
+    // Looks while the map is drawing or pictures are loading, then stops (it used to search the whole map five
+    // times a second for as long as it was open). Drawing again starts it again.
     const id = setInterval(() => {
+      if (document.hidden) return;
       const imgs = rootRef.current ? [...rootRef.current.querySelectorAll("img")] : [];
       const done = imgs.filter((i) => i.complete).length;
       const busy = drawing || done < imgs.length;
-      if (!busy) { since = 0; setPct(null); return; }
+      if (!busy) { since = 0; setPct(null); clearInterval(id); return; }
       since ||= Date.now();
       if (Date.now() - since < 350) return;
       // Drawing counts as the last tenth, so the number keeps moving while buildings appear.

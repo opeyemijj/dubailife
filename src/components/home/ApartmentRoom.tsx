@@ -36,6 +36,7 @@ import {
 } from "@/lib/furniture";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { SnapProbe } from "@/components/social/SnapProbe";
+import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
 
 // Only what every home has is fetched up front; shop items load when bought or shown.
 [...new Set(BUILT_INS.map((b) => b.model))].forEach((url) => url && useGLTF.preload(url));
@@ -3049,7 +3050,7 @@ export function ApartmentRoom(props: ApartmentRoomProps & { loadingLabel?: strin
           }}
         >
           <Canvas
-            frameloop={isPaused ? "never" : "always"}
+            frameloop={isPaused ? "never" : "demand"}
             shadows={quality.shadows ? { type: THREE.PCFShadowMap } : false}
             camera={{ position: [11.5, 10.7, 11.5], fov: 35 }}
             dpr={quality.dpr}
@@ -3059,7 +3060,7 @@ export function ApartmentRoom(props: ApartmentRoomProps & { loadingLabel?: strin
               preserveDrawingBuffer: false,
               antialias: true,
             }}
-          >
+          ><AdaptiveFrames idle={30} />
             <PerfProbe scene="ApartmentRoom" />
             {props.background !== "transparent" && <color attach="background" args={[props.background ?? "#7f9c78"]} />}
             <StudioEnvironment intensity={props.lightsOut ? 0.04 : 0.35} />
