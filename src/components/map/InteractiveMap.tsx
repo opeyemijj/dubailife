@@ -666,6 +666,31 @@ export function InteractiveMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openPlaceId, journeyTo?.placeId, journeyTo?.venueId, atPlaceId, interactionDisabled]);
 
+  // The walkthrough (components/guide/Walkthrough) flies the camera to a building and asks where it landed on screen.
+  useEffect(() => {
+    const focus = (e: Event) => {
+      const { id, reply } = (e as CustomEvent<{ id: string; reply: (pt: { x: number; y: number } | null) => void }>).detail;
+      const at = entranceOf(id);
+      const tr = transformRef.current;
+      if (!at || !tr) { reply(null); return; }
+      // The building stands above its entrance.
+      const pt = { x: at.x, y: at.y - 70 };
+      const scale = Math.max(DEFAULT_SCALE, tr.state.scale);
+      const w = window.innerWidth, h = window.innerHeight;
+      // A little above the middle: the walkthrough's bubble sits below.
+      const tx = w / 2 - pt.x * scale, ty = Math.min(h * 0.4 - pt.y * scale, maxPanY(scale));
+      tr.setTransform(tx, ty, scale, 900);
+      setTimeout(() => {
+        updateView({ positionX: tx, positionY: ty, scale });
+        const s = transformRef.current?.state ?? { positionX: tx, positionY: ty, scale };
+        const box = transformRef.current?.instance.wrapperComponent?.getBoundingClientRect();
+        reply({ x: (box?.left ?? 0) + s.positionX + pt.x * s.scale, y: (box?.top ?? 0) + s.positionY + pt.y * s.scale });
+      }, 950);
+    };
+    window.addEventListener('dubai:map-focus', focus);
+    return () => window.removeEventListener('dubai:map-focus', focus);
+  }, [updateView]);
+
   const executeAction = (loc: any, action: ActionDef) => {
     if (!adjustBalance(action.amount)) {
       showToast('Not enough AED!', 'debit');

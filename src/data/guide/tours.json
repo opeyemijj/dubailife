@@ -1,0 +1,78 @@
+{
+  "_note": "Walkthroughs (src/components/guide/Walkthrough.tsx): the first time you open a place, a pointer jumps from thing to thing and says what you can do there, until you finish or tap Skip. Not a popup: it points at the real buttons and buildings. `where` is the page it runs on. Each step points at one of: `map` (a building's id on that city's map: the camera flies there), `el` (a CSS selector for a button on screen, usually its aria-label; a step whose button isn't there is skipped), or nothing (a card in the middle). `phone: \"open\"` opens the phone before the step, `\"close\"` puts it away. Anyone can take a tour again from Me → Help.",
+  "tours": [
+    {
+      "id": "home", "where": ["/home"], "name": "Your home",
+      "steps": [
+        { "icon": "🔑", "title": "Welcome home!", "text": "This is your place in Dubai. You sleep, shower, get dressed and throw parties here. Let me show you around: it takes a minute." },
+        { "el": "[aria-label='Buy furniture']", "icon": "🛋️", "title": "Buy furniture", "text": "Sofas, beds, lamps, plants, art. Tap here to shop for your home. Everything you buy goes straight into the room." },
+        { "el": "[aria-label='Decorate: move things']", "icon": "↔️", "title": "Decorate", "text": "Tap here, then drag anything to move it, or tap it to turn it round or put it away. Tap again when you're done." },
+        { "el": "[aria-label='Wardrobe']", "icon": "👕", "title": "Your wardrobe", "text": "Change your outfit. Some places have a dress code, so dress for where you're going." },
+        { "el": "[aria-label*=' view. Tap for ']", "icon": "🎥", "title": "Change the view", "text": "See your home from above, from inside, or through your own eyes." },
+        { "el": "[aria-label='Menu']", "icon": "☰", "title": "Everything about your home", "text": "Hire a decorator, your daily rituals (eat, sleep, shower), throw a party, invite friends, move house." },
+        { "el": "[aria-label='Go outside']", "icon": "🚪", "title": "Go outside", "text": "Step out onto your street, walk around and meet your neighbours." },
+        { "el": "[aria-label='Map']", "icon": "🗺️", "title": "The city map", "text": "Tap Map to see all of Dubai: clubs, malls, the Burj Khalifa, games, the university. We'll take a tour of it when you get there." },
+        { "el": "[aria-label^='Phone']", "icon": "📱", "title": "Your phone", "text": "Messages, jobs, food delivery, taxis, the doctor, the police, your car and much more. It opens from here, wherever you are." },
+        { "icon": "✨", "title": "First, make it yours", "text": "Start by buying a few things for your home, or move what's here around. Then head out to the city!" }
+      ]
+    },
+    {
+      "id": "dubai", "where": ["/explore"], "name": "Dubai: the city and your phone",
+      "steps": [
+        { "icon": "🇦🇪", "title": "Welcome to Dubai Life", "text": "Live a whole life in Dubai: get a job, make money, buy a home and cars, meet people, fall in love, party. Everything starts on this map. Let me show you where to go." },
+        { "map": "burj-khalifa", "icon": "🏙️", "title": "Go into any building", "text": "This is the Burj Khalifa. Tap any building to see what's inside, then choose where you want to go: the view from the top, restaurants, hotels." },
+        { "map": "blu-dubai", "icon": "🪩", "title": "Go clubbing", "text": "Clubs and lounges. Dance, have a drink, meet other players and chat. The busiest spots light up at night." },
+        { "map": "dubai-mall", "icon": "🛍️", "title": "Shop at the malls", "text": "The Dubai Mall: clothes for your wardrobe, furniture for your home, the aquarium and the fountain show next door." },
+        { "map": "game-tile-pool", "icon": "🎮", "title": "Game City", "text": "Pool, chess, ludo, dominoes and more. Play against other players and win AED." },
+        { "map": "academic-ud", "icon": "🎓", "title": "Academic City", "text": "Study at a university to earn a degree and get better jobs. The Driving Academy next door gets you a driving licence." },
+        { "map": "lamborghini-dubai", "icon": "🚗", "title": "Cars on Sheikh Zayed Road", "text": "Rent or buy a car at the dealers here, then drive anywhere. Race at the Autodrome down the road." },
+        { "map": "dxb-terminal-3", "icon": "✈️", "title": "Fly away", "text": "The airport: book a flight to Abu Dhabi or Doha. Each city has its own places to explore." },
+        { "el": "[aria-label='Search places']", "icon": "🔍", "title": "Find anywhere", "text": "Search for a place by name, or filter the map: clubs, malls, food, hotels, homes." },
+        { "el": "[aria-label^='Wallet:']", "icon": "💰", "title": "Your money", "text": "Your AED. You earn it from jobs, games and your business, and spend it on everything in the city." },
+        { "el": "[aria-label='Me: profile, wallet, store, goals and more']", "icon": "🙂", "title": "You", "text": "Your profile, wallet, goals, visa and settings. And Help, if you're ever stuck." },
+        { "el": "[aria-label^='Play']", "icon": "🕹️", "title": "Play", "text": "All the games in one place: Karak Rush, Traffic Jam, Gold Souk Match, Dice Board, races and more. Do well and you earn; mistakes cost." },
+        { "el": "[aria-label^='Gram']", "icon": "📸", "title": "Gram", "text": "Post photos, follow friends and see what everyone in Dubai is up to." },
+        { "el": "[aria-label^='Phone']", "icon": "📱", "title": "Now, your phone", "text": "Nearly everything you do in Dubai is in your phone. Let's open it." },
+        { "phone": "open", "el": "[data-tour='app-messages']", "icon": "💬", "title": "Messages", "text": "Chat with other players. Make friends, plan nights out." },
+        { "el": "[data-tour='app-jobs']", "icon": "💼", "title": "Jobs", "text": "Get a job, do a shift each day and get paid every Friday. A job also gives you a visa. Start here!" },
+        { "el": "[data-tour='app-food']", "icon": "🍔", "title": "Food delivery", "text": "Hungry? Order food to wherever you are. Keep your hunger up or you'll feel it." },
+        { "el": "[data-tour='app-rides']", "icon": "🚕", "title": "Rides and the metro", "text": "Book a taxi or take the metro to anywhere on the map." },
+        { "el": "[data-tour='app-health']", "icon": "🩺", "title": "Dubai Health", "text": "Feeling ill? See a doctor here." },
+        { "el": "[data-tour='app-police']", "icon": "🚓", "title": "Dubai Police", "text": "Court cases, lawyers, and help if you're ever arrested or your car is taken." },
+        { "el": "[data-tour='app-hayati']", "icon": "💞", "title": "Family", "text": "Date, fall in love, get married and have children." },
+        { "el": "[data-tour='app-invites']", "icon": "🎉", "title": "Invites", "text": "Throw a party and invite players, or go to theirs." },
+        { "el": "[data-tour='app-uni']", "icon": "🎓", "title": "Academy", "text": "Courses and degrees: better qualifications, better jobs." },
+        { "el": "[data-tour='app-business']", "icon": "🏪", "title": "Business", "text": "Open your own business and hire people. Your money works for you." },
+        { "el": "[data-tour='app-cars']", "icon": "🚗", "title": "My Car", "text": "Your cars, fuel, fines and the impound." },
+        { "phone": "close", "icon": "🚀", "title": "You're ready!", "text": "A good start: get a job in your phone, then go out and explore. If you ever get stuck, tap your picture and then Help. Have fun in Dubai!" }
+      ]
+    },
+    {
+      "id": "abu-dhabi", "where": ["/abu-dhabi"], "name": "Abu Dhabi",
+      "steps": [
+        { "icon": "🇦🇪", "title": "Welcome to Abu Dhabi", "text": "The capital, with its own places to visit. Let me show you around." },
+        { "map": "ad-grand-mosque", "icon": "🕌", "title": "Sheikh Zayed Grand Mosque", "text": "Tap any building to go in. Visit the mosque, one of the most beautiful buildings in the world." },
+        { "map": "ad-louvre", "icon": "🖼️", "title": "Louvre Abu Dhabi", "text": "Art and culture on Saadiyat Island, next to the beach clubs." },
+        { "map": "ad-ferrari-world", "icon": "🎢", "title": "Yas Island", "text": "Ferrari World, Yas Waterworld, the Yas Marina race circuit and Yas Mall." },
+        { "map": "ad-corniche-club", "icon": "🪩", "title": "Nightlife", "text": "Clubs and lounges on the Corniche: dance and meet people." },
+        { "map": "ad-khalifa-university", "icon": "🎓", "title": "Study", "text": "Khalifa University and the Sorbonne: courses and degrees." },
+        { "map": "ad-game-city", "icon": "🎮", "title": "Game City Abu Dhabi", "text": "Play games against other players and win AED." },
+        { "el": "[aria-label='Abu Dhabi Passport']", "icon": "🛂", "title": "The Abu Dhabi Passport", "text": "Collect a stamp at each landmark you visit. Fill the passport for a prize." },
+        { "map": "ad-auh-airport", "icon": "✈️", "title": "Going home", "text": "Fly back to Dubai, or on to Doha, from the airport. Your phone works here too. Enjoy Abu Dhabi!" }
+      ]
+    },
+    {
+      "id": "doha", "where": ["/doha"], "name": "Doha",
+      "steps": [
+        { "icon": "🇶🇦", "title": "Welcome to Doha", "text": "Qatar's capital, with its own places to visit. Let me show you around." },
+        { "map": "dq-souq-waqif", "icon": "🏮", "title": "Souq Waqif", "text": "Tap any building to go in. The old market: spices, gold and the falcon souq." },
+        { "map": "dq-mia", "icon": "🏛️", "title": "Museums", "text": "The Museum of Islamic Art and the National Museum of Qatar." },
+        { "map": "dq-katara-plaza", "icon": "🛍️", "title": "Shopping", "text": "Katara Plaza, Villaggio, Place Vendôme and the Mall of Qatar." },
+        { "map": "dq-westbay-lounge", "icon": "🪩", "title": "Nightlife", "text": "Sky lounges in West Bay and beach clubs on the coast." },
+        { "map": "dq-education-city", "icon": "🎓", "title": "Education City", "text": "Study for courses and degrees." },
+        { "map": "dq-lusail-circuit", "icon": "🏁", "title": "Lusail", "text": "The race circuit, Lusail Stadium and the marina." },
+        { "map": "dq-hamad-airport", "icon": "✈️", "title": "Going home", "text": "Fly back to Dubai, or on to Abu Dhabi, from Hamad Airport. Your phone works here too. Enjoy Doha!" }
+      ]
+    }
+  ]
+}

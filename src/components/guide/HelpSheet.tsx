@@ -13,6 +13,7 @@ import { HELP_EVENTS, HELP_TOPICS, hasQueued, helpTopic, openHelp, queueHelp, ta
 import { POPUP, usePopupTurn } from "@/lib/popups";
 import { useCitizen } from "@/lib/citizenStore";
 import { setTipsOn, useTipsOn } from "@/components/guide/Tips";
+import { startTour, TOUR_LIST } from "@/components/guide/Walkthrough";
 import { gameAudio } from "@/utils/gameAudio";
 import { useServices } from "@/lib/cityServices";
 import { useLifeLoop } from "@/lib/lifeLoop";
@@ -100,6 +101,12 @@ function HelpSheet({ topic, onPick, onClose }: { topic: HelpTopic | null; onPick
                   <button key={t.id} onClick={() => { gameAudio.playClickSound(); onPick(t.id); }} className="flex items-center gap-3 rounded-2xl bg-slate-50 px-3 py-2.5 text-left active:scale-[0.98]">
                     <span className="text-2xl">{t.icon}</span><span className="flex-1 font-black">{t.title}</span><span className="text-slate-400">›</span>
                   </button>
+                ))}
+              </div>
+              <p className="mt-4 text-xs font-black uppercase tracking-widest text-slate-400">🧭 Show me around again</p>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                {TOUR_LIST.map((t) => (
+                  <button key={t.id} onClick={() => { gameAudio.playClickSound(); onClose(); startTour(t.id); }} className="rounded-2xl bg-emerald-50 px-3 py-2.5 text-left text-sm font-black text-emerald-900 active:scale-[0.98]">{t.steps[0]?.icon} {t.name}</button>
                 ))}
               </div>
               <div className="mt-4 flex items-center justify-between rounded-2xl bg-slate-50 px-3 py-3">

@@ -8,6 +8,7 @@ import { DecoratorSheet, DecoratorStatus } from "@/components/home/Decorator";
 import { useCleanScreen } from "@/lib/cleanScreen";
 import { usePhoneButtonHere } from "@/lib/phoneButtons";
 import { MoveInGuide } from "@/components/home/MoveInGuide";
+import { useTourPending } from "@/components/guide/Walkthrough";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { useTopUsersPending } from "@/components/social/TopUsers";
 import { PartySheet } from "@/components/invite/PartySheet";
@@ -547,6 +548,8 @@ export default function HomePage() {
   // A new player's first job here: buy something, move things or hire a decorator. Their goals wait for that,
   // and follow as soon as they've done it (on leaving home, if they don't tap through to them here).
   const decorFirst = !!citizen?.decorFirst && isNewCitizen(citizen);
+  // The home's walkthrough goes first; the move-in guide picks up after it.
+  const homeTourPending = useTourPending("home");
   // A new player meets the top users first (TopUsersWelcome), then the move-in guide.
   const topPending = useTopUsersPending();
   const [triedMoving, setTriedMoving] = useState(false);
@@ -2407,6 +2410,7 @@ export default function HomePage() {
 
       {/* No "What do you want to do today?" sheet at home: the owner asked for it gone (2026-11-30). */}
       {decorFirst &&
+        !homeTourPending &&
         topPending === false &&
         !cleanScreen &&
         !placing &&

@@ -66,9 +66,12 @@ export function PhoneOverlay() {
       setOpen(null);
       router.push(e.data.href);
     };
+    // The walkthrough puts the phone away when it's done showing it.
+    const hide = () => setOpen(null);
     window.addEventListener("dubai:open-phone", show);
+    window.addEventListener("dubai:close-phone", hide);
     window.addEventListener("message", out);
-    return () => { window.removeEventListener("dubai:open-phone", show); window.removeEventListener("message", out); };
+    return () => { window.removeEventListener("dubai:open-phone", show); window.removeEventListener("dubai:close-phone", hide); window.removeEventListener("message", out); };
   }, [router]);
 
   if (metro) {
@@ -264,7 +267,7 @@ function Phone({ me, start, onClose, onMetro }: { me: string; start: Screen; onC
                     <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-white/80">{sec.title}</h3>
                     <div className="grid grid-cols-4 gap-x-3 gap-y-4">
                       {sec.apps.map((a) => (
-                        <button key={a.id} onClick={() => launch(a)} className="flex flex-col items-center gap-1.5 active:scale-90 transition-transform">
+                        <button key={a.id} data-tour={`app-${a.id}`} onClick={() => launch(a)} className="flex flex-col items-center gap-1.5 active:scale-90 transition-transform">
                           <span className={`relative w-[62px] h-[62px] max-w-full aspect-square rounded-[18px] bg-gradient-to-br ${a.bg} flex items-center justify-center text-3xl shadow-[0_4px_10px_rgba(0,0,0,0.25)]`}>
                             {a.icon}
                             {a.badge ? <span className="absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-500 text-white text-xs font-black flex items-center justify-center">{a.badge > 99 ? "99+" : a.badge}</span>
@@ -285,6 +288,9 @@ function Phone({ me, start, onClose, onMetro }: { me: string; start: Screen; onC
     </ModalPortal>
   );
 }
+
+/** The phone itself, for the development preview of the walkthrough (/dev/tour). */
+export const DemoPhone = Phone;
 
 /** One of the app's pages, inside the phone. */
 function PageApp({ path, title, onBack }: { path: string; title: string; onBack: () => void }) {

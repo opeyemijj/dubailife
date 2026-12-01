@@ -12,6 +12,7 @@ import { useCitizen } from "@/lib/citizenStore";
 import { goFeature } from "@/lib/featureGo";
 import { POPUP, usePopupTurn } from "@/lib/popups";
 import { gameAudio } from "@/utils/gameAudio";
+import { useTourRunning } from "@/components/guide/Walkthrough";
 
 interface Tip { id: string; where: string; icon: string; title: string; text: string; cta?: string; go?: string }
 const ALL = TIPS.tips as Tip[];
@@ -26,6 +27,12 @@ const seenSnap = () => read(SEEN);
 const clock = () => Date.now();
 const modeSnap = () => read(MODE);
 function markSeen(id: string) { const s = new Set(read(SEEN).split(",").filter(Boolean)); s.add(id); write(SEEN, [...s].join(",")); }
+/** Count these places' tips as seen (a walkthrough has just shown them round). */
+export function markTipsSeen(wheres: string[]) {
+  const s = new Set(read(SEEN).split(",").filter(Boolean));
+  for (const t of ALL) if (wheres.includes(t.where)) s.add(t.id);
+  write(SEEN, [...s].join(","));
+}
 /** Turn tips on (from the start again) or off. */
 export function setTipsOn(on: boolean) { write(MODE, on ? "on" : "off"); if (on) write(SEEN, ""); }
 
@@ -72,7 +79,8 @@ export function TipHost() {
   const path = usePathname() ?? "";
   const on = useShowTips();
   const tip = useUnseen((t) => !t.where.startsWith("phone:") && (path === t.where || path.startsWith(t.where + "/") || path.startsWith(t.where + "?")));
-  const want = on && !!tip && !path.startsWith("/dev") && !path.startsWith("/admin");
+  const touring = useTourRunning();
+  const want = on && !touring && !!tip && !path.startsWith("/dev") && !path.startsWith("/admin");
   const turn = usePopupTurn(`tip:${tip?.id ?? ""}`, want, POPUP.hint);
   if (!want || !turn || !tip) return null;
   return (
@@ -86,6 +94,7 @@ export function TipHost() {
 export function InlineTip({ app, dark }: { app: string; dark?: boolean }) {
   const on = useShowTips();
   const tip = useUnseen((t) => t.where === `phone:${app}`);
-  if (!on || !tip) return null;
+  const touring = useTourRunning();
+  if (!on || touring || !tip) return null;
   return <div className="px-3 pt-2"><Card tip={tip} dark={dark} onDone={() => markSeen(tip.id)} /></div>;
 }
