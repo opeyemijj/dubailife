@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Hand, Mic, MicOff, Volume2, VolumeX, X } from "lucide-react";
+import { GripVertical, Hand, Mic, MicOff, Volume2, VolumeX, X } from "lucide-react";
 import { rosterThumb } from "@/components/avatar/roster";
 import { useCitizen } from "@/lib/citizenStore";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import { useRouter } from "next/navigation";
 import { partyDoor } from "@/lib/invites";
+import { useDragAnywhere } from "@/lib/useDragAnywhere";
 import {
   formatSpaceTimer,
   joinSpace,
@@ -24,6 +25,8 @@ export function FloatingSpaceOverlay() {
   const router = useRouter();
   const [now, setNow] = useState(() => Date.now());
   const [confirmLeave, setConfirmLeave] = useState(false);
+  // Drag the bar anywhere (at a party it can sit on top of the people you want to see).
+  const { attach: dragRef, offset: dragAt, dragging, handlers: dragHandlers, reset: resetDrag } = useDragAnywhere<HTMLDivElement>("dl-space-bar-pos");
 
   useEffect(() => {
     if (!activeSpaceId) return;
@@ -62,8 +65,26 @@ export function FloatingSpaceOverlay() {
   const timer = formatSpaceTimer(activeRoom.expiresAt, now);
 
   return (
-    <div className="dl-hide-clean fixed top-[max(4.25rem,calc(env(safe-area-inset-top)+3.5rem))] left-1/2 -translate-x-1/2 z-[155] w-[min(94vw,430px)] pointer-events-auto select-none">
-      <div className="rounded-full bg-[#1d2433]/95 backdrop-blur-xl text-white border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.45)] p-1.5 pl-2.5 pr-2 flex items-center gap-2.5">
+    <div className="dl-hide-clean fixed top-[max(4.25rem,calc(env(safe-area-inset-top)+3.5rem))] left-1/2 -translate-x-1/2 z-[155] w-[min(94vw,430px)] pointer-events-none select-none">
+      <div
+        ref={dragRef}
+        {...dragHandlers}
+        style={{ transform: `translate(${dragAt.x}px, ${dragAt.y}px)`, touchAction: "none" }}
+        className={`pointer-events-auto ${dragging ? "cursor-grabbing" : ""}`}
+      >
+      <div className={`rounded-full bg-[#1d2433]/95 backdrop-blur-xl text-white border border-white/15 p-1.5 pl-1 pr-2 flex items-center gap-2 transition-shadow ${dragging ? "shadow-[0_20px_50px_rgba(0,0,0,0.6)] ring-2 ring-emerald-400/60" : "shadow-[0_14px_40px_rgba(0,0,0,0.45)]"}`}>
+        {/* Grip: drag the bar out of the way. Double-tap puts it back. */}
+        <span
+          role="button"
+          tabIndex={0}
+          aria-label="Move the Space bar (drag). Double-tap to put it back"
+          title="Drag to move · double-tap to reset"
+          onDoubleClick={resetDrag}
+          onKeyDown={(e) => { if (e.key === "Enter") resetDrag(); }}
+          className="w-5 h-10 -mr-1 shrink-0 flex items-center justify-center text-slate-400 cursor-grab active:cursor-grabbing"
+        >
+          <GripVertical className="w-4 h-4" />
+        </span>
         {/* Tap left area to re-open full Live Space inside Phone */}
         <button
           type="button"
@@ -204,6 +225,7 @@ export function FloatingSpaceOverlay() {
           <button type="button" onClick={() => setConfirmLeave(false)} className="h-8 px-3 rounded-full bg-white/15 text-white text-xs font-black active:scale-95">Stay</button>
         </div>
       )}
+      </div>
     </div>
   );
 }
