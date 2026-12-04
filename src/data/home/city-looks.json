@@ -1,0 +1,5 @@
+{
+  "_note": "How a home in each city looks before anyone decorates it (src/app/home/page.tsx): laid over the home type's own finish (lib/furniture HOUSING_CONFIGS[tier].finish). Dubai's homes keep the type's finish. A home in another city never starts as a copy of your Dubai home: it has its own furniture, look and family spots (cities are kept apart).",
+  "abu-dhabi": { "floor": "travertine", "wall": "#eadfcb", "ceiling": "arabesque", "ceilingColor": "#f3ead9" },
+  "doha": { "floor": "walnut", "wall": "#efe6d6", "ceiling": "beams", "ceilingColor": "#f1e9dc" }
+}

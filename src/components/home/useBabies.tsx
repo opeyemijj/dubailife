@@ -21,8 +21,11 @@ const ADULT = 1.7;
 
 interface Baby { child: Child; name: string; days: number; pose: BabyPose; stageLabel: string; stageIcon: string; scale: number; spot: BabySpot | null }
 
-export function useBabies({ meId, flatId, level, onOpenFamily }: {
+export function useBabies({ meId, flatId, city = "dubai", cityOfFlat, level, onOpenFamily }: {
   meId?: string | null;
+  /** The city I'm in, and the city each home is in: children stay in the city of the home they were put down in. */
+  city?: string;
+  cityOfFlat?: (flat: string | null | undefined) => string;
   /** The home I'm in (a baby put down in another home starts again here, in a bed). */
   flatId: string | null;
   level: number;
@@ -37,7 +40,13 @@ export function useBabies({ meId, flatId, level, onOpenFamily }: {
   const bindEmit = useCallback((emit: (e: RoomEvent) => void) => { emitRef.current = emit; }, []);
   const [clock, setClock] = useState(0);
 
-  const born = (family?.children ?? []).filter((c) => c.born).slice(0, 6);
+  // A child stays home in their city (Dubai's children aren't in my Doha home), unless I'm carrying them.
+  const homeCity = (c: Child) => {
+    const sp = spots[c.id] !== undefined ? spots[c.id] : c.spot ?? null;
+    if (isCarried(sp)) return city;
+    return cityOfFlat ? cityOfFlat(sp?.flat) : "dubai";
+  };
+  const born = (family?.children ?? []).filter((c) => c.born && homeCity(c) === city).slice(0, 6);
   const babies: Baby[] = born.map((c) => {
     const now = clock || Date.parse(c.dueAt);
     const { days, stage } = stageOf(c, now);

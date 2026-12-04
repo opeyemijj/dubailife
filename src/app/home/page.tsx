@@ -129,6 +129,7 @@ import {
   towerName,
 } from "@/lib/city/partyHome";
 import { CITIES, cityOfPlace } from "@/lib/city/cities";
+import CITY_LOOKS from "@/data/home/city-looks.json";
 import { useCurrentCity } from "@/lib/city/presence";
 import { AwayFromHome } from "@/components/home/AwayFromHome";
 import { useSharedInterior, type SharedInterior } from "@/lib/city/sharedHome";
@@ -612,8 +613,13 @@ export default function HomePage() {
   const homeFlatId = activeFlat?.id ?? hostShare?.flat ?? guestShare?.flat ?? homeOff?.id ?? null;
   const sharedHome = useSharedInterior(homeFlatId);
   const sh = homeFlatId ? sharedHome.data : null;
+  // Each city's homes are their own: a home in Abu Dhabi or Doha never starts as a copy of my Dubai home (its
+  // furniture, look and children's spots), it starts with its own built-ins and that city's look (city-looks.json).
+  const inDubai = here.city === "dubai";
+  const cityLook = (CITY_LOOKS as unknown as Record<string, Partial<HomeStyle>>)[here.city];
+  const freshStyle: HomeStyle = inDubai ? ownStyle : { ...housingConfig.finish, ...cityLook };
   const furniture = sh ? sh.furniture : ownFurniture;
-  const homeStyle: HomeStyle = sh ? { ...ownStyle, ...sh.style } : ownStyle;
+  const homeStyle: HomeStyle = sh ? { ...freshStyle, ...sh.style } : ownStyle;
   /** Saves a change to the shared home and tells whoever's there (they reload it at once). */
   const saveShared = async (next: SharedInterior) => {
     const ok = await sharedHome.save(next);
@@ -628,13 +634,28 @@ export default function HomePage() {
   useEffect(() => {
     if (!homeFlatId || !sharedHome.data || sharedHome.data.shared) return;
     void sharedHome.save({
-      furniture: withHomeItems(ownFurniture, housingTier),
-      style: ownStyle,
+      furniture: withHomeItems(inDubai ? ownFurniture : [], housingTier),
+      style: freshStyle,
       shared: true,
     });
     // Only when the shared copy first arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [homeFlatId, sharedHome.data?.shared, !!sharedHome.data]);
+  // Homes in other cities set up before they were kept apart were copies of my Dubai home: take my Dubai pieces
+  // back out (they're still in Dubai) and give the home its own city's look if it still has Dubai's. Pieces bought
+  // for this home stay.
+  const repaired = useRef<string | null>(null);
+  useEffect(() => {
+    if (inDubai || !homeFlatId || !sh?.shared || repaired.current === homeFlatId) return;
+    repaired.current = homeFlatId;
+    const mine = new Set(ownFurniture.filter((f) => !f.uid.startsWith("builtin:")).map((f) => f.uid));
+    const kept = sh.furniture.filter((f) => !mine.has(f.uid));
+    const dubaiLook = JSON.stringify(sh.style) === JSON.stringify(ownStyle);
+    if (kept.length === sh.furniture.length && !dubaiLook) return;
+    void saveShared({ ...sh, furniture: withHomeItems(kept, housingTier), style: dubaiLook ? freshStyle : sh.style });
+    // Once per home, when its design has loaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeFlatId, !!sh?.shared, inDubai]);
   const prepareHome = async () => {
     const r = await preparePartyHome(
       housingTier,
@@ -676,9 +697,17 @@ export default function HomePage() {
   const sharedHere = [hostShare, guestShare].find((h) => h && (activeFlat?.id === h.flat || (!activeFlat && h.host))) ?? null;
   // My children at home: put down in a bed, on a seat or on the floor (crawling, toddling about), or carried
   // round the house by either parent.
+  const flatCity = React.useMemo(() => {
+    const m: Record<string, string> = {};
+    for (const f of [...sortedFlats, ...partnerHomes.map((p) => p.flat)]) m[f.id] = cityOfPlace(f.building_id);
+    return m;
+  }, [sortedFlats, partnerHomes]);
   const babies = useBabies({
     meId: citizen?.id,
     flatId: activeFlat?.id ?? homeOff?.id ?? null,
+    city: here.city,
+    // A home I don't know (the home I started in, an older save) is in Dubai.
+    cityOfFlat: (id) => (id ? flatCity[id] ?? "dubai" : "dubai"),
     level,
     onOpenFamily: () => openPhone("hayati"),
   });
