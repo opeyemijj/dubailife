@@ -536,7 +536,7 @@ export async function befriend(myId: string, other: Peer): Promise<"sent" | "fri
       {
         title: "New Friend Request 🤝",
         body: `${myUsername} wants to be friends with you!`,
-        url: "/phone?tab=alerts",
+        url: "/gram?inbox=requests",
         tag: `friend-req-${myId}`,
       },
     );

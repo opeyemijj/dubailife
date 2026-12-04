@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { useCitizen } from "@/lib/citizenStore";
 import { useUnreadTotal } from "@/lib/unread";
+import { useGramInbox } from "@/lib/gramInbox";
 import { useLifeLoop, visaInfo } from "@/lib/lifeLoop";
 import { openLife } from "@/components/life/LifeHub";
 import { openPhone } from "@/components/layout/PhoneOverlay";
@@ -47,7 +48,7 @@ export function BottomNav() {
             <NavItem href="/home" icon={<Home className="w-6 h-6" />} label="Home" active={isActive("/home")} />
             <NavItem href={mapPath} icon={<Map className="w-6 h-6" />} label="Map" active={isActive(mapPath)} />
             {citizen?.id && <PlayButton active={isActive("/play")} />}
-            {citizen?.id && <CityButton active={isActive("/gram")} />}
+            {citizen?.id && <CityButton active={isActive("/gram")} me={citizen.id} />}
             <PhoneButton unread={unread} />
           </nav>
         </div>
@@ -56,9 +57,12 @@ export function BottomNav() {
   );
 }
 
-/** Gram, the game's social side (the City Feed and posts), with a dot when there's a post newer than the last one seen there. */
-function CityButton({ active }: { active: boolean }) {
+/** Gram, the game's social side (the City Feed and posts): a number for friend requests and new notifications, else a dot
+ *  when there's a post newer than the last one seen there. */
+function CityButton({ active, me }: { active: boolean; me: string }) {
   const [fresh, setFresh] = useState(false);
+  // Friend requests waiting and new notifications (followers, likes, comments): a number, so they're never missed.
+  const inbox = useGramInbox(me);
   useEffect(() => {
     let live = true;
     const check = async () => {
@@ -74,13 +78,15 @@ function CityButton({ active }: { active: boolean }) {
     return () => { live = false; clearTimeout(first); clearInterval(every); window.removeEventListener("dubai:city-seen", seenNow); };
   }, []);
   return (
-    <Link href="/gram" aria-label={fresh ? "Gram, new posts" : "Gram"} aria-current={active ? "page" : undefined}
+    <Link href="/gram" aria-label={inbox.total ? `Gram, ${inbox.requests} friend requests, ${inbox.unread} new notifications` : fresh ? "Gram, new posts" : "Gram"} aria-current={active ? "page" : undefined}
       className={`relative h-full rounded-full flex items-center justify-center gap-2 transition-all active:scale-95 ${
         active ? "flex-[1.6] bg-fuchsia-50 text-fuchsia-700 font-bold text-lg" : "flex-1 text-slate-600 hover:text-slate-900"
       }`}>
       <Camera className="w-6 h-6" />
       {active && <span>Gram</span>}
-      {fresh && !active && <span className="absolute top-2 left-1/2 ml-2 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white" />}
+      {inbox.total > 0 ? (
+        <span className="absolute top-1 left-1/2 ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-white">{inbox.total > 99 ? "99+" : inbox.total}</span>
+      ) : fresh && !active && <span className="absolute top-2 left-1/2 ml-2 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white" />}
     </Link>
   );
 }

@@ -8,7 +8,7 @@ import { ProfileLink } from "@/components/social/ProfileLink";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Camera, Heart, MessageCircle, Settings2, Trophy } from "lucide-react";
+import { ArrowLeft, Bell, Camera, Heart, MessageCircle, Settings2, Trophy } from "lucide-react";
 import { PostCard } from "@/components/social/PostCard";
 import { PostComposer } from "@/components/social/PostComposer";
 import { CommentsSheet } from "@/components/social/CommentsSheet";
@@ -19,6 +19,8 @@ import { presetFor, rosterThumb, type AvatarLookProps } from "@/components/avata
 import { joinSpace, useSpacesStore } from "@/lib/spaces";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import { gameAudio } from "@/utils/gameAudio";
+import { GramInbox, type InboxTab } from "@/components/social/GramInbox";
+import { useGramInbox } from "@/lib/gramInbox";
 import {
   FEED_CATEGORIES, ago, describePost, follow, likePost, loadFeed, loadLiveParties, myFeedHidden, setFeedHidden,
   type FeedPost, type FeedScope, type LiveParty,
@@ -59,6 +61,11 @@ function City() {
   const [more, setMore] = useState(true);
   const [parties, setParties] = useState<LiveParty[]>([]);
   const [settings, setSettings] = useState(false);
+  // The inbox: friend requests (accept or reject) and notifications (new followers, likes, comments).
+  const inboxParam = params?.get("inbox");
+  const [inbox, setInbox] = useState<InboxTab | "auto" | null>(inboxParam === "requests" || inboxParam === "notices" ? inboxParam : inboxParam ? "auto" : null);
+  const counts = useGramInbox(citizen?.id);
+  const closeInbox = () => { setInbox(null); if (inboxParam) router.replace("/gram"); };
   const { rooms } = useSpacesStore();
   const spaces = rooms.filter((r) => !r.scheduledFor && !r.isPrivate);
 
@@ -115,8 +122,25 @@ function City() {
           <Link href="/explore" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back to the map"><ArrowLeft className="w-4 h-4" /></Link>
           <h1 className="text-2xl font-black flex-1">Gram</h1>
           <Link href="/top" className="h-10 px-3 rounded-full bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1.5"><Trophy className="w-4 h-4" /> Top users</Link>
+          <button onClick={() => { gameAudio.playClickSound(); setInbox("auto"); }} aria-label={counts.total ? `Inbox: ${counts.requests} friend requests, ${counts.unread} new notifications` : "Inbox: friend requests and notifications"}
+            className="relative w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+            <Bell className="w-4 h-4" />
+            {counts.total > 0 && <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-[11px] font-black flex items-center justify-center ring-2 ring-slate-950">{counts.total > 99 ? "99+" : counts.total}</span>}
+          </button>
           <button onClick={() => setSettings(true)} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="What I share"><Settings2 className="w-4 h-4" /></button>
         </header>
+
+        {counts.requests > 0 && (
+          <button onClick={() => { gameAudio.playClickSound(); setInbox("requests"); }}
+            className="w-full flex items-center gap-3 rounded-3xl bg-gradient-to-r from-violet-600 to-indigo-600 p-3.5 text-left shadow-lg">
+            <span className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center text-2xl shrink-0">🤝</span>
+            <span className="flex-1 min-w-0">
+              <span className="block font-black">{counts.requests} friend request{counts.requests === 1 ? "" : "s"} waiting</span>
+              <span className="block text-xs text-indigo-100">Tap to see who, then accept or reject</span>
+            </span>
+            <span className="h-9 px-3 rounded-full bg-white text-indigo-700 text-sm font-black flex items-center shrink-0">See ›</span>
+          </button>
+        )}
 
         {(parties.length > 0 || spaces.length > 0) && (
           <section className="space-y-2">
@@ -202,6 +226,7 @@ function City() {
         )}
       </div>
       {settings && <ShareSettings onClose={() => setSettings(false)} />}
+      {inbox && citizen?.id && <GramInbox me={citizen.id} myUsername={citizen.username} start={inbox === "auto" ? undefined : inbox} onClose={closeInbox} />}
       {compose && <PostComposer snap={null} onClose={() => setCompose(false)} onPosted={() => { setCompose(false); setPosts(null); if (scope === "posts") void load("posts"); else setScope("posts"); }} />}
       {commentsOn && <CommentsSheet post={commentsOn} onClose={() => setCommentsOn(null)} onCount={(n) => update(commentsOn.id, { comments: n })} />}
       {opened && (

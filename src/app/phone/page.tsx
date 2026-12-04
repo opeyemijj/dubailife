@@ -647,7 +647,7 @@ function People({ me, online, open }: { me: string; online: ReadonlySet<string>;
         {
           title: "New Friend Request 🤝",
           body: `@${citizen?.username || "A citizen"} wants to be friends with you!`,
-          url: "/phone?tab=alerts",
+          url: "/gram?inbox=requests",
           tag: `friend-req-${me}`,
         },
       );
@@ -845,7 +845,7 @@ function Alerts({ me }: { me: string }) {
         ...(knocks.data ?? []).map((k) => k.visitor_id === me
           ? { id: `k${k.id}`, icon: k.status === "approved" ? "🚪" : k.status === "denied" ? "🙅" : "✊", title: `You knocked at ${flatName(k.flat_id)}`, detail: k.status === "pending" ? "Waiting for an answer" : k.status === "approved" ? "They let you in" : "Not this time", at: k.created_at }
           : { id: `k${k.id}`, icon: "✊", title: `${k.visitor_name} knocked at your home`, detail: `${flatName(k.flat_id)} · ${k.status}`, at: k.created_at }),
-        ...(requests.data ?? []).map((r) => ({ id: `f${r.user_id}`, icon: "🤝", title: `${name(r.user_id)} wants to be friends`, detail: "Accept in the People tab", at: r.created_at })),
+        ...(requests.data ?? []).map((r) => ({ id: `f${r.user_id}`, icon: "🤝", title: `${name(r.user_id)} wants to be friends`, detail: "Accept or reject on Gram", at: r.created_at, href: "/gram?inbox=requests", open: "Answer" })),
         ...(invites.data ?? []).map((i) => {
           const g = GAMES.find((x) => x.id === i.game);
           return { id: `g${i.id}`, icon: g?.icon ?? "🎲", title: `${name(i.from_id)} invited you to ${g?.name ?? "a game"}`, detail: i.status === "joined" ? "You joined" : i.status === "declined" ? "You said not now" : undefined, at: i.created_at, href: i.status === "sent" ? `/games/${i.game}?room=${i.code}` : undefined };

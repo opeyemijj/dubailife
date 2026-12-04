@@ -6,12 +6,11 @@ import { askForPush } from "@/lib/push/engage";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { UserCheck, UserPlus, X } from "lucide-react";
-import { supabase } from "@/lib/supabase/client";
 import { useCitizen } from "@/lib/citizenStore";
 import { contacts } from "@/lib/messages";
 import { gameAudio } from "@/utils/gameAudio";
-import { sendPushNotification } from "@/lib/push/client";
 import { POPUP, usePopupTurn } from "@/lib/popups";
+import { acceptRequest as acceptFriend, rejectRequest, REQUESTS_HREF } from "@/lib/gramInbox";
 
 interface FriendAlert {
   id: string;
@@ -103,25 +102,12 @@ export function FriendRequestListener() {
   const acceptRequest = async (alert: FriendAlert) => {
     setAlerts((list) => list.filter((a) => a.id !== alert.id));
     gameAudio.playClickSound();
-
-    const { error } = await supabase()
-      .from("friendships")
-      .update({ status: "accepted" })
-      .eq("user_id", alert.senderId)
-      .eq("friend_id", me!);
-
-    if (!error) {
-      // Send push notification back to the person who sent the request
-      void sendPushNotification(
-        alert.senderId,
-        {
-          title: "Friend Request Accepted 🤝",
-          body: `@${myUsername || "Your friend"} accepted your friend request!`,
-          url: "/phone?tab=contacts",
-          tag: `friend-accept-${me}`,
-        },
-      );
-    }
+    await acceptFriend(me!, myUsername, alert.senderId);
+  };
+  const reject = async (alert: FriendAlert) => {
+    setAlerts((list) => list.filter((a) => a.id !== alert.id));
+    gameAudio.playClickSound();
+    await rejectRequest(me!, alert.senderId);
   };
 
   const dismiss = (id: string) => {
@@ -142,7 +128,7 @@ export function FriendRequestListener() {
             className="flex-1 min-w-0 cursor-pointer"
             onClick={() => {
               dismiss(alert.id);
-              router.push("/phone?tab=alerts");
+              router.push(alert.type === "request" ? REQUESTS_HREF : "/phone?tab=contacts");
             }}
           >
             <div className="text-xs font-black truncate"><ProfileLink username={alert.username} /></div>
@@ -159,9 +145,16 @@ export function FriendRequestListener() {
                 Accept
               </button>
               <button
+                onClick={() => void reject(alert)}
+                className="px-2.5 py-1 bg-white/15 text-white text-xs font-black rounded-xl active:scale-95 transition"
+              >
+                Reject
+              </button>
+              {/* Later: it waits on Gram (the bell and the friend requests card). */}
+              <button
                 onClick={() => dismiss(alert.id)}
                 className="p-1 rounded-full text-white/70 hover:text-white hover:bg-white/10"
-                aria-label="Dismiss"
+                aria-label="Later: answer on Gram"
               >
                 <X className="w-4 h-4" />
               </button>
