@@ -187,7 +187,7 @@ function Scene({ k, level, live, controls, keys, paused, onAction, onBurn, look,
     // The camera keeps framing the room even while a sheet is open.
     const aspect = size.width / Math.max(1, size.height), narrow = aspect < 0.85;
     const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect;
-    const d = Math.min(19, Math.max(10, (narrow ? 4.6 : 7) / halfTan));
+    const d = Math.min(21, Math.max(10, (narrow ? 5.6 : 7) / halfTan));
     const wantX = narrow ? Math.max(-2.6, Math.min(2.6, s.x * 0.75)) : 0;
     camX.current += (wantX - camX.current) * Math.min(1, dt * 4);
     camera.position.set(camX.current, 0.4 + d * 0.634, -0.6 + d * 0.773);
@@ -417,7 +417,7 @@ function KitchenPlay({ kid, run, continues, paused, stuck, won, quit }: PlayProp
   useEffect(() => { pausedRef.current = paused; }, [paused]);
   useEffect(() => { calmRef.calm = run.boosters.includes("calm"); }, [run.boosters]);
   // Development only: the dev page's tests read and steer the game.
-  useEffect(() => { (window as unknown as { __KITCHEN: unknown }).__KITCHEN = { live, act }; });
+  useEffect(() => { if (process.env.NODE_ENV !== "production") (window as unknown as { __KITCHEN: unknown }).__KITCHEN = { live, act }; });
 
   // Overtime bought after the clock ran out: more time on this shift.
   useEffect(() => {
@@ -530,6 +530,7 @@ function KitchenPlay({ kid, run, continues, paused, stuck, won, quit }: PlayProp
       {snap.combo > 1 && <p className="absolute z-[80] top-1/3 inset-x-0 text-center text-3xl font-black text-amber-300 drop-shadow pointer-events-none animate-bounce">Combo ×{snap.combo}!</p>}
       <div className="absolute z-[80] left-3 bottom-[max(1rem,env(safe-area-inset-bottom))]"><MoveStick controls={controls} allowRun={false} label={false} /></div>
       <div className="absolute z-[80] right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col items-end gap-2">
+        <p className="text-[10px] font-black uppercase tracking-widest text-white/60 -mb-1">In your hands</p>
         <div className="flex gap-1">{Array.from({ length: cap }, (_, i) => <span key={i} className="w-11 h-11 rounded-2xl bg-black/60 border border-white/20 flex items-center justify-center text-2xl">{snap.hands[i] ? itemOf(k, snap.hands[i]).icon : ""}</span>)}</div>
         <button onPointerDown={(e) => { e.preventDefault(); act.current(); }} disabled={!snap.action}
           className="min-w-[9rem] h-20 px-5 rounded-3xl text-base font-black shadow-2xl transition-transform active:scale-95 disabled:bg-white/15 disabled:text-white/40"
