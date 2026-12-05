@@ -4,7 +4,7 @@ import { PERSON_R, dropBody, putBody, separate, stepClear } from "@/lib/crowd";
 import { Ceiling, type CeilingHole } from "@/components/interior/Ceiling";
 import { Flies } from "@/components/avatar/Flies";
 import { PartyDecor } from "@/components/invite/PartyDecor";
-import { PartyOn, clearedForParty } from "./partyLite";
+import { PartyOn, clearedForParty, partyFloor } from "./partyLite";
 import { canvasQuality, isWebGLAvailable, resetWebGLCache, useDocumentVisible } from "@/lib/device";
 import React, { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, Component } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
@@ -1596,7 +1596,20 @@ function RoomScene({
   const style = homeStyle ?? config.finish;
   const floorTexture = useFloorTexture(style.floor);
   // Everything in the room, including what came with it, can be moved.
-  const furniture = useMemo(() => withHomeItems(ownFurniture, housingTier), [ownFurniture, housingTier]);
+  // A house party opens the floor (partyLite): only what's against a wall, the kitchen and the bathrooms stay, so
+  // everyone can move and the scene is lighter on every guest's phone. Decorating shows everything as it is.
+  const partyOn = partyDecor !== undefined;
+  const furniture = useMemo(() => {
+    const all = withHomeItems(ownFurniture, housingTier);
+    if (!partyOn || decorating) return all;
+    return partyFloor(all, {
+      half: geom.S / 2,
+      floor: (n) => {
+        const def = config.levels ? config.levels[Math.min(n, config.levels.length - 1)] : undefined;
+        return { walls: def ? def.walls : config.walls ?? [], rooms: def?.rooms ?? config.rooms };
+      },
+    });
+  }, [ownFurniture, housingTier, partyOn, decorating, geom.S, config]);
   // The staircase (two-storey homes): where its foot and top are on each floor.
   const stairs = useMemo(() => {
     const f = furniture.find((x) => getCatalogItem(x.itemId)?.visual === "staircase" && x.placement?.kind === "floor");
@@ -1825,7 +1838,7 @@ function RoomScene({
       const b = garage.layout.slots[i];
       if (b) blocks.push({ minX: b.x - 1.05, maxX: b.x + 1.05, minZ: b.z - 2.4, maxZ: b.z + 2.4 });
     });
-    for (const f of withHomeItems(furniture, housingTier)) {
+    for (const f of furniture) {
       if (f.placement?.kind !== "floor" || levelOf(f.placement) !== lvl) continue;
       const item = getCatalogItem(f.itemId);
       // Rugs and mats are walked over.
