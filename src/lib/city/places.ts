@@ -1230,6 +1230,38 @@ export const PLACES: Place[] = [
       ],
     })],
   },
+  // Fast food on Sheikh Zayed Road (in front of voco and Conrad). Eat here, or work the kitchen: Kitchen Rush
+  // (src/components/kitchen3d/KitchenRush.tsx, /kitchen/<id>). Names only: no logos or mascots.
+  {
+    id: "kfc-szr", name: "KFC", kind: "food-hall",
+    blurb: "Fried chicken by the bucket on Sheikh Zayed Road. Work the fryers, or just grab a meal.",
+    venues: [venue("KFC", "Fried chicken", "restaurant", {
+      blurb: "Red and white, fryers hissing behind the counter, a queue at lunchtime.",
+      palette: { floor: "#f1f5f9", wall: "#ffffff", accent: "#e4002b" },
+      role: "Kitchen crew",
+      activities: [{ id: "kitchen-kfc", label: "Work the kitchen: KFC Kitchen (3D game)", icon: "🍗", href: "/kitchen/kfc", desc: "Fry chicken, pack buckets, pour drinks and serve the queue before it walks out. Pays AED; mistakes cost." }],
+      products: [
+        { id: "kfc:meal", name: "Fried chicken meal", price: 24, icon: "🍗", desc: "Two pieces of fried chicken, fries, coleslaw and a drink.", station: "counter", consumable: { need: "hunger", amount: 45 } },
+        { id: "kfc:bucket", name: "Chicken bucket to share", price: 59, icon: "🪣", desc: "Eight pieces, large fries and drinks for the table.", station: "counter", consumable: { need: "hunger", amount: 70 } },
+        { id: "kfc:wrap", name: "Chicken wrap", price: 16, icon: "🌯", desc: "Crispy chicken, lettuce and mayo in a soft wrap.", station: "counter", consumable: { need: "hunger", amount: 28 } },
+      ],
+    })],
+  },
+  {
+    id: "mcdonalds-szr", name: "McDonald's", kind: "food-hall",
+    blurb: "Burgers, fries and ice cream on Sheikh Zayed Road. Work the grill, or just grab a meal.",
+    venues: [venue("McDonald's", "Burgers", "restaurant", {
+      blurb: "The grill sizzling, fries in the fryer and a queue at the counter.",
+      palette: { floor: "#f5f5f4", wall: "#fffbeb", accent: "#da291c" },
+      role: "Kitchen crew",
+      activities: [{ id: "kitchen-mcd", label: "Work the kitchen: McDonald's Kitchen (3D game)", icon: "🍔", href: "/kitchen/mcd", desc: "Grill patties, build burgers, fry, pour and serve before customers walk out. Pays AED; mistakes cost." }],
+      products: [
+        { id: "mcd:meal", name: "Burger meal", price: 22, icon: "🍔", desc: "A cheeseburger, medium fries and a soft drink.", station: "counter", consumable: { need: "hunger", amount: 45 } },
+        { id: "mcd:nuggets", name: "Chicken nuggets", price: 14, icon: "🐔", desc: "Nine nuggets with a dip.", station: "counter", consumable: { need: "hunger", amount: 25 } },
+        { id: "mcd:sundae", name: "Ice-cream sundae", price: 8, icon: "🍨", desc: "Soft serve with chocolate sauce.", station: "counter", consumable: { need: "energy", amount: 10 } },
+      ],
+    })],
+  },
   // Car rental companies and dealerships on Sheikh Zayed Road: each opens its 3D showroom (/cars/<id>).
   ...[...CARS.rentals.map((c) => ({ ...c, rent: true })), ...CARS.dealers.map((c) => ({ ...c, rent: false }))].map((c): Place => ({
     id: c.id, name: c.name, kind: "mall", blurb: c.blurb, route: `/cars/${c.id}`,

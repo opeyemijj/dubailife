@@ -1,5 +1,5 @@
 {
-  "_note": "Everyday apps on the in-game phone. Brands are fictional stand-ins for the apps people in Dubai use daily (food delivery, fast food, groceries, rides). Swap names here if you sign a real brand partnership. Food restores hunger; groceries stock the pantry the home kitchen and bathroom use (src/data/home/fixtures.json).",
+  "_note": "Everyday apps on the in-game phone. Delivery, grocery and ride brands are fictional stand-ins for the apps people in Dubai use daily. The fast-food chains use their real names (owner's decision, 2026-12-03), names only: no logos or mascots; dish names stay generic. Food restores hunger; groceries stock the pantry the home kitchen and bathroom use (src/data/home/fixtures.json).",
   "delivery": {
     "app": {
       "name": "Yalla Eats",
@@ -16,7 +16,7 @@
     "stores": [
       {
         "id": "cluck-shack",
-        "name": "Cluck Shack",
+        "name": "KFC",
         "icon": "🍗",
         "bg": "from-red-500 to-red-700",
         "kind": "Fried chicken",
@@ -61,7 +61,7 @@
       },
       {
         "id": "golden-bun",
-        "name": "Golden Bun",
+        "name": "McDonald's",
         "icon": "🍔",
         "bg": "from-yellow-400 to-red-500",
         "kind": "Burgers",

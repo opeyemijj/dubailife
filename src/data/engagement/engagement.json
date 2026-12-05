@@ -3845,6 +3845,100 @@
             "aed": 30000
           }
         ]
+      },
+      "kfc": {
+        "name": "KFC Kitchen",
+        "icon": "🍗",
+        "minSeconds": 30,
+        "dailyPaid": 40,
+        "entry": {
+          "base": 10000,
+          "perLevel": 1000
+        },
+        "reward": {
+          "base": 50000,
+          "perLevel": 5000
+        },
+        "mistake": {
+          "base": 3000,
+          "perLevel": 200
+        },
+        "starsX": [
+          1,
+          1.3,
+          1.7
+        ],
+        "replayX": 0.25,
+        "boosters": [
+          {
+            "id": "calm",
+            "name": "Calm crowd",
+            "icon": "😌",
+            "about": "Customers wait 30% longer.",
+            "aed": 20000
+          },
+          {
+            "id": "tray",
+            "name": "Big tray",
+            "icon": "🍽️",
+            "about": "Carry 3 things instead of 2.",
+            "aed": 25000
+          },
+          {
+            "id": "insurance",
+            "name": "Food insurance",
+            "icon": "🛡️",
+            "about": "Burnt food and walk-outs cost nothing this level.",
+            "aed": 30000
+          }
+        ]
+      },
+      "mcd": {
+        "name": "McDonald's Kitchen",
+        "icon": "🍔",
+        "minSeconds": 30,
+        "dailyPaid": 40,
+        "entry": {
+          "base": 10000,
+          "perLevel": 1000
+        },
+        "reward": {
+          "base": 50000,
+          "perLevel": 5000
+        },
+        "mistake": {
+          "base": 3000,
+          "perLevel": 200
+        },
+        "starsX": [
+          1,
+          1.3,
+          1.7
+        ],
+        "replayX": 0.25,
+        "boosters": [
+          {
+            "id": "calm",
+            "name": "Calm crowd",
+            "icon": "😌",
+            "about": "Customers wait 30% longer.",
+            "aed": 20000
+          },
+          {
+            "id": "tray",
+            "name": "Big tray",
+            "icon": "🍽️",
+            "about": "Carry 3 things instead of 2.",
+            "aed": 25000
+          },
+          {
+            "id": "insurance",
+            "name": "Food insurance",
+            "icon": "🛡️",
+            "about": "Burnt food and walk-outs cost nothing this level.",
+            "aed": 30000
+          }
+        ]
       }
     }
   },

@@ -25,6 +25,7 @@
         { "map": "dubai-mall", "icon": "🛍️", "title": "Shop at the malls", "text": "The Dubai Mall: clothes for your wardrobe, furniture for your home, the aquarium and the fountain show next door." },
         { "map": "game-tile-pool", "icon": "🎮", "title": "Game City", "text": "Pool, chess, ludo, dominoes and more. Play against other players and win AED." },
         { "map": "academic-ud", "icon": "🎓", "title": "Academic City", "text": "Study at a university to earn a degree and get better jobs. The Driving Academy next door gets you a driving licence." },
+        { "map": "kfc-szr", "icon": "🍗", "title": "Work at KFC or McDonald's", "text": "Tap a restaurant and choose Work the kitchen: cook, serve the queue and earn AED. Burn the food or let customers walk out and it costs you. Yalla Karak Cafeteria down the road has its own café game." },
         { "map": "lamborghini-dubai", "icon": "🚗", "title": "Cars on Sheikh Zayed Road", "text": "Rent or buy a car at the dealers here, then drive anywhere. Race at the Autodrome down the road." },
         { "map": "dxb-terminal-3", "icon": "✈️", "title": "Fly away", "text": "The airport: book a flight to Abu Dhabi or Doha. Each city has its own places to explore." },
         { "el": "[aria-label='Search places']", "icon": "🔍", "title": "Find anywhere", "text": "Search for a place by name, or filter the map: clubs, malls, food, hotels, homes." },

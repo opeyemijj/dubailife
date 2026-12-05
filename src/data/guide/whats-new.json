@@ -1,6 +1,15 @@
 {
   "items": [
     {
+      "id": "2026-12-03-kitchens",
+      "date": "2026-12-03",
+      "icon": "🍗",
+      "title": "Work the kitchen at KFC and McDonald's",
+      "text": "Both are on Sheikh Zayed Road. Go in from the map, cook, serve the queue and get paid. Burn it and you pay.",
+      "cta": "Play KFC Kitchen",
+      "href": "/kitchen/kfc"
+    },
+    {
       "id": "2026-12-01-help",
       "date": "2026-12-01",
       "icon": "🆘",

@@ -33,6 +33,9 @@ const DEFAULTS: Default[] = [
   { id: "the-avenue", name: "The Avenue · Shangri-La", type: "szr-club", x: 2260, width: 130, height: 96, marquee: "THE AVENUE", colors: ["#d4af37", "#fde68a", "#b45309"] },
   { id: "voco-dubai", name: "voco Dubai", type: "szr-tower", x: 2540, width: 110, height: 270, back: TOWER_BACK, sign: "voco", glass: "#0ea5e9", frame: "#f1f5f9", accent: "#84cc16", crown: "spire" },
   { id: "conrad-dubai", name: "Conrad Dubai", type: "szr-tower", x: 2800, width: 110, height: 290, back: TOWER_BACK, sign: "CONRAD", glass: "#1e40af", frame: "#cbd5e1", accent: "#f8fafc", crown: "slab" },
+  // Fast food on the ground floor in front of voco and Conrad: you can work their kitchens (Kitchen Rush, src/data/games/kitchens.json).
+  { id: "kfc-szr", name: "KFC", type: "szr-club", x: 2540, width: 110, height: 82, marquee: "KFC", colors: ["#e4002b", "#ffffff", "#b91c1c"] },
+  { id: "mcdonalds-szr", name: "McDonald's", type: "szr-club", x: 2800, width: 116, height: 82, marquee: "McDONALD'S", colors: ["#da291c", "#ffc72c", "#b91c1c"] },
   // Fairmont, with Vibz (ground floor) in front
   { id: "fairmont-dubai", name: "Fairmont Dubai", type: "szr-tower", x: 3240, width: 120, height: 280, back: TOWER_BACK, sign: "FAIRMONT", glass: "#94a3b8", frame: "#f5f5f4", accent: "#fde047", crown: "pyramids" },
   { id: "vibz-dubai", name: "Vibz Dubai · Fairmont", type: "szr-club", x: 3240, width: 130, height: 96, marquee: "VIBZ", colors: ["#a855f7", "#22d3ee", "#ec4899"] },

@@ -82,6 +82,13 @@
       "text": "Stop the meter in the green for a perfect roll. Spend board coins in Build."
     },
     {
+      "id": "kitchen",
+      "where": "/kitchen",
+      "icon": "🍳",
+      "title": "Kitchen Rush",
+      "text": "Start something cooking, then serve while it cooks. Take food off the moment it says Ready, or it burns."
+    },
+    {
       "id": "dune",
       "where": "/dune",
       "icon": "🏜️",

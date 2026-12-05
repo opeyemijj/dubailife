@@ -17,6 +17,8 @@ export interface PlayGame { id: string; icon: string; name: string; hook: string
 const NY = ENG.newYear;
 export const PLAY_GAMES: PlayGame[] = [
   { id: "karak", icon: "☕", name: "Karak Rush", hook: "Run the café: brew karak, bake, serve customers before they storm off.", pays: "AED every shift", href: "/cafe?play=1", tone: "from-amber-500 to-orange-600", quest: "cafe" },
+  { id: "kfc", icon: "🍗", name: "KFC Kitchen", hook: "Work the fryers at KFC on Sheikh Zayed Road: fry chicken, pack buckets, pour drinks, serve the queue before it walks out.", pays: "Up to AED 85k+ a level", href: "/kitchen/kfc", tone: "from-red-600 to-red-900" },
+  { id: "mcd", icon: "🍔", name: "McDonald's Kitchen", hook: "Grill the patties, build the burgers, fry, pour and serve at McDonald's. Burn it and you pay.", pays: "Up to AED 85k+ a level", href: "/kitchen/mcd", tone: "from-red-600 to-yellow-500" },
   { id: "jam", icon: "🚗", name: "Traffic Jam", hook: "Tap the cars out of Dubai's jammed junctions. Crash and you pay the repairs. Hundreds of levels.", pays: "Up to AED 70k+ a level", href: "/jam", tone: "from-sky-500 to-blue-700" },
   { id: "match", icon: "💎", name: "Gold Souk Match", hook: "Swipe gold, pearls and gems into lines of three. Rockets, bombs and hundreds of levels.", pays: "Up to AED 85k+ a level", href: "/match", tone: "from-fuchsia-600 to-amber-600" },
   { id: "dice", icon: "🎲", name: "Dubai Dice Board", hook: "Roll round the city, dodge the Salik tolls and speed cameras, and build its landmarks. Then on to the next city.", pays: "AED for every build · AED 120k+ a city", href: "/dice", tone: "from-cyan-500 to-sky-700" },

@@ -26,6 +26,8 @@ export const FEATURES: Feature[] = [
   { id: "karak", name: "Karak Rush", icon: "☕", home: "play", section: "3D games", go: "/cafe?play=1", keywords: ["cafe", "café", "tea", "serve", "customers"], blurb: "Run the café" },
   { id: "cafe", name: "Café puzzle", icon: "🧩", home: "play", section: "3D games", go: "/cafe", keywords: ["merge", "orders", "café", "cafe", "piggy"], blurb: "Merge and fill orders" },
   { id: "burj", name: "Build the Burj", icon: "🏗️", home: "play", section: "3D games", go: "/landmarks", keywords: ["landmarks", "crane", "tower", "stack", "build"], blurb: "Stack floors with the crane" },
+  { id: "kfc", name: "KFC Kitchen", icon: "🍗", home: "play", section: "3D games", go: "/kitchen/kfc", keywords: ["cooking", "cook", "chef", "fried chicken", "kitchen", "restaurant", "serve", "fast food", "bucket"], blurb: "Fry and serve" },
+  { id: "mcd", name: "McDonald's Kitchen", icon: "🍔", home: "play", section: "3D games", go: "/kitchen/mcd", keywords: ["cooking", "cook", "chef", "burger", "kitchen", "restaurant", "serve", "fast food", "grill", "mcdonalds"], blurb: "Grill and serve" },
   { id: "jam", name: "Traffic Jam", icon: "🚗", home: "play", section: "3D games", go: "/jam", keywords: ["cars", "puzzle", "levels", "traffic", "roadblock", "parking", "unblock"], blurb: "Clear the junction" },
   { id: "match", name: "Gold Souk Match", icon: "💎", home: "play", section: "3D games", go: "/match", keywords: ["match 3", "match-3", "gems", "jewels", "candy", "puzzle", "levels", "gold", "pearls"], blurb: "Match gold and gems" },
   { id: "dice", name: "Dice Board", icon: "🎲", home: "play", section: "3D games", go: "/dice", keywords: ["dice", "board game", "roll", "monopoly", "build", "landmarks", "cities"], blurb: "Roll round the city" },
