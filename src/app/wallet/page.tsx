@@ -11,6 +11,7 @@ import { supabase } from "@/lib/supabase/client";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Checkout } from "@/components/commerce/Checkout";
 import { SavingsJar } from "@/components/goals/SavingsJar";
+import { BillsCard } from "@/components/life/BillsCard";
 import { commerceError, formatAED, useSettings, type CoinPackage } from "@/lib/commerce";
 
 interface Line { id: number; delta: number; balance_after: number; kind: string; reason: string | null; created_at: string }
@@ -55,6 +56,7 @@ export default function WalletPage() {
         </section>
 
         <SavingsJar me={me} balance={citizen?.balance ?? 0} />
+        <BillsCard me={me} />
 
         <section className="space-y-3">
           <h2 className="text-sm font-black text-white/80">Get virtual AED</h2>

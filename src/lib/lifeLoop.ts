@@ -7,7 +7,11 @@
 import { useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { refreshCitizen } from "@/lib/citizenStore";
-import BLUEPRINT from "@/data/life/blueprint.json";
+import RAW_BLUEPRINT from "@/data/life/blueprint.json";
+import { priced } from "@/lib/prices";
+// Rent, commute, phone and fitness at today's prices (lib/prices; public.blueprint_monthly() applies price_x()).
+// Money sent home stays what you choose.
+const BLUEPRINT = priced(RAW_BLUEPRINT, ["monthly"]);
 import VISAS from "@/data/life/visas.json";
 
 export { BLUEPRINT, VISAS };

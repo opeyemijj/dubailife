@@ -1,4 +1,23 @@
 {
-  "_note": "Dubai, Abu Dhabi and Doha are expensive cities (owner's call, 2026-12-04). priceX multiplies what players pay for things they buy: food and groceries, taxis and the metro, furniture and home finishes, clothes, shops, drinks and rides at venues, cars, hotels, halls, flights, duty free, nannies and homes. The price lists in src/data keep the base price; the app applies priceX where it reads them (src/lib/prices.ts), and the database applies the same number where it charges (public.price_x(), checked by scripts/check-life-config.mjs). Not multiplied: fines, bail, lawyers, game stakes and prizes, the real-money store, money sent between players, and businesses (an investment, not living). Bills: the daily cost of living, by lifestyle (see bills).",
-  "priceX": 3
+  "_note": "Dubai, Abu Dhabi and Doha are expensive cities (owner's call, 2026-12-04). priceX multiplies what players pay for things they buy: food and groceries, taxis and the metro, furniture and home finishes, clothes, shops, drinks and rides at venues, cars, hotels, halls, flights, duty free, nannies, homes and your Blueprint (rent, commute, phone, fitness). The price lists in src/data keep the base price; the app applies priceX where it reads them (src/lib/prices.ts), and the database applies the same number where it charges (public.price_x(), checked by scripts/check-life-config.mjs). Not multiplied: fines, bail, lawyers, game stakes and prizes, the real-money store, money sent between players, and businesses (an investment, not living). Bills: the daily cost of living, by lifestyle (see bills).",
+  "priceX": 3,
+  "bills": {
+    "_note": "The daily cost of living on top of your Blueprint (rent if you have no home on the map, commute, phone, fitness and money sent home: src/data/life/blueprint.json, also at priceX): charged once a day you play (never for days you're away, never on your first day) by public.pay_daily_bills() with these numbers (public.bill_rule(), checked by scripts/check-life-config.mjs). household: groceries, toiletries and laundry. homes: service charge and DEWA for each home on the map you own or rent, by its size. carPerThousand: insurance, Salik, parking and upkeep per AED 1,000 of each car you own. child: each child (nappies, then school). What you can't pay is owed, and paid as soon as you have the money (the next time the game checks your bills).",
+    "household": 100,
+    "homes": {
+      "bed_space": 0,
+      "studio": 60,
+      "one_bedroom": 100,
+      "two_bedroom": 150,
+      "three_bedroom": 220,
+      "duplex": 300,
+      "townhouse": 350,
+      "penthouse": 600,
+      "villa": 900,
+      "mansion": 2500,
+      "ballroom": 2500
+    },
+    "carPerThousand": 0.4,
+    "child": 120
+  }
 }

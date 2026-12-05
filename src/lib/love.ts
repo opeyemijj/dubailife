@@ -11,7 +11,10 @@ import { supabase } from "@/lib/supabase/client";
 import type { AvatarLookProps } from "@/components/avatar/roster";
 import { refreshCitizen } from "@/lib/citizenStore";
 import LOVE from "@/data/life/love.json";
-import FAMILY from "@/data/life/family.json";
+import RAW_FAMILY from "@/data/life/family.json";
+import { cost } from "@/lib/prices";
+// Nannies at today's prices (lib/prices; hire_nanny applies price_x()).
+const FAMILY = { ...RAW_FAMILY, nanny: RAW_FAMILY.nanny.map((n) => ({ ...n, price: cost(n.price) })) };
 
 export { LOVE, FAMILY };
 type Look = { gender: "woman" | "man"; preset?: string } | null;

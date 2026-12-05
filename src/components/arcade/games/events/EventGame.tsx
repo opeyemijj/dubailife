@@ -8,10 +8,9 @@
 // cake, and the bouquet toss (real physics). The design and score are saved to your booking.
 
 import { useEffect, useRef, useState } from "react";
-import HALLS from "@/data/venues/halls.json";
 import { useCitizen } from "@/lib/citizenStore";
 import { useGameProgress } from "@/lib/arcade";
-import { bookHall, bookingCost, hallById, myHallBookings, saveHallDesign, type HallBooking } from "@/lib/halls";
+import { HALLS, bookHall, bookingCost, hallById, myHallBookings, saveHallDesign, type HallBooking } from "@/lib/halls";
 import { haptic, sfx } from "@/utils/gameAudio";
 import type { ArcadeGameProps } from "../../ArcadeHost";
 import { GameShell, type ShellApi } from "../../GameShell";

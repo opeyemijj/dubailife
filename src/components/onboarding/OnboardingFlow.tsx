@@ -16,6 +16,7 @@ import { ROSTER, defaultPreset } from "@/components/avatar/roster";
 import { LookPicker } from "@/components/avatar/LookPicker";
 import { createProfile, useCitizen } from "@/lib/citizenStore";
 import { BLUEPRINT, dailyBurn, saveBlueprint, type Blueprint } from "@/lib/lifeLoop";
+import { cost } from "@/lib/prices";
 import { GuideOverview } from "@/components/guide/HowItWorks";
 import { MoveInWalk } from "@/components/onboarding/MoveInWalk";
 import { clearSignupDraft, updateSignupDraft, useSignupDraft } from "@/lib/signupDraft";
@@ -28,7 +29,8 @@ const DEFAULT_TRAITS = ["Hustler"];
 const DEFAULT_DREAM = "Corporate Titan";
 const DEFAULT_HOME = "studio";
 /** A metro card and a basic phone plan, added to rent for the runway shown on each home. */
-const BASE_MONTHLY = 350 + 75;
+// Metro card and prepaid phone at today's prices (lib/prices).
+const BASE_MONTHLY = cost(350 + 75);
 const HOME_TAGS: Record<string, { label: string; cls: string }> = {
   bed_space: { label: "Smart start · roommates", cls: "bg-blue-100 text-blue-700" },
   studio: { label: "Balanced (recommended)", cls: "bg-emerald-100 text-emerald-800 font-black" },

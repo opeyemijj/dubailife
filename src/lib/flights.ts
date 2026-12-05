@@ -5,7 +5,14 @@
 // (check-in, passport control, the gate, boarding, the flight, landing) is src/app/fly; landing moves you to the
 // other city's map (your location's city, lib/city/cities).
 
-import FLIGHTS from "@/data/flights/flights.json";
+import RAW_FLIGHTS from "@/data/flights/flights.json";
+import { cost, priced } from "@/lib/prices";
+// Fares and duty free at today's prices (lib/prices; book_flight, book_family_trip and buy_duty_free apply price_x()).
+const FLIGHTS = {
+  ...RAW_FLIGHTS,
+  routes: RAW_FLIGHTS.routes.map((r) => ({ ...r, fares: Object.fromEntries(Object.entries(r.fares).map(([k, v]) => [k, cost(v)])) as typeof r.fares })),
+  dutyFree: priced(RAW_FLIGHTS.dutyFree, ["price"]),
+};
 import { supabase } from "@/lib/supabase/client";
 import { updateCitizen } from "@/lib/citizenStore";
 import { CITIES, type CityId } from "@/lib/city/cities";

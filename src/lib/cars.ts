@@ -6,7 +6,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { refreshCitizen } from "@/lib/citizenStore";
-import CARS from "@/data/cars/cars.json";
+import RAW_CARS from "@/data/cars/cars.json";
+import { cost, costExact } from "@/lib/prices";
+// Buying, renting and fuel at today's prices (lib/prices: the cities are expensive; the server's buy_car, rent_car and
+// refuel apply the same price_x()). Fines, bail and race prizes are worked out on the server from the base car value.
+const CARS = {
+  ...RAW_CARS,
+  cars: RAW_CARS.cars.map((c) => ({ ...c, price: cost(c.price), day: cost(c.day) })),
+  fuel: { ...RAW_CARS.fuel, petrolPerLitre: costExact(RAW_CARS.fuel.petrolPerLitre), chargePerKwh: costExact(RAW_CARS.fuel.chargePerKwh) },
+};
 
 export { CARS };
 export type Car = (typeof CARS.cars)[number] & { suv?: boolean; low?: boolean; electric?: boolean };

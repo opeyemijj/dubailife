@@ -6,7 +6,10 @@
 import { supabase } from "@/lib/supabase/client";
 import { PLACES, placesWithPrefix } from "@/lib/city/places";
 import { CITIES, type CityId } from "@/lib/city/cities";
-import HOTELS from "@/data/hotels/suites.json";
+import RAW_HOTELS from "@/data/hotels/suites.json";
+import { priced } from "@/lib/prices";
+// Nights and room service at today's prices (lib/prices; the server's book_hotel and hotel_room_service apply price_x()).
+const HOTELS = priced(RAW_HOTELS, ["perNight", "price"]);
 
 export { HOTELS };
 export type Suite = (typeof HOTELS.suites)[number];

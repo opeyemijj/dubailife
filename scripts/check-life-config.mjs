@@ -486,5 +486,19 @@ if (!hallSql.includes(`p_type not in (${halls.types.map((t) => `'${t.id}'`).join
   if (copy !== want) { bad++; console.error(`engagement: src/data/engagement/engagement.json differs from ${file ?? "any migration"} (run node scripts/engagement-sql.mjs into a new migration)`); }
 }
 
-console.log(bad ? `${bad} mismatch(es)` : "Engagement, life, scam, venture, season, system-job, city-service, love, marathon, car, driving, parking, goals, missions, fun, decorator, penalty, arcade, maternity, hall, social reward, hotel, flight, visa, quick course, Abu Dhabi Passport and Autodrome prize config match the database.");
+// Expensive cities (src/data/economy/cost-of-living.json): the price multiplier, the bills, and every server
+// purchase applying the multiplier.
+{
+  const col = JSON.parse(readFileSync("src/data/economy/cost-of-living.json", "utf8"));
+  if (!latestDef("price_x").includes(`select ${col.priceX} $$`)) { bad++; console.error("cost of living: priceX differs from price_x()"); }
+  const bills = { ...col.bills }; delete bills._note;
+  const m = latestDef("bill_rule").match(/select '(\{.*?\})'::jsonb/)?.[1];
+  if (!m || JSON.stringify(JSON.parse(m)) !== JSON.stringify(bills)) { bad++; console.error("cost of living: bills differ from bill_rule()"); }
+  for (const fn of ["buy_car", "rent_car", "rent_car_fake", "book_hotel", "hotel_room_service", "book_hall", "book_flight", "book_family_trip", "buy_duty_free", "hire_nanny", "refuel", "blueprint_monthly"]) {
+    const def = latestDef(fn), start = def.lastIndexOf(`function public.${fn}(`), next = def.indexOf("create or replace function", start + 1);
+    if (!def.slice(start, next < 0 ? undefined : next).includes("price_x()")) { bad++; console.error(`cost of living: ${fn} doesn't apply price_x()`); }
+  }
+}
+
+console.log(bad ? `${bad} mismatch(es)` : "Engagement, life, scam, venture, season, system-job, city-service, love, marathon, car, driving, parking, goals, missions, fun, decorator, penalty, arcade, maternity, hall, social reward, hotel, flight, visa, quick course, Abu Dhabi Passport, Autodrome prize and cost-of-living config match the database.");
 process.exit(bad ? 1 : 0);

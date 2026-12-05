@@ -19,6 +19,7 @@ import { KnockListener } from "@/components/property/KnockListener";
 import { MoneyListener } from "@/components/social/MoneyListener";
 import { MessageAlerts } from "@/components/social/MessageAlerts";
 import { FriendRequestListener } from "@/components/social/FriendRequestListener";
+import { DailyBills } from "@/components/life/DailyBills";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 import { TopUsersWelcome } from "@/components/social/TopUsers";
 import { RewardCelebration } from "@/components/social/RewardCelebration";
@@ -305,6 +306,7 @@ export default function RootLayout({
           <KnockListener />
           <MoneyListener />
           <FriendRequestListener />
+          <DailyBills />
           <Suspense fallback={null}><MessageAlerts /></Suspense>
           <NotificationPrompt />
           <TopUsersWelcome />

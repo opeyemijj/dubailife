@@ -1,7 +1,10 @@
 // Event halls: the hotels' ballrooms (src/data/venues/halls.json), booking one for an event, and its design.
 // The server checks prices and availability and creates the party invite at the hall (book_hall).
 
-import HALLS from "@/data/venues/halls.json";
+import RAW_HALLS from "@/data/venues/halls.json";
+import { priced } from "@/lib/prices";
+// Halls, guests, vendors and decorations at today's prices (lib/prices; book_hall applies price_x()).
+export const HALLS = priced(RAW_HALLS, ["base", "perGuest", "price"]);
 import { supabase } from "@/lib/supabase/client";
 import { refreshCitizen } from "@/lib/citizenStore";
 import type { AvatarLookProps } from "@/components/avatar/roster";
