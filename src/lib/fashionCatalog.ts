@@ -1,5 +1,6 @@
 // Fashion catalog with categorised items for the 3D Clothing Store & Fitting Room.
 
+import { cost } from "@/lib/prices";
 import type { Accessory } from "./city/types";
 import type { Gender } from "@/components/avatar/roster";
 
@@ -31,7 +32,7 @@ export const FASHION_CATEGORIES: Array<{ id: FashionCategory | "all"; label: str
   { id: "accessories", label: "Accessories", icon: "🕶️" },
 ];
 
-export const FASHION_CATALOG: FashionItem[] = [
+const RAW_FASHION: FashionItem[] = [
   // --- COMPLETE OUTFITS ---
   {
     id: "outfit-abaya-gold",
@@ -323,3 +324,5 @@ export const FASHION_CATALOG: FashionItem[] = [
     accessory: "headphones",
   },
 ];
+/** At today's prices (lib/prices: the cities are expensive). */
+export const FASHION_CATALOG: FashionItem[] = RAW_FASHION.map((x) => ({ ...x, price: cost(x.price) }));

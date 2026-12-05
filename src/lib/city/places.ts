@@ -2,6 +2,7 @@
 // Directories are based on published tenant lists for each venue (2025–26); line-ups change, so
 // treat them as representative. Store names are used to identify real places; product names are generic.
 
+import { cost } from "@/lib/prices";
 import { catalog, jobFor, type CatalogKey } from "./catalog";
 import CARS from "@/data/cars/cars.json";
 import type { JobDef, Layout, Palette, Place, Product, Venue, VenueActivity } from "./types";
@@ -119,10 +120,11 @@ function venue(name: string, category: string, key: CatalogKey, opts: VenueOpts 
     zone: opts.zone,
     comingSoon: opts.comingSoon,
     feature: scene.feature,
-    products: [...(opts.products ?? catalog(key, id)), ...(opts.extraProducts ?? [])],
+    // At today's prices (lib/prices: the cities are expensive).
+    products: [...(opts.products ?? catalog(key, id)), ...(opts.extraProducts ?? [])].map((p) => (p.price ? { ...p, price: cost(p.price) } : p)),
     staff: staffFor(opts.role ?? ROLE[key] ?? "Staff", opts.role ? "Welcome! Tickets and information are with me." : greeting),
     job: opts.comingSoon || opts.noJob ? undefined : opts.job ?? jobFor(key, id),
-    activities: withRides(scene.layout, name, category, opts),
+    activities: withRides(scene.layout, name, category, opts)?.map((a) => (a.price ? { ...a, price: cost(a.price) } : a)),
   };
 }
 

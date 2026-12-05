@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { useCitizen, type NeedKey } from "@/lib/citizenStore";
 import { placeOrder, useOrders } from "@/lib/phoneOrders";
-import APPS from "@/data/phone/apps.json";
+import { APPS } from "@/lib/prices";
 import { AppScreen, aed, Big, Card, Note } from "./AppScreen";
 
 type Item = { id: string; name: string; icon: string; price: number; need?: NeedKey; amount?: number; stock?: string; qty?: number };

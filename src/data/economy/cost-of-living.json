@@ -1,0 +1,4 @@
+{
+  "_note": "Dubai, Abu Dhabi and Doha are expensive cities (owner's call, 2026-12-04). priceX multiplies what players pay for things they buy: food and groceries, taxis and the metro, furniture and home finishes, clothes, shops, drinks and rides at venues, cars, hotels, halls, flights, duty free, nannies and homes. The price lists in src/data keep the base price; the app applies priceX where it reads them (src/lib/prices.ts), and the database applies the same number where it charges (public.price_x(), checked by scripts/check-life-config.mjs). Not multiplied: fines, bail, lawyers, game stakes and prizes, the real-money store, money sent between players, and businesses (an investment, not living). Bills: the daily cost of living, by lifestyle (see bills).",
+  "priceX": 3
+}

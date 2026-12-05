@@ -3,6 +3,7 @@
 
 import data from "@/data/transit/transit.json";
 import { distanceMetres, WORLD_HEIGHT } from "@/lib/city/geo";
+import { cost, costExact } from "@/lib/prices";
 
 export interface MetroStation {
   id: string; en: string; ar: string; landmark: "burj" | "towers" | "lowrise" | "mall" | "marina";
@@ -12,12 +13,17 @@ export interface MetroStation {
   code?: string; landmarks?: string;
 }
 
-export const METRO = data.metro;
+// Fares at today's prices (lib/prices: the cities are expensive).
+export const METRO = { ...data.metro, fares: { ...data.metro.fares, silver: data.metro.fares.silver.map(costExact) } };
 export const STATIONS = METRO.stations as MetroStation[];
-export const TAXI = data.taxi;
+export const TAXI = {
+  ...data.taxi,
+  flagDay: costExact(data.taxi.flagDay), flagNight: costExact(data.taxi.flagNight), perKm: costExact(data.taxi.perKm),
+  minimum: cost(data.taxi.minimum), salik: cost(data.taxi.salik),
+};
 
 /** "Go directly" (skip the trip): a premium over the taxi fare, never free. */
-export const instantFare = (metres: number) => Math.max(data.instant.minimum, Math.ceil(taxiQuote(metres).total * data.instant.taxiMultiple));
+export const instantFare = (metres: number) => Math.max(cost(data.instant.minimum), Math.ceil(taxiQuote(metres).total * data.instant.taxiMultiple));
 
 /** The stations from one map station to another, in the order the train calls at them. */
 export function metroRoute(fromMap: string, toMap: string): { stops: MetroStation[]; towards: { en: string; ar: string } } | null {

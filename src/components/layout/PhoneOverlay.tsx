@@ -34,7 +34,7 @@ import { myInvites } from "@/lib/invites";
 import { SpacesApp } from "@/components/phone/SpacesApp";
 import { useSpacesStore } from "@/lib/spaces";
 import { useLove } from "@/lib/love";
-import APPS from "@/data/phone/apps.json";
+import { APPS } from "@/lib/prices";
 import { useScreenBusy } from "@/lib/popups";
 import { isNewApp, loadPopularity, noteAppOpen } from "@/lib/phoneOrder";
 import { feature, searchFeatures, sectionsOf, type Feature } from "@/lib/features";

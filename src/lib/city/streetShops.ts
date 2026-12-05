@@ -3,7 +3,10 @@
 // The local shops on the street outside (karak, baqala, grill, gym…), different by area. Data in
 // src/data/city/street-shops.json.
 
-import SHOPS from "@/data/city/street-shops.json";
+import RAW_SHOPS from "@/data/city/street-shops.json";
+import { priced } from "@/lib/prices";
+// At today's prices (lib/prices: the cities are expensive).
+const SHOPS = priced(RAW_SHOPS, ["price"]);
 import { adjustBalance, boostNeed, updateCitizen } from "@/lib/citizenStore";
 import { pantryOf } from "@/lib/homeFixtures";
 import { WORLD_HEIGHT } from "./geo";

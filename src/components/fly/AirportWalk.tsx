@@ -15,6 +15,7 @@
 // Like every scene here, it moves three.js objects (and the camera) frame by frame, outside React's render.
 /* eslint-disable react-hooks/immutability */
 
+import { cost } from "@/lib/prices";
 import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
@@ -826,7 +827,8 @@ export function AirportWalk({ from, to, seat, seed, look, onDone, onSkip, cabin 
   const [onScale, setOnScale] = useState(false);
   // Check-in's scale: your suitcase (seeded, so the same trip weighs the same) against your cabin's allowance, and the
   // cabin bag you can repack into.
-  const BAG = WALK.baggage;
+  // Excess baggage at today's prices (lib/prices: the cities are expensive).
+  const BAG = { ...WALK.baggage, excessPerKg: cost(WALK.baggage.excessPerKg) };
   const allowance = BAG.allowance[cabin];
   const [bagKg, setBagKg] = useState(() => 18 + ((Math.abs(seed) * 7) % 13));
   const [cabinKg, setCabinKg] = useState<number>(BAG.cabinStart);

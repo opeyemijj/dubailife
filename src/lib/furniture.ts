@@ -2,6 +2,7 @@
 // The room is a square of GRID x GRID cells; floor items occupy a w x d block of cells,
 // wall items occupy a run of cells along one wall.
 
+import { cost, priced } from "@/lib/prices";
 import FLOORPLANS from "@/data/home/floorplans.json";
 import EXTERIOR_DATA from "@/data/home/exterior.json";
 import CEILING_DATA from "@/data/home/ceilings.json";
@@ -203,7 +204,7 @@ export interface CuratedStyle {
   furnitureIds: string[];
 }
 
-export const CURATED_STYLES: CuratedStyle[] = [
+const RAW_CURATED_STYLES: CuratedStyle[] = [
   {
     id: "lagos-minimal",
     name: "Lagos Minimal",
@@ -265,6 +266,8 @@ export const CURATED_STYLES: CuratedStyle[] = [
     furnitureIds: ["royal-gold-majlis", "royal-gold-throne", "chandelier-crystal", "sculpture"],
   },
 ];
+/** At today's prices (lib/prices: the cities are expensive). */
+export const CURATED_STYLES: CuratedStyle[] = RAW_CURATED_STYLES.map((x) => ({ ...x, price: cost(x.price) }));
 
 export interface SavedLook {
   id: string;
@@ -278,7 +281,7 @@ export interface SavedLook {
   ceilingColor?: string;
 }
 
-export const CATALOG: CatalogItem[] = [
+const RAW_CATALOG: CatalogItem[] = [
   // Events and weddings (drawn in components/home/EventDecor): for the hotel ballrooms, and parties at home.
   { id: "ev-banquet-table", name: "Banquet Table for Eight", desc: "Round table dressed to the floor, gold-sashed chairs, flowers and candles.", icon: "🍽️", price: 2500, kind: "floor", size: [6, 6], visual: "banquet-table", category: "events", interaction: "chair" },
   { id: "ev-banquet-table-blush", name: "Blush Banquet Table", desc: "The same table in blush linen.", icon: "🌸", price: 2600, kind: "floor", size: [6, 6], visual: "banquet-table", tint: "#fbcfe8", category: "events", interaction: "chair" },
@@ -456,6 +459,8 @@ export const CATALOG: CatalogItem[] = [
   { id: "arcade-cabinet", name: "Arcade Cabinet", desc: "A classic stand-up arcade machine.", icon: "🕹️", price: 7500, kind: "floor", size: [2, 2], visual: "arcade-cabinet", category: "fun", statBadge: "+Fun", isNew: true },
   { id: "spa-tub", name: "Spa Jacuzzi", desc: "A round hot tub with jets.", icon: "🫧", price: 48000, kind: "floor", size: [5, 5], visual: "spa-tub", category: "luxury", statBadge: "+Energy", isNew: true },
 ];
+/** At today's prices (lib/prices: the cities are expensive). */
+export const CATALOG: CatalogItem[] = RAW_CATALOG.map((x) => ({ ...x, price: cost(x.price) }));
 
 export const getCatalogItem = (id: string) => CATALOG.find((c) => c.id === id) ?? HOME_ITEMS.find((c) => c.id === id);
 
@@ -583,7 +588,7 @@ export interface LevelDef {
 
 export type FloorFinish = "oak" | "herringbone" | "walnut" | "white-marble" | "black-marble" | "travertine"
   | "white-oak" | "grey-oak" | "teak" | "herringbone-white" | "green-marble" | "rose-marble" | "terrazzo" | "slate";
-export const FLOOR_FINISHES: Array<{ id: FloorFinish; label: string; price: number }> = [
+const RAW_FLOOR_FINISHES: Array<{ id: FloorFinish; label: string; price: number }> = [
   { id: "oak", label: "Light oak planks", price: 0 },
   { id: "herringbone", label: "Herringbone parquet", price: 4500 },
   { id: "walnut", label: "Dark walnut", price: 3800 },
@@ -599,6 +604,8 @@ export const FLOOR_FINISHES: Array<{ id: FloorFinish; label: string; price: numb
   { id: "terrazzo", label: "Venetian terrazzo", price: 6800 },
   { id: "slate", label: "Charcoal slate tiles", price: 5400 },
 ];
+/** At today's prices (lib/prices: the cities are expensive). */
+export const FLOOR_FINISHES = RAW_FLOOR_FINISHES.map((x) => ({ ...x, price: cost(x.price) }));
 
 export const FLOOR_SWATCH: Record<string, string> = {
   oak: "repeating-linear-gradient(0deg,#c8935f 0 10px,#b98250 10px 11px)",
@@ -621,7 +628,7 @@ export const FLOOR_SWATCH: Record<string, string> = {
   "white-marble": "linear-gradient(135deg,#f5f3ef 40%,#c9c9cf 45%,#f5f3ef 50%)",
   "black-marble": "linear-gradient(135deg,#17171a 40%,#d9d9d9 44%,#17171a 48%)",
 };
-export const WALL_PAINTS: Array<{ id: string; label: string; color: string; price: number }> = [
+const RAW_WALL_PAINTS: Array<{ id: string; label: string; color: string; price: number }> = [
   { id: "classic-cream", label: "Classic Cream", color: "#f4eedc", price: 3000 },
   { id: "dubai-sky", label: "Lagos Sky", color: "#90c1e7", price: 3000 },
   { id: "mint-fresh", label: "Mint Fresh", color: "#9bd7ba", price: 3000 },
@@ -655,17 +662,19 @@ export const WALL_PAINTS: Array<{ id: string; label: string; color: string; pric
   { id: "graphite", label: "Graphite", color: "#4a4d52", price: 1200 },
   { id: "black", label: "Soft black", color: "#1f2023", price: 1400 },
 ];
+/** At today's prices (lib/prices: the cities are expensive). */
+export const WALL_PAINTS = RAW_WALL_PAINTS.map((x) => ({ ...x, price: cost(x.price) }));
 /** How a home is finished: floor, wall colour, and whether the walls are panelled with mouldings. */
 export interface HomeStyle { floor: FloorFinish; wall: string; panels: boolean; /** Pieces outside the house (pool, garage, garden…: src/data/home/exterior.json). */ exterior?: string[]; /** Bed sheets: the colour of the duvet on every bed (pillows a paler shade). */ bedding?: string; /** The ceiling's design (src/data/home/ceilings.json finishes; absent means "flat"). */ ceiling?: CeilingFinish; /** The ceiling's paint colour (absent means ceiling white). */ ceilingColor?: string }
 
 /** Ceiling designs and paints (the roof seen from inside): src/data/home/ceilings.json. */
 export type CeilingFinish = "flat" | "tray" | "coffered" | "beams" | "arabesque" | "stars";
-export const CEILING_FINISHES = CEILING_DATA.finishes as Array<{ id: CeilingFinish; label: string; icon: string; desc: string; price: number }>;
-export const CEILING_PAINTS = CEILING_DATA.paints as Array<{ id: string; label: string; color: string; price: number }>;
+export const CEILING_FINISHES = (CEILING_DATA.finishes as Array<{ id: CeilingFinish; label: string; icon: string; desc: string; price: number }>).map((x) => ({ ...x, price: cost(x.price) }));
+export const CEILING_PAINTS = (CEILING_DATA.paints as Array<{ id: string; label: string; color: string; price: number }>).map((x) => ({ ...x, price: cost(x.price) }));
 export const DEFAULT_CEILING_COLOR = CEILING_PAINTS[0].color;
 
 /** Bed sheets to choose from. */
-export const BEDDING: Array<{ id: string; label: string; color: string; price: number }> = [
+const RAW_BEDDING: Array<{ id: string; label: string; color: string; price: number }> = [
   { id: "plum", label: "Plum satin (as it came)", color: "#6b2f4f", price: 0 },
   { id: "white", label: "Hotel white cotton", color: "#f1f5f9", price: 350 },
   { id: "navy", label: "Navy linen", color: "#1e3a5f", price: 350 },
@@ -675,9 +684,12 @@ export const BEDDING: Array<{ id: string; label: string; color: string; price: n
   { id: "charcoal", label: "Charcoal jersey", color: "#374151", price: 350 },
   { id: "terracotta", label: "Terracotta", color: "#b5654a", price: 350 },
 ];
+/** At today's prices (lib/prices: the cities are expensive). */
+export const BEDDING = RAW_BEDDING.map((x) => ({ ...x, price: cost(x.price) }));
 
 /** What can be added outside a house, and which homes have a plot for it. */
-export const EXTERIOR = EXTERIOR_DATA as { tiers: string[]; items: Array<{ id: string; name: string; icon: string; price: number; desc: string }> };
+const RAW_EXTERIOR = EXTERIOR_DATA as { tiers: string[]; items: Array<{ id: string; name: string; icon: string; price: number; desc: string }> };
+export const EXTERIOR = { ...RAW_EXTERIOR, items: RAW_EXTERIOR.items.map((x) => ({ ...x, price: cost(x.price) })) };
 export const hasPlot = (tier: HousingTier) => EXTERIOR.tiers.includes(tier);
 export const PANELS_PRICE = 5500;
 
@@ -1145,7 +1157,8 @@ type Plan = { rooms?: RoomZone[]; walls?: LevelDef["walls"]; levels?: LevelDef[]
 const PLANS = FLOORPLANS as unknown as Record<string, Plan>;
 const planIdOf = (tier: string, id: string) => `fp_${tier}_${id}`;
 
-export const HOUSING_CONFIGS = Object.fromEntries(Object.entries(RAW_HOUSING_CONFIGS).map(([id, c]) => [id, PLANS[id] ? {
+// Home activities' costs (cooking, groceries…) at today's prices (lib/prices: the cities are expensive).
+export const HOUSING_CONFIGS = Object.fromEntries(Object.entries(priced(RAW_HOUSING_CONFIGS, ["cost"])).map(([id, c]) => [id, PLANS[id] ? {
   ...c,
   rooms: PLANS[id].rooms,
   walls: PLANS[id].walls,

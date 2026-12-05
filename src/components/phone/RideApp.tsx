@@ -14,7 +14,7 @@ import { useCurrentCity } from "@/lib/city/presence";
 import { distanceMetres, entranceOf, HOME_SPOT } from "@/lib/city/geo";
 import { metroPlan, taxiQuote } from "@/lib/transit";
 import { gameAudio } from "@/utils/gameAudio";
-import APPS from "@/data/phone/apps.json";
+import { APPS } from "@/lib/prices";
 import { AppScreen, aed, Big, Card, Note } from "./AppScreen";
 
 const KIND_ICON: Record<string, string> = { mall: "🛍️", "food-hall": "🍽️", hotel: "🏨", club: "🪩", attraction: "🎡", park: "🌳", residential: "🏢", home: "🏡" };
