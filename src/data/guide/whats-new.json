@@ -1,6 +1,15 @@
 {
   "items": [
     {
+      "id": "2026-12-05-drag-kitchens",
+      "date": "2026-12-05",
+      "icon": "👆",
+      "title": "Cooking games: just drag the food",
+      "text": "KFC, McDonald's and Karak Rush are now one sideways counter. Drag food to cook, plate and serve. Pause any time and carry on later.",
+      "cta": "Play KFC Kitchen",
+      "href": "/kitchen/kfc"
+    },
+    {
       "id": "2026-12-03-kitchens",
       "date": "2026-12-03",
       "icon": "🍗",

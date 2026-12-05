@@ -1231,7 +1231,7 @@ export const PLACES: Place[] = [
     })],
   },
   // Fast food on Sheikh Zayed Road (in front of voco and Conrad). Eat here, or work the kitchen: Kitchen Rush
-  // (src/components/kitchen3d/KitchenRush.tsx, /kitchen/<id>). Names only: no logos or mascots.
+  // (src/components/counter/KitchenRush.tsx, /kitchen/<id>). Names only: no logos or mascots.
   {
     id: "kfc-szr", name: "KFC", kind: "food-hall",
     blurb: "Fried chicken by the bucket on Sheikh Zayed Road. Work the fryers, or just grab a meal.",

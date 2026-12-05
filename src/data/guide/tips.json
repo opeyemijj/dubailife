@@ -58,7 +58,7 @@
       "where": "/cafe",
       "icon": "☕",
       "title": "Karak Rush",
-      "text": "Brew, bake and serve before customers walk out. Burnt food and walk-outs cost money."
+      "text": "Drag to brew, bake and serve before customers walk out. Burnt food and walk-outs cost money. ⏸ pauses."
     },
     {
       "id": "jam",
@@ -86,7 +86,7 @@
       "where": "/kitchen",
       "icon": "🍳",
       "title": "Kitchen Rush",
-      "text": "Start something cooking, then serve while it cooks. Take food off the moment it says Ready, or it burns."
+      "text": "Drag the food: raw onto the cooker, cooked onto a plate, the plate onto the customer. Take it off when it says Ready, or it burns. ⏸ pauses."
     },
     {
       "id": "dune",

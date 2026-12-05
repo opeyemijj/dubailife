@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useRequireCitizen } from "@/lib/citizenStore";
-import { KitchenRush, type KitchenId } from "@/components/kitchen3d/KitchenRush";
+import { KitchenRush, type KitchenId } from "@/components/counter/KitchenRush";
 import { markPlaySeen } from "@/components/engagement/PlaySheet";
 
 export function KitchenPage({ id }: { id: KitchenId }) {

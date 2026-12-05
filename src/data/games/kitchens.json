@@ -1,5 +1,5 @@
 {
-  "_note": "Kitchen Rush (src/components/kitchen3d/KitchenRush.tsx): Dubai Life's own time-management cooking game, one engine for every fast-food kitchen. You walk behind the counter, cook at the stations, put dishes together and carry them to customers before their patience runs out. Food left too long burns. Levels run on the level games (engagement.json → levelGames.games.<game>: entry, reward, mistake fines, boosters, lives); each burnt dish and each customer who walks out is a mistake. A station's kind: cook (makes `makes` in `secs`, burns `burnAfter` seconds after it's ready unless burns is false), source (hands you `makes` straight away), add (turns what you're holding into something else: adds[].from → adds[].to), bin. `from` is the level a dish or station opens. Brand names are shown as names only (no logos or mascots).",
+  "_note": "Kitchen Rush (src/components/counter/KitchenRush.tsx, on the shared counter kitchen: src/components/counter/engine.ts + CounterBoard.tsx): Dubai Life's own time-management cooking game, one engine for every fast-food kitchen. No walking: you drag raw food onto a cooker's slots, cooked food onto a plate or straight to the customer, and a plate (a combo) onto the customer; a tap does the obvious next step. Food left too long burns. Levels run on the level games (engagement.json → levelGames.games.<game>: entry, reward, mistake fines, boosters, lives); each burnt dish and each customer who walks out is a mistake. A station's kind: cook (`slots` slots that make `makes` in `secs`, burning `burnAfter` seconds after it's ready unless burns is false; `inputs` cooks something else from an item dropped on it), source (an endless box of `makes`), add (drop adds[].from on it to make adds[].to), bin. `from` is the level a dish or station opens. Brand names are shown as names only (no logos or mascots).",
   "shift": { "baseSeconds": 100, "perLevel": 1.5, "maxSeconds": 150, "continueSeconds": 20 },
   "levels": { "spawnStart": 7.5, "spawnStep": 0.12, "spawnMin": 3.4, "patienceStart": 32, "patienceStep": 0.35, "patienceMin": 17, "twoItemsFrom": 3, "threeItemsFrom": 9, "targetStart": 50, "targetStep": 6, "targetMax": 190 },
   "burnAfter": 7,
@@ -13,21 +13,21 @@
       "colors": { "wall": "#ffffff", "stripe": "#e4002b", "counter": "#b91c1c", "top": "#f8fafc", "floor": "#f1f5f9", "light": "#fff1f2", "bg": "#3b0a10", "accent": "#e4002b" },
       "areas": ["Sheikh Zayed Road", "Dubai Mall food court", "Marina Walk", "Deira City Centre", "Al Barsha", "JBR", "Airport Terminal 3", "Global Village"],
       "items": {
-        "chicken": { "name": "Fried chicken", "icon": "🍗", "dish": true, "coins": 10, "from": 1, "mesh": "chicken" },
-        "fries": { "name": "Fries", "icon": "🍟", "dish": true, "coins": 6, "from": 1, "mesh": "fries" },
-        "cola": { "name": "Cola", "icon": "🥤", "dish": true, "coins": 4, "from": 2, "mesh": "cup", "color": "#7f1d1d" },
-        "coleslaw": { "name": "Coleslaw", "icon": "🥗", "dish": true, "coins": 5, "from": 3, "mesh": "tub" },
-        "bucket": { "name": "Chicken bucket", "icon": "🪣", "dish": true, "coins": 22, "from": 5, "mesh": "bucket" },
-        "wrap": { "name": "Chicken wrap", "icon": "🌯", "dish": true, "coins": 16, "from": 7, "mesh": "wrap" }
+        "chicken": { "name": "Fried chicken", "icon": "🍗", "dish": true, "coins": 10, "from": 1 },
+        "fries": { "name": "Fries", "icon": "🍟", "dish": true, "coins": 6, "from": 1 },
+        "cola": { "name": "Cola", "icon": "🥤", "dish": true, "coins": 4, "from": 2 },
+        "coleslaw": { "name": "Coleslaw", "icon": "🥗", "dish": true, "coins": 5, "from": 3 },
+        "bucket": { "name": "Chicken bucket", "icon": "🪣", "dish": true, "coins": 22, "from": 5 },
+        "wrap": { "name": "Chicken wrap", "icon": "🌯", "dish": true, "coins": 16, "from": 7 }
       },
       "stations": [
-        { "id": "fryer", "label": "Chicken fryer", "icon": "🍗", "kind": "cook", "makes": "chicken", "secs": 4.5, "from": 1, "look": "fryer" },
-        { "id": "chips", "label": "Fries", "icon": "🍟", "kind": "cook", "makes": "fries", "secs": 3, "from": 1, "look": "fryer" },
-        { "id": "drinks", "label": "Drinks", "icon": "🥤", "kind": "cook", "makes": "cola", "secs": 2, "burns": false, "from": 2, "look": "drinks" },
-        { "id": "slaw", "label": "Coleslaw", "icon": "🥗", "kind": "source", "makes": "coleslaw", "from": 3, "look": "fridge" },
-        { "id": "bucket", "label": "Bucket", "icon": "🪣", "kind": "add", "adds": [{ "from": "chicken", "to": "bucket" }], "from": 5, "look": "prep" },
-        { "id": "wraps", "label": "Wraps", "icon": "🌯", "kind": "add", "adds": [{ "from": "chicken", "to": "wrap" }], "from": 7, "look": "prep" },
-        { "id": "bin", "label": "Bin", "icon": "🗑️", "kind": "bin", "from": 1, "look": "bin" }
+        { "id": "fryer", "label": "Chicken fryer", "icon": "🍗", "kind": "cook", "slots": 3, "makes": "chicken", "secs": 4.5, "from": 1 },
+        { "id": "chips", "label": "Fries", "icon": "🍟", "kind": "cook", "slots": 2, "makes": "fries", "secs": 3, "from": 1 },
+        { "id": "drinks", "label": "Drinks", "icon": "🥤", "kind": "cook", "slots": 2, "makes": "cola", "secs": 2, "burns": false, "from": 2 },
+        { "id": "slaw", "label": "Coleslaw", "icon": "🥗", "kind": "source", "makes": "coleslaw", "from": 3 },
+        { "id": "bucket", "label": "Bucket", "icon": "🪣", "kind": "add", "adds": [{ "from": "chicken", "to": "bucket" }], "from": 5 },
+        { "id": "wraps", "label": "Wraps", "icon": "🌯", "kind": "add", "adds": [{ "from": "chicken", "to": "wrap" }], "from": 7 },
+        { "id": "bin", "label": "Bin", "icon": "🗑️", "kind": "bin", "from": 1 }
       ]
     },
     "mcd": {
@@ -36,23 +36,23 @@
       "colors": { "wall": "#fffbeb", "stripe": "#da291c", "counter": "#da291c", "top": "#fde68a", "floor": "#f5f5f4", "light": "#ffc72c", "bg": "#3a1d05", "accent": "#ffc72c" },
       "areas": ["Sheikh Zayed Road", "Dubai Marina", "Mall of the Emirates", "Jumeirah", "Business Bay", "Mirdif", "Dubai Hills", "Expo City"],
       "items": {
-        "patty": { "name": "Beef patty", "icon": "🥩", "mesh": "patty" },
-        "burger": { "name": "Burger", "icon": "🍔", "dish": true, "coins": 12, "from": 1, "mesh": "burger" },
-        "fries": { "name": "Fries", "icon": "🍟", "dish": true, "coins": 6, "from": 1, "mesh": "fries" },
-        "soda": { "name": "Soft drink", "icon": "🥤", "dish": true, "coins": 4, "from": 2, "mesh": "cup", "color": "#0f172a" },
-        "cheeseburger": { "name": "Cheeseburger", "icon": "🧀", "dish": true, "coins": 16, "from": 3, "mesh": "cheeseburger" },
-        "nuggets": { "name": "Chicken nuggets", "icon": "🐔", "dish": true, "coins": 9, "from": 5, "mesh": "nuggets" },
-        "sundae": { "name": "Ice-cream sundae", "icon": "🍨", "dish": true, "coins": 7, "from": 7, "mesh": "sundae" }
+        "patty": { "name": "Beef patty", "icon": "🥩" },
+        "burger": { "name": "Burger", "icon": "🍔", "dish": true, "coins": 12, "from": 1 },
+        "fries": { "name": "Fries", "icon": "🍟", "dish": true, "coins": 6, "from": 1 },
+        "soda": { "name": "Soft drink", "icon": "🥤", "dish": true, "coins": 4, "from": 2 },
+        "cheeseburger": { "name": "Cheeseburger", "icon": "🧀", "dish": true, "coins": 16, "from": 3 },
+        "nuggets": { "name": "Chicken nuggets", "icon": "🐔", "dish": true, "coins": 9, "from": 5 },
+        "sundae": { "name": "Ice-cream sundae", "icon": "🍨", "dish": true, "coins": 7, "from": 7 }
       },
       "stations": [
-        { "id": "grill", "label": "Grill", "icon": "🥩", "kind": "cook", "makes": "patty", "secs": 4, "from": 1, "look": "grill" },
-        { "id": "buns", "label": "Buns", "icon": "🍔", "kind": "add", "adds": [{ "from": "patty", "to": "burger" }], "from": 1, "look": "prep" },
-        { "id": "cheese", "label": "Cheese", "icon": "🧀", "kind": "add", "adds": [{ "from": "burger", "to": "cheeseburger" }], "from": 3, "look": "prep" },
-        { "id": "chips", "label": "Fries", "icon": "🍟", "kind": "cook", "makes": "fries", "secs": 3, "from": 1, "look": "fryer" },
-        { "id": "drinks", "label": "Drinks", "icon": "🥤", "kind": "cook", "makes": "soda", "secs": 2, "burns": false, "from": 2, "look": "drinks" },
-        { "id": "nuggets", "label": "Nuggets", "icon": "🐔", "kind": "cook", "makes": "nuggets", "secs": 3.5, "from": 5, "look": "fryer" },
-        { "id": "icecream", "label": "Ice cream", "icon": "🍨", "kind": "cook", "makes": "sundae", "secs": 2.5, "burns": false, "from": 7, "look": "icecream" },
-        { "id": "bin", "label": "Bin", "icon": "🗑️", "kind": "bin", "from": 1, "look": "bin" }
+        { "id": "grill", "label": "Grill", "icon": "🥩", "kind": "cook", "slots": 3, "makes": "patty", "secs": 4, "from": 1 },
+        { "id": "buns", "label": "Buns", "icon": "🍔", "kind": "add", "adds": [{ "from": "patty", "to": "burger" }], "from": 1 },
+        { "id": "cheese", "label": "Cheese", "icon": "🧀", "kind": "add", "adds": [{ "from": "burger", "to": "cheeseburger" }], "from": 3 },
+        { "id": "chips", "label": "Fries", "icon": "🍟", "kind": "cook", "slots": 2, "makes": "fries", "secs": 3, "from": 1 },
+        { "id": "drinks", "label": "Drinks", "icon": "🥤", "kind": "cook", "slots": 2, "makes": "soda", "secs": 2, "burns": false, "from": 2 },
+        { "id": "nuggets", "label": "Nuggets", "icon": "🐔", "kind": "cook", "slots": 2, "makes": "nuggets", "secs": 3.5, "from": 5 },
+        { "id": "icecream", "label": "Ice cream", "icon": "🍨", "kind": "cook", "slots": 2, "makes": "sundae", "secs": 2.5, "burns": false, "from": 7 },
+        { "id": "bin", "label": "Bin", "icon": "🗑️", "kind": "bin", "from": 1 }
       ]
     }
   }

@@ -9,6 +9,8 @@ import { useMoney } from "@/lib/money";
 import { LG, boostersOf, continuePrice, errorText, lgContinue, lgFinish, lgRefill, lgStart, lgState, type LevelState, type PuzzleGame, type RunResult, type RunStart } from "@/lib/levelGames";
 import { BoosterPicker, ContinueOffer, GetAed, LevelMap, LivesPill, MoneyLines, OutOfLives, type Tone } from "@/components/levelgames/LevelUI";
 import { gameAudio } from "@/utils/gameAudio";
+import { useCitizen } from "@/lib/citizenStore";
+import { clearShift, loadShift } from "@/components/counter/engine";
 
 export interface PlayProps {
   run: RunStart;
@@ -19,7 +21,13 @@ export interface PlayProps {
   stuck: (mistakes: number) => void;
   won: (stars: number, mistakes: number) => void;
   quit: (mistakes: number) => void;
+  /** Where a game that can be paused and continued later keeps the level in play (localStorage). */
+  saveKey: string;
+  /** Back to the level map, keeping the level to continue later. */
+  leave: () => void;
 }
+/** What a game saves to be continued: the run, and the continues bought on it. */
+export interface SavedRun { run: RunStart; continues: number }
 
 export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, describe, rules, Play, demo, onClose }: {
   game: PuzzleGame; title: string; icon: string; tone: Tone; areas: string[]; areaEvery?: number;
@@ -42,10 +50,16 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
   const [result, setResult] = useState<RunResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { citizen } = useCitizen();
+  const saveKey = `dl-shift:${game}:${demo ? "demo" : citizen?.id ?? "me"}`;
+  const [resume, setResume] = useState<{ run: RunStart; continues: number; left: number } | null>(null);
 
   const load = useCallback(async () => {
     try { setState(await lgState(game, demo)); } catch { setError("Couldn't load your levels. Try again."); }
-  }, [game, demo]);
+    // A level left mid-way (paused, then closed): offered to continue.
+    const sv = loadShift<SavedRun>(saveKey);
+    setResume(sv ? { ...sv.extra, left: Math.max(0, Math.ceil(sv.live.len - sv.live.t)) } : null);
+  }, [game, demo, saveKey]);
   useEffect(() => { const t = setTimeout(() => void load(), 0); return () => clearTimeout(t); }, [load]);
 
   const start = async (level: number) => {
@@ -53,6 +67,7 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
     setBusy(true); setError(null);
     try {
       const r = await lgStart(game, level, picked, !!demo);
+      clearShift(saveKey); setResume(null);
       setRun(r); setContinues(0); setStuckAt(null); setResult(null); setPick(null); setPicked([]);
       gameAudio.playConfirmSound();
     } catch (e) { setError(errorText(e as { message?: string })); void load(); }
@@ -63,6 +78,7 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
     setBusy(true);
     try {
       const r = await lgFinish(game, run.run, won, stars, mistakes, !!demo);
+      clearShift(saveKey);
       setResult(r); setStuckAt(null);
       if (won) { gameAudio.sfx("win"); if (r.reward) gameAudio.playCoinSound(); } else gameAudio.sfx("lose");
     } catch (e) { setError(errorText(e as { message?: string })); }
@@ -88,7 +104,8 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
     <main className="fixed inset-0 z-[70] bg-slate-950 text-white select-none touch-none">
       {run && <Play key={run.run} run={run} continues={continues} paused={stuckAt !== null || !!result || busy}
         stuck={(m) => { if (nextPrice === null) void finish(false, 0, m); else setStuckAt(m); }}
-        won={(st, m) => void finish(true, st, m)} quit={(m) => void finish(false, 0, m)} />}
+        won={(st, m) => void finish(true, st, m)} quit={(m) => void finish(false, 0, m)}
+        saveKey={saveKey} leave={() => { setRun(null); setStuckAt(null); void load(); }} />}
 
       {/* The level map */}
       {!run && (
@@ -106,6 +123,13 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
                 onRefill={async () => { try { await lgRefill(game, !!demo); gameAudio.playConfirmSound(); void load(); } catch (e) { setError(errorText(e as { message?: string })); } }} /></div>
             ) : (
               <>
+                {resume && (
+                  <button onClick={() => { setRun(resume.run); setContinues(resume.continues); setStuckAt(null); setResult(null); setResume(null); gameAudio.playConfirmSound(); }}
+                    className="w-full rounded-2xl bg-emerald-400 text-emerald-950 p-3 text-left shadow-xl">
+                    <span className="block text-lg font-black">▶ Continue your shift</span>
+                    <span className="block text-xs font-bold">Level {resume.run.level} · {Math.floor(resume.left / 60)}:{String(resume.left % 60).padStart(2, "0")} left · kept for 24 hours</span>
+                  </button>
+                )}
                 <LevelMap state={state} tone={tone} areas={areas} areaEvery={areaEvery} onPick={(n) => { gameAudio.playClickSound(); setPick(n); }} />
                 <button onClick={() => setPick(state.level)} className={`w-full h-14 rounded-2xl ${tone.accent} ${tone.accentText} text-lg font-black shadow-xl`}>Play level {state.level} ▶</button>
                 {state.paidToday >= state.dailyPaid && <p className="text-center text-xs text-white/60">You&apos;ve played today&apos;s {state.dailyPaid} paid levels: the rest today are free practice.</p>}

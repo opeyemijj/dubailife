@@ -1,4 +1,4 @@
-// Kitchen Rush at a fast-food restaurant (/kitchen/kfc, /kitchen/mcd): src/components/kitchen3d/KitchenRush.tsx.
+// Kitchen Rush at a fast-food restaurant (/kitchen/kfc, /kitchen/mcd): src/components/counter/KitchenRush.tsx.
 import { notFound } from "next/navigation";
 import { KITCHEN_IDS } from "@/lib/kitchens";
 import { KitchenPage } from "./KitchenPage";

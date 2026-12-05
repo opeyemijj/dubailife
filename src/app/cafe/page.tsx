@@ -21,7 +21,7 @@ import {
 } from "@/lib/playloops";
 import { gameAudio } from "@/utils/gameAudio";
 import { CafeExtras } from "@/components/engagement/CafeExtras";
-import { KarakRush } from "@/components/cafe3d/KarakRush";
+import { KarakRush } from "@/components/counter/KarakRush";
 
 type Tab = "board" | "story" | "renovate";
 // Used only in tap handlers and effects (item drops, bubbles, recharge times).

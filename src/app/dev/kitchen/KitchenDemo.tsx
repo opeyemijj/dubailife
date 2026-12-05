@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { KitchenRush, type KitchenId } from "@/components/kitchen3d/KitchenRush";
+import { KitchenRush, type KitchenId } from "@/components/counter/KitchenRush";
 
 export function KitchenDemo({ kitchen, level }: { kitchen: KitchenId; level: number }) {
   const demo = useMemo(() => ({ level }), [level]);
