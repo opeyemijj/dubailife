@@ -18,6 +18,7 @@ import { createProfile, useCitizen } from "@/lib/citizenStore";
 import { BLUEPRINT, dailyBurn, saveBlueprint, type Blueprint } from "@/lib/lifeLoop";
 import { cost } from "@/lib/prices";
 import { GuideOverview } from "@/components/guide/HowItWorks";
+import { InvitedBy } from "@/components/onboarding/InvitedBy";
 import { MoveInWalk } from "@/components/onboarding/MoveInWalk";
 import { clearSignupDraft, updateSignupDraft, useSignupDraft } from "@/lib/signupDraft";
 import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboardingSteps";
@@ -411,6 +412,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                   </p>
                 </div>
                 <GuideOverview />
+                <InvitedBy />
                 <button
                   onClick={() => setCurrentStep(5)}
                   className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 active:scale-98 text-white font-black text-base rounded-2xl shadow-xl transition-all"

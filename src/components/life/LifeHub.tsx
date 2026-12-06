@@ -55,10 +55,8 @@ export function LifeHub() {
     void syncLife().then((r) => after(r as (LifeStatus & LifeTick) | null));
     // The player's time zone, so "while you were away" emails keep to their quiet hours (send_social_digests).
     try { void supabase().rpc("set_my_timezone", { p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone }); } catch { /* old browser */ }
-    // Redeem an invite saved on the landing page, and route to any deep-link destination (?go=...).
+    // Route to any deep-link destination (?go=...).
     try {
-      const ref = localStorage.getItem("dl_ref");
-      if (ref) void supabase().rpc("claim_referral", { p_username: ref }).then(() => { try { localStorage.removeItem("dl_ref"); } catch { /* blocked */ } });
       const urlGo = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("go") : null;
       const go = urlGo || localStorage.getItem("dl_go");
       // Came through a host's party or Space link: tell the database who brought them (public.came_via).
@@ -82,6 +80,27 @@ export function LifeHub() {
     const onShow = () => { if (document.visibilityState === "visible") void syncIfDue().then((r) => after(r as (LifeStatus & LifeTick) | null)); };
     document.addEventListener("visibilitychange", onShow);
     return () => document.removeEventListener("visibilitychange", onShow);
+  }, [signedIn]);
+
+  // Redeem an invite saved on the landing page (or typed in at sign-up). A new player is signed in before their profile
+  // exists, so the claim is retried (every 20 s, while one is saved) until it's recorded; only then is it cleared.
+  useEffect(() => {
+    if (!signedIn) return;
+    const claim = () => {
+      let ref: string | null = null, tries = 0;
+      try { ref = localStorage.getItem("dl_ref"); tries = Number(localStorage.getItem("dl_ref_tries") ?? 0); } catch { /* blocked */ }
+      if (!ref) return;
+      void supabase().rpc("claim_referral", { p_username: ref }).then(({ data, error }) => {
+        try {
+          // Recorded, or not going to be (after an hour of tries: someone who doesn't exist, or too late).
+          if (data === true || tries >= 180) { localStorage.removeItem("dl_ref"); localStorage.removeItem("dl_ref_tries"); }
+          else if (!error) localStorage.setItem("dl_ref_tries", String(tries + 1));
+        } catch { /* blocked */ }
+      });
+    };
+    claim();
+    const t = setInterval(claim, 20_000);
+    return () => clearInterval(t);
   }, [signedIn]);
 
   useEffect(() => {

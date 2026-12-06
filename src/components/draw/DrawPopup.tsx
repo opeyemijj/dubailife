@@ -13,7 +13,7 @@ import { ModalPortal } from "@/components/ui/modal-portal";
 import { useCitizen } from "@/lib/citizenStore";
 import { POPUP, usePopupTurn } from "@/lib/popups";
 import { openWhatsApp } from "@/lib/bigMissions";
-import { DRAW, DRAW_EVENT, DRAW_SESSION_KEY, drawOpen, isReturning, logInvite, useDraw, type MyDraw } from "@/lib/draw";
+import { DRAW, DRAW_EVENT, DRAW_SESSION_KEY, drawOpen, isReturning, logInvite, refreshDraw, useDraw, type MyDraw } from "@/lib/draw";
 import { gameAudio } from "@/utils/gameAudio";
 import { InviteCodeCard } from "@/components/invite/InviteCodeCard";
 
@@ -58,6 +58,9 @@ export function DrawPopupHost() {
 
 function DrawSheet({ data, username, onClose }: { data: MyDraw | null; username: string; onClose: () => void }) {
   useEffect(() => { logInvite("view"); }, []);
+  // The count as it is now, not as it was at the last check (a friend may have just joined).
+  const { citizen } = useCitizen();
+  useEffect(() => { if (citizen?.id) void refreshDraw(citizen.id); }, [citizen?.id]);
   const joined = data?.joined ?? 0, pending = data?.pending ?? 0, entries = data?.entries ?? 0;
   const inThisRound = joined % DRAW.target, toGo = DRAW.target - inThisRound;
   const whatsapp = () => { gameAudio.playClickSound(); logInvite("whatsapp"); openWhatsApp(DRAW.message, username); };
@@ -88,9 +91,12 @@ function DrawSheet({ data, username, onClose }: { data: MyDraw | null; username:
                 <span key={i} className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${i < inThisRound ? "bg-emerald-400 text-slate-950" : "bg-white/10 text-white/40"}`}>{i < inThisRound ? "✓" : i + 1}</span>
               ))}
             </div>
-            <p className="mt-2 text-xs font-bold text-slate-300">
-              {entries > 0 ? `🎉 ${entries} entr${entries === 1 ? "y" : "ies"} in the draw · ` : ""}{toGo} more friend{toGo === 1 ? "" : "s"} for {entries > 0 ? "another" : "your"} entry
-              {pending > 0 ? ` · ${pending} signed up, not counted yet` : ""}
+            <p className="mt-2 text-lg font-black">
+              {joined > 0 ? <>You&apos;ve brought <span className="text-emerald-300">{joined} friend{joined === 1 ? "" : "s"}</span> · {toGo} more to go</> : <>{toGo} friends to go</>}
+            </p>
+            <p className="mt-0.5 text-xs font-bold text-slate-300">
+              {entries > 0 ? `🎉 ${entries} entr${entries === 1 ? "y" : "ies"} in the draw · ${toGo} more for another` : `${DRAW.target} friends = your entry`}
+              {pending > 0 ? ` · ${pending} still joining` : ""}
             </p>
           </div>
 
@@ -104,7 +110,7 @@ function DrawSheet({ data, username, onClose }: { data: MyDraw | null; username:
           <button onClick={later} className="mt-1 w-full h-10 text-xs font-bold text-slate-400">Maybe later</button>
 
           <p className="mt-2 text-[11px] text-slate-500">
-            A friend counts once they sign up with your link, verify their email and play for {DRAW.joinMinutes} minutes. Free to enter, {DRAW.title} closes {DRAW.drawDate}. <Link href="/prize-rules#draw" className="underline">Rules</Link>
+            A friend counts as soon as they sign up with your link. Free to enter, {DRAW.title} closes {DRAW.drawDate}. <Link href="/prize-rules#draw" className="underline">Rules</Link>
           </p>
         </div>
       </div>
