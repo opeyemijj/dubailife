@@ -57,6 +57,7 @@ export function LifeHub() {
     try { void supabase().rpc("set_my_timezone", { p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone }); } catch { /* old browser */ }
     // Route to any deep-link destination (?go=...).
     try {
+      const ref = localStorage.getItem("dl_ref");
       const urlGo = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("go") : null;
       const go = urlGo || localStorage.getItem("dl_go");
       // Came through a host's party or Space link: tell the database who brought them (public.came_via).
