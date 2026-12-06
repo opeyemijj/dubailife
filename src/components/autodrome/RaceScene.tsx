@@ -570,7 +570,12 @@ function Racers({ track, racers, me, mine, remotes, startsAtRef, sport, spectato
 
 // ---------------------------------------------------------------- the race
 
-export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car", startsAt, onFinish, onLeave, devBots, devStart }: {
+/** How well the computer races: a touch slower on the straights and through the bends, and (on legs) how long a run
+    for home it makes. */
+export type BotLevel = "easy" | "normal" | "hard";
+const BOT: Record<BotLevel, { k: number; push: number }> = { easy: { k: 0.86, push: 450 }, normal: { k: 0.94, push: 700 }, hard: { k: 1, push: 950 } };
+
+export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car", startsAt, onFinish, onLeave, devBots, devStart, bots: botLevel, offline }: {
   /** me not among the racers: watching (follow the leader, no controls, nothing sent). */
   code: string; me: string; racers: Racer[]; laps: number;
   /** Which track (lib/autodrome ALL_TRACKS). */
@@ -579,7 +584,12 @@ export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car
   sport?: Sport;
   /** When the race starts, on this device's clock (already corrected for the server's). */
   startsAt: number;
-  onFinish: (ms: number) => void; onLeave: () => void;
+  /** Your time, and (racing the computer) where you finished. */
+  onFinish: (ms: number, place?: number) => void; onLeave: () => void;
+  /** Racing on your own: the other racers are the computer's, at this level (none: practice, alone). */
+  bots?: BotLevel;
+  /** Nothing sent or received (a race on your own). */
+  offline?: boolean;
   /** Development preview only: the others driven by simple bots on this device, and where everyone starts (m along). */
   devBots?: boolean; devStart?: number;
 }) {
@@ -607,6 +617,7 @@ export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car
 
   // Positions over Realtime: mine out three times a second, theirs in.
   useEffect(() => {
+    if (offline) return;
     const ch: RealtimeChannel = supabase().channel(`race:${code}`, { config: { broadcast: { self: false } } });
     ch.on("broadcast", { event: "pos" }, ({ payload }) => {
       const p = payload as { u: string; d: number; o: number; v: number; f?: boolean };
@@ -619,7 +630,7 @@ export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car
       void ch.send({ type: "broadcast", event: "pos", payload: { u: me, d: Math.round(s.dist * 10) / 10, o: Math.round(s.offset * 10) / 10, v: Math.round(s.speed * 10) / 10, f: finished.current !== null } });
     }, sendEvery(racers.length));
     return () => { if (send) clearInterval(send); void supabase().removeChannel(ch); };
-  }, [code, me, racers.length, spectator]);
+  }, [code, me, racers.length, spectator, offline]);
 
   // Your engine (a car or a bike), or your mount's hooves; and the crowd.
   const engine = useRef<V10 | null>(null);
@@ -641,27 +652,34 @@ export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car
   // Development preview: the others driven here by bots (braking for the bends, keeping to a lane; horses and camels
   // on the rail, pushing for home in the last 700 m), as if their phones were sending their positions.
   const bots = useRef(new Map<string, Mine>());
+  /** When each of the computer's racers crossed the line (ms from the start). */
+  const botDone = useRef(new Map<string, number>());
+  const level = BOT[botLevel ?? "hard"];
   const driveBots = useCallback((dt: number, now: number) => {
     racers.forEach((r, i) => {
       if (r.id === me) return;
+      const done = botDone.current.has(r.id);
       let b = bots.current.get(r.id);
       if (!b) { b = { ...gridSpot(i, sport, track.halfWidth), ...(devStart ? { dist: devStart - 7 * i, offset: (i % 2 ? 2.5 : -2.5) } : {}), speed: devStart ? 12 : 0, drift: 0, wall: 0, rpm: 0, gear: 1, stamina: 1, tired: false }; bots.current.set(r.id, b); }
       if (onLegs(sport)) {
         const lane = track.halfWidth - 1.6 - i * 1.3;
-        const next = stride(track, b, { throttle: laps * L - b.dist < 700 ? 1 : 0, brake: 0, steer: Math.max(-1, Math.min(1, (lane - b.offset) * 0.6)) }, ridePerf(sport, r.mount), dt);
+        const rp = ridePerf(sport, r.mount);
+        const next = stride(track, b, { throttle: !done && laps * L - b.dist < level.push ? 1 : 0, brake: done ? 1 : 0, steer: Math.max(-1, Math.min(1, (lane - b.offset) * 0.6)) }, { ...rp, top: rp.top * level.k }, dt);
         Object.assign(b, next);
       } else {
-        const p = sport === "bike" ? bikePerf(r.mount) : perfOf(r.car, r.tune);
-        const g = cornerGrip(p) * 0.95;
+        const p0 = sport === "bike" ? bikePerf(r.mount) : perfOf(r.car, r.tune);
+        const p = { ...p0, top: p0.top * level.k, accel: p0.accel * level.k };
+        const g = cornerGrip(p0) * 0.95 * level.k;
         let vMax = 999;
         for (let a = 0; a < 160; a += 4) { const k = Math.abs(trackPose(track, b.dist + a, 0).curv); if (k > 1e-4) vMax = Math.min(vMax, Math.sqrt(g / k + 32 * a)); }
-        const brake = b.speed > vMax ? 1 : 0;
+        const brake = done || b.speed > vMax ? 1 : 0;
         const lane = i % 2 ? 2.5 : -2.5;
         Object.assign(b, step(track, b, { throttle: brake ? 0 : 1, brake, steer: Math.max(-1, Math.min(1, (lane - b.offset) * 0.4)) }, p, dt));
       }
-      remotes.current.set(r.id, { dist: b.dist, offset: b.offset, speed: b.speed, at: now });
+      if (!done && b.dist >= laps * L) botDone.current.set(r.id, now - startsAtRef.current);
+      remotes.current.set(r.id, { dist: b.dist, offset: b.offset, speed: b.speed, at: now, done: botDone.current.has(r.id) });
     });
-  }, [racers, me, sport, track, laps, L, devStart]);
+  }, [racers, me, sport, track, laps, L, devStart, level]);
 
   // Racing: a fixed-rate loop, so every phone races the same.
   useEffect(() => {
@@ -710,7 +728,7 @@ export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car
         hooves.current?.update(next.speed);
         if (finished.current === null && s.dist >= laps * L) {
           finished.current = now - startsAtRef.current;
-          onFinish(finished.current);
+          onFinish(finished.current, 1 + botDone.current.size);
         }
       } else {
         // A bike's left and right buttons are on or off: ease into the lean, as a rider tips it in.
@@ -722,7 +740,7 @@ export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car
         engine.current?.update(gb.rpm, finished.current !== null ? 0 : inp.throttle, gb.gear, next.drift);
         if (finished.current === null && s.dist >= laps * L) {
           finished.current = now - startsAtRef.current;
-          onFinish(finished.current);
+          onFinish(finished.current, 1 + botDone.current.size);
         }
       }
       // Bumping into the others: alongside, you're nudged apart; tucked up behind one, you're held up until you
@@ -740,12 +758,12 @@ export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car
           if (!legs && now - lastBump.current > 600) { lastBump.current = now; engine.current?.thud(); s.speed *= 0.97; }
         });
       }
-      if (devBots && now >= startsAtRef.current) driveBots(dt, now);
+      if ((devBots || botLevel) && now >= startsAtRef.current) driveBots(dt, now);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [track, perf, ride, legs, laps, L, onFinish, spectator, sport, devBots, driveBots]);
+  }, [track, perf, ride, legs, laps, L, onFinish, spectator, sport, devBots, botLevel, driveBots]);
 
   const minimap = useMemo(() => {
     const xs = track.samples.map((s) => s.p.x), zs = track.samples.map((s) => s.p.z);
@@ -875,7 +893,7 @@ export function RaceScene({ code, me, racers, laps, track: trackId, sport = "car
             <p className="text-sm font-black text-amber-300">FINISHED</p>
             <p className="text-4xl font-black">P{hud.pos}</p>
             <p className="font-mono">{lapTime(hud.done)}</p>
-            <p className="text-xs text-white/60 mt-1">Waiting for the others…</p>
+            {!offline && <p className="text-xs text-white/60 mt-1">Waiting for the others…</p>}
           </div>
         </div>
       )}

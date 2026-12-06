@@ -84,6 +84,12 @@ export default function AutodromePage() {
           {SPORTS.map((s) => <Link key={s.id} href={`/racing/${s.id}`} className="shrink-0 h-9 px-3 rounded-full bg-white/10 text-xs font-black flex items-center">{s.icon} {s.short.replace(" race", "s")}</Link>)}
         </nav>
 
+        <Link href="/race-solo/car" className="flex items-center gap-3 rounded-3xl bg-white/[0.08] border border-white/15 p-4">
+          <span className="text-3xl">🤖</span>
+          <span className="flex-1 min-w-0"><span className="block font-black">Race on your own</span><span className="block text-xs text-white/65">Practise against the clock, or race the computer (Easy, Normal, Hard). Free.</span></span>
+          <span className="text-sm font-black">▶</span>
+        </Link>
+
         <section className="rounded-3xl bg-gradient-to-br from-red-600 to-rose-800 p-5 space-y-3 shadow-xl">
           <p className="text-4xl">🏁</p>
           <h2 className="text-xl font-black leading-tight">Race your friends in your own car</h2>

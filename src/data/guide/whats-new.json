@@ -1,6 +1,15 @@
 {
   "items": [
     {
+      "id": "2026-12-06-solo-races",
+      "date": "2026-12-06",
+      "icon": "🤖",
+      "title": "Race on your own",
+      "text": "Cars, superbikes, horses and camels: practise against the clock or race the computer on Easy, Normal or Hard. Free.",
+      "cta": "Race",
+      "href": "/race-solo/car"
+    },
+    {
       "id": "2026-12-05-drag-kitchens",
       "date": "2026-12-05",
       "icon": "👆",

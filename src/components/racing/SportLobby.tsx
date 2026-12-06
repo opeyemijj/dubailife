@@ -128,6 +128,12 @@ export function SportLobby({ sport: sportId }: { sport: string }) {
           ))}
         </nav>
 
+        <Link href={`/race-solo/${sport.id}`} className="flex items-center gap-3 rounded-3xl bg-white/[0.08] border border-white/15 p-4">
+          <span className="text-3xl">🤖</span>
+          <span className="flex-1 min-w-0"><span className="block font-black">Race on your own</span><span className="block text-xs text-white/65">Practise against the clock, or race the computer (Easy, Normal, Hard). Free.</span></span>
+          <span className="text-sm font-black">▶</span>
+        </Link>
+
         <section className={`rounded-3xl bg-gradient-to-br ${sport.gradient} p-5 space-y-3 shadow-xl`}>
           <p className="text-4xl">{sport.icon}</p>
           <h2 className="text-xl font-black leading-tight">{named.tagline ?? sport.tagline}</h2>
