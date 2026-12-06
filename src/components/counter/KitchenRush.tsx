@@ -14,6 +14,7 @@ import { LevelShell, type PlayProps, type SavedRun } from "@/components/levelgam
 import type { Tone } from "@/components/levelgames/LevelUI";
 import type { PuzzleGame } from "@/lib/levelGames";
 import { useMoney } from "@/lib/money";
+import { useCitizen } from "@/lib/citizenStore";
 import { gameAudio } from "@/utils/gameAudio";
 import { CounterBoard, type Theme } from "./CounterBoard";
 import { freshLive, loadShift, saveShift, type CounterDef, type Live, type Rules } from "./engine";
@@ -41,6 +42,7 @@ const starsOf = (coins: number, target: number) => (coins >= 2 * target ? 3 : co
 function KitchenPlay({ kid, run, continues, paused, stuck, won, quit, saveKey, leave }: PlayProps & { kid: KitchenId }) {
   const k = KITCHEN[kid];
   const money = useMoney();
+  const { citizen } = useCitizen();
   const L = levelOf(k, run.level);
   const calm = run.boosters.includes("calm"), tray = run.boosters.includes("tray"), insured = run.boosters.includes("insurance");
   const rules = useMemo<Rules>(() => ({
@@ -71,10 +73,10 @@ function KitchenPlay({ kid, run, continues, paused, stuck, won, quit, saveKey, l
     const s = live.current, stars = starsOf(s.coins, L.target), mistakes = s.lost + s.burnt;
     if (stars > 0) { gameAudio.sfx("win"); won(stars, mistakes); } else { gameAudio.sfx("lose"); stuck(mistakes); }
   };
-  const theme: Theme = { bg: k.colors.bg, wall: k.colors.wall, stripe: k.colors.stripe, counter: k.colors.counter, top: k.colors.top, accent: k.colors.accent, accentText: k.colors.accent === k.colors.stripe ? "#ffffff" : "#1c1917" };
+  const theme: Theme = { bg: k.colors.bg, wall: k.colors.wall, stripe: k.colors.stripe, counter: k.colors.counter, top: k.colors.top, accent: k.colors.accent, accentText: k.colors.accent === k.colors.stripe ? "#ffffff" : "#1c1917", sign: k.sign, tagline: `${k.tagline} · Level ${run.level}` };
 
   return (
-    <CounterBoard def={k} rules={rules} live={live} theme={theme} title={`${k.icon} ${k.name} · Level ${run.level}`} target={L.target} hints={run.level <= 3}
+    <CounterBoard me={citizen?.look} def={k} rules={rules} live={live} theme={theme} title={`${k.icon} ${k.name} · Level ${run.level}`} target={L.target} hints={run.level <= 3}
       paused={paused} onSave={save} onOver={over} onLeave={leave} onGiveUp={() => quit(live.current.lost + live.current.burnt)}
       status={run.paid ? (v) => {
         const m = v.lost + v.burnt;

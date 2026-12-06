@@ -224,12 +224,12 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
     gameAudio.playConfirmSound();
   };
 
-  const theme: Theme = { bg: "#2a1a10", wall: "#f5e9d6", stripe: RENO_LIGHT[reno.lights ?? 0] ?? "#14b8a6", counter: RENO_COUNTER[reno.counter ?? 0] ?? "#8b5a2b", top: "#f8fafc", accent: "#fbbf24", accentText: "#451a03" };
+  const theme: Theme = { bg: "#2a1a10", wall: "#f5e9d6", stripe: RENO_LIGHT[reno.lights ?? 0] ?? "#14b8a6", counter: RENO_COUNTER[reno.counter ?? 0] ?? "#8b5a2b", top: "#f8fafc", accent: "#fbbf24", accentText: "#451a03", sign: "UNCLE OMAR'S KARAK", tagline: `Day ${day}` };
 
   return (
     <main className="fixed inset-0 z-[70] bg-gradient-to-b from-amber-900 to-stone-950 select-none touch-none text-white">
       {(phase === "play" || phase === "continue") && shift && (
-        <CounterBoard key={shift.id} def={CAFE} rules={rules} live={live} theme={theme} title={`☕ Uncle Omar's · Day ${day}`} target={target} hints={day <= 2}
+        <CounterBoard key={shift.id} me={citizen?.look} def={CAFE} rules={rules} live={live} theme={theme} title={`☕ Uncle Omar's · Day ${day}`} target={target} hints={day <= 2}
           paused={phase !== "play" || ending} onSave={save} onOver={over} onLeave={() => { save(); setPhase("menu"); void load(); }}
           onGiveUp={() => { live.current.over = true; }} giveUpLabel="End the shift now"
           vipOf={(id) => CAST[id]}

@@ -8,13 +8,20 @@
 // Pause: the button, or leave the app (it pauses itself). The caller saves the shift so it can be continued later.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { gameAudio } from "@/utils/gameAudio";
+import type { AvatarLookProps } from "@/components/avatar/roster";
+import { TILL_PX } from "./CounterScene3D";
 import { canPick, drop, hint, itemOf, open, parseSpot, tap, tick, type CounterDef, type Live, type Result, type Rules, type Spot } from "./engine";
 
-export interface Theme { bg: string; wall: string; stripe: string; counter: string; top: string; accent: string; accentText: string }
+export interface Theme { bg: string; wall: string; stripe: string; counter: string; top: string; accent: string; accentText: string;
+  /** The name over the counter, and the line under it. */
+  sign: string; tagline: string }
 const W = 844, H = 390;
 
-export function CounterBoard({ def, rules, live, theme, title, target, hints, status, vipOf, paused, onSave, onOver, onLeave, onGiveUp, giveUpLabel = "Give up" }: {
+const Scene3D = dynamic(() => import("./CounterScene3D").then((m) => m.CounterScene3D), { ssr: false });
+
+export function CounterBoard({ def, rules, live, theme, title, target, hints, status, vipOf, paused, onSave, onOver, onLeave, onGiveUp, giveUpLabel = "Give up", me }: {
   def: CounterDef; rules: Rules; live: { current: Live }; theme: Theme; title: string; target: number;
   /** Show what to do next (early levels). */
   hints: boolean;
@@ -24,6 +31,8 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
   /** Stopped from outside (a sheet over the game). */
   paused: boolean;
   onSave?: () => void; onOver: () => void; onLeave?: () => void; onGiveUp: () => void; giveUpLabel?: string;
+  /** Your look, for you at the till. */
+  me?: AvatarLookProps;
 }) {
   const [view, setView] = useState<Live>(() => structuredClone(live.current));
   const [held, setHeld] = useState(false);
@@ -167,9 +176,9 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
   return (
     <div className="fixed inset-0 z-[70] overflow-hidden select-none touch-none" style={{ background: theme.bg }} onPointerDown={down}>
       <div ref={board} className="absolute left-1/2 top-1/2 text-white" style={{ width: W, height: H, transform: `translate(-50%, -50%) rotate(${turned ? 90 : 0}deg) scale(${scale})` }}>
-        {/* The wall behind the customers */}
-        <div className="absolute inset-x-0 top-0 h-[176px]" style={{ background: `linear-gradient(${theme.wall}, ${theme.wall}ee)` }}>
-          <div className="absolute inset-x-0 top-[40px] h-2" style={{ background: theme.stripe }} />
+        {/* The restaurant across the counter, in 3D: the customers, and you at the till */}
+        <div className="absolute inset-x-0 top-[40px] h-[136px] pointer-events-none" style={{ background: theme.wall }}>
+          <Scene3D theme={theme} customers={v.customers} seats={rules.seats} w={W} h={136} me={me ?? { gender: "woman" }} />
         </div>
 
         {/* Top bar */}
@@ -184,31 +193,30 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
           <span className="text-sm font-black tabular-nums whitespace-nowrap">🪙 {v.coins}<span className="text-white/50">/{target}</span></span>
           <span className="text-sm w-14 text-right">{"⭐".repeat(stars) || "☆☆☆"}</span>
         </div>
-        {status && <div className="absolute left-2 right-2 top-[44px] text-right pointer-events-none"><span className="inline-block rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-black">{status(v)}</span></div>}
+        {status && <div className="absolute left-2 right-2 top-[152px] z-10 text-right pointer-events-none"><span className="inline-block rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-black">{status(v)}</span></div>}
 
         {/* Customers */}
-        <div className="absolute inset-x-0 top-[50px] h-[124px] flex">
+        <div className="absolute right-0 top-[44px] h-[132px] flex" style={{ left: TILL_PX }}>
           {Array.from({ length: rules.seats }, (_, seat) => {
             const c = v.customers.find((x) => x.seat === seat);
             const key = c ? `cust:${c.id}` : "";
             const vip = c?.vip ? vipOf?.(c.vip) : undefined;
             const frac = c ? Math.max(0, c.patience / c.max) : 0;
             return (
-              <div key={seat} className="relative flex-1 flex items-end justify-center gap-1 pb-1">
+              <div key={seat} className="relative flex-1">
                 {c && (
-                  <div data-spot={key} data-drop={c.state === "wait" ? key : undefined} className={`relative flex items-end gap-1.5 rounded-2xl px-1 transition-transform ${ring(key)}`} style={{ animation: "cb-in 300ms ease-out" }}>
-                    <Person id={c.id} mood={c.state} />
-                    <div className="mb-4 flex flex-col items-start gap-1">
+                  <div data-spot={key} data-drop={c.state === "wait" ? key : undefined} className={`absolute inset-1 rounded-3xl transition-transform ${ring(key)}`}>
+                    <div className={`absolute top-2 flex flex-col gap-1 ${seat === rules.seats - 1 ? "right-[calc(50%+26px)] items-end" : "left-[calc(50%+26px)] items-start"}`}>
                       {vip && <span className="rounded-full bg-amber-400 text-amber-950 px-1.5 text-[10px] font-black whitespace-nowrap">{vip.icon} {vip.name} · VIP</span>}
                       {c.state === "wait" ? (
                         <>
                           <div className="relative rounded-2xl bg-white shadow-lg px-1.5 py-1 flex gap-0.5">
                             {c.order.map((o, i) => <span key={i} className="w-10 h-10 flex items-center justify-center text-[32px] leading-none">{itemOf(def, o).icon}</span>)}
-                            <span className="absolute -left-1.5 bottom-2 w-3 h-3 rotate-45 bg-white" />
+                            <span className={`absolute ${seat === rules.seats - 1 ? "-right-1.5" : "-left-1.5"} bottom-2 w-3 h-3 rotate-45 bg-white`} />
                           </div>
                           <span className="w-full h-2 rounded-full bg-black/30 overflow-hidden"><span className={`block h-full ${frac > 0.5 ? "bg-emerald-400" : frac > 0.25 ? "bg-amber-400" : "bg-rose-500 animate-pulse"}`} style={{ width: `${frac * 100}%` }} /></span>
                         </>
-                      ) : <span className="text-4xl">{c.state === "happy" ? "😋" : "😠"}</span>}
+                      ) : <span className="text-4xl" style={{ animation: "cb-in 300ms ease-out" }}>{c.state === "happy" ? "😋" : "😠"}</span>}
                     </div>
                   </div>
                 )}
@@ -219,14 +227,14 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
         </div>
 
         {/* The counter: plates, boxes, the bin */}
-        <div className="absolute inset-x-0 top-[176px] h-[94px] px-2 flex items-center gap-2" style={{ background: theme.counter }}>
-          <div className="absolute inset-x-0 top-0 h-2" style={{ background: theme.top }} />
+        <div className="absolute inset-x-0 top-[176px] h-[94px] px-2 flex items-center gap-2" style={{ background: `linear-gradient(${theme.top} 0, ${theme.top} 8px, ${theme.counter} 8px, color-mix(in srgb, ${theme.counter} 70%, black) 100%)`, boxShadow: "inset 0 10px 14px -8px rgba(0,0,0,0.45)" }}>
           {v.plates.map((p, i) => {
             const key = `plate:${i}`;
             return (
-              <div key={i} data-spot={key} data-drop={key} className={`relative mt-1 w-[150px] h-[78px] rounded-[26px] bg-slate-100 border-4 border-white shadow-inner flex items-center justify-center gap-0.5 px-1 transition-transform ${ring(key)}`}>
+              <div key={i} data-spot={key} data-drop={key} className={`relative mt-1 w-[150px] h-[78px] rounded-[50%] border-4 border-white flex items-center justify-center gap-0.5 px-1 transition-transform ${ring(key)}`}
+                style={{ background: "radial-gradient(ellipse at 50% 40%, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%)", boxShadow: "0 8px 10px -4px rgba(0,0,0,0.5), inset 0 -4px 8px rgba(0,0,0,0.12)" }}>
                 {p.length === 0 && <span className="text-[11px] font-black text-slate-400">Plate {i + 1}</span>}
-                {p.map((it, j) => <span key={j} className="w-[34px] h-[52px] flex items-center justify-center text-[32px] leading-none">{itemOf(def, it).icon}</span>)}
+                {p.map((it, j) => <span key={j} className="w-[34px] h-[52px] flex items-center justify-center text-[32px] leading-none drop-shadow-[0_3px_2px_rgba(0,0,0,0.35)]">{itemOf(def, it).icon}</span>)}
               </div>
             );
           })}
@@ -245,9 +253,9 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
         </div>
 
         {/* The cookers */}
-        <div className="absolute inset-x-0 bottom-0 h-[120px] px-2 flex items-center justify-center gap-3.5 bg-gradient-to-b from-slate-600 to-slate-800">
+        <div className="absolute inset-x-0 bottom-0 h-[120px] px-2 flex items-center justify-center gap-3.5" style={{ background: "linear-gradient(#94a3b8 0, #cbd5e1 6px, #64748b 7px, #475569 60%, #334155 100%)" }}>
           {cookers.map((st) => (
-            <div key={st.id} className="flex items-center gap-1 rounded-2xl bg-black/30 p-1">
+            <div key={st.id} className="flex items-center gap-1 rounded-2xl p-1" style={{ background: "linear-gradient(#1f2937, #111827)", boxShadow: "0 6px 10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15)" }}>
               <div data-spot={`station:${st.id}`} className="flex flex-col items-center justify-center rounded-xl bg-amber-100 text-slate-900 shadow" style={{ width: slot * 0.85, height: slot + 18 }}>
                 <span className="leading-none" style={{ fontSize: slot * 0.5 }}>{itemOf(def, st.makes!).icon}</span>
                 <span className="text-[9px] font-black leading-tight text-center mt-0.5">{st.label}</span>
@@ -262,8 +270,9 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
                 return (
                   <div key={i} data-spot={key} data-drop={key} className={`relative rounded-full flex items-center justify-center transition-transform ${ring(key)} ${burn > 0.5 ? "animate-pulse" : ""}`}
                     style={{ width: slot, height: slot, background: `conic-gradient(${color} ${sweep * 360}deg, rgba(255,255,255,0.12) 0)` }}>
-                    <div className="absolute inset-[5px] rounded-full bg-zinc-900 shadow-inner flex items-center justify-center" style={{ boxShadow: isReady && burn < 0.5 ? "0 0 14px 3px #fde047" : undefined }}>
-                      {c.item && <span className={`leading-none ${prog < 1 ? "opacity-60 grayscale-[40%]" : ""}`} style={{ fontSize: slot * 0.5 }}>{itemOf(def, c.item).icon}</span>}
+                    <div className="absolute inset-[5px] rounded-full flex items-center justify-center"
+                      style={{ background: "radial-gradient(circle at 40% 35%, #52525b 0%, #27272a 55%, #09090b 100%)", boxShadow: `inset 0 3px 6px rgba(255,255,255,0.18), inset 0 -6px 10px rgba(0,0,0,0.6)${isReady && burn < 0.5 ? ", 0 0 14px 3px #fde047" : ""}` }}>
+                      {c.item && <span className={`leading-none drop-shadow-[0_4px_2px_rgba(0,0,0,0.5)] ${prog < 1 ? "opacity-60 grayscale-[40%]" : ""}`} style={{ fontSize: slot * 0.5 }}>{itemOf(def, c.item).icon}</span>}
                       {!c.item && <span className="text-[10px] font-black text-white/30">empty</span>}
                     </div>
                     {isReady && <span className={`absolute -bottom-1 rounded-full px-1.5 text-[9px] font-black ${burn > 0.5 ? "bg-rose-500 text-white" : "bg-emerald-400 text-emerald-950"}`}>{burn > 0.5 ? "Burning!" : "Ready"}</span>}
@@ -275,7 +284,7 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
           ))}
         </div>
 
-        {tip && !stopped && <p className="absolute left-2 top-[44px] max-w-[460px] pointer-events-none"><span className="inline-block rounded-full bg-black/75 px-3 py-1 text-xs font-bold">{tip}</span></p>}
+        {tip && !stopped && <p className="absolute left-2 top-[152px] z-10 max-w-[460px] pointer-events-none"><span className="inline-block rounded-full bg-black/75 px-3 py-1 text-xs font-bold">{tip}</span></p>}
         {v.combo > 1 && v.t - v.lastServe < 1.5 && <p className="absolute inset-x-0 top-[110px] text-center text-3xl font-black text-amber-300 drop-shadow pointer-events-none animate-bounce">Combo ×{v.combo}!</p>}
 
         {held && !paused && (
@@ -308,31 +317,4 @@ function ghostHtml(def: CounterDef, s: Live, from: Spot): string {
 
 function Floater({ text, age }: { text: string; age: number }) {
   return <span className="absolute left-1/2 -translate-x-1/2 top-0 z-20 pointer-events-none whitespace-nowrap text-sm font-black text-amber-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]" style={{ transform: `translate(-50%, ${-age * 24}px)`, opacity: Math.max(0, 1 - age / 1.6) }}>{text}</span>;
-}
-
-// ---------------------------------------------------------------- the customers: drawn, not modelled
-
-const SKIN = ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac", "#a0662f"];
-const TOPS = ["#2563eb", "#16a34a", "#db2777", "#f59e0b", "#7c3aed", "#0891b2", "#e11d48", "#334155"];
-function Person({ id, mood }: { id: number; mood: "wait" | "happy" | "angry" }) {
-  const kind = (id * 7) % 5, skin = SKIN[(id * 5) % SKIN.length], top = TOPS[(id * 3) % TOPS.length];
-  const robe = kind === 0 ? "#f8fafc" : kind === 1 ? "#111827" : top;
-  return (
-    <div className="relative w-[60px] h-[96px] shrink-0">
-      {/* Body */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[54px] h-[46px] rounded-t-[26px]" style={{ background: robe }} />
-      {kind === 4 && <div className="absolute bottom-[18px] left-1/2 -translate-x-1/2 w-[20px] h-[22px] rounded bg-white/25" />}
-      {/* Head and what's on it */}
-      {(kind === 0 || kind === 1) && <div className="absolute bottom-[34px] left-1/2 -translate-x-1/2 w-[46px] h-[52px] rounded-t-[24px] rounded-b-[10px]" style={{ background: kind === 0 ? "#ffffff" : "#1f2937" }} />}
-      <div className="absolute bottom-[42px] left-1/2 -translate-x-1/2 w-[36px] h-[38px] rounded-full" style={{ background: skin }}>
-        <span className="absolute top-[14px] left-[9px] w-1.5 h-1.5 rounded-full bg-slate-900" />
-        <span className="absolute top-[14px] right-[9px] w-1.5 h-1.5 rounded-full bg-slate-900" />
-        <span className={`absolute left-1/2 -translate-x-1/2 bottom-[7px] w-3 ${mood === "angry" ? "h-1 rounded-t-full border-t-2" : "h-1.5 rounded-b-full border-b-2"} border-slate-900`} />
-      </div>
-      {kind === 0 && <div className="absolute bottom-[74px] left-1/2 -translate-x-1/2 w-[40px] h-[8px] rounded-full bg-slate-900" />}
-      {kind === 2 && <div className="absolute bottom-[68px] left-1/2 -translate-x-1/2 w-[38px] h-[16px] rounded-t-full bg-stone-800" />}
-      {kind === 3 && <div className="absolute bottom-[44px] left-1/2 -translate-x-1/2 w-[44px] h-[40px] rounded-t-full -z-0" style={{ background: "#7c2d12", clipPath: "polygon(0 0,100% 0,100% 100%,82% 100%,82% 40%,18% 40%,18% 100%,0 100%)" }} />}
-      {kind === 4 && <div className="absolute bottom-[70px] left-1/2 -translate-x-[40%] w-[44px] h-[14px] rounded-t-full" style={{ background: top }} />}
-    </div>
-  );
 }
