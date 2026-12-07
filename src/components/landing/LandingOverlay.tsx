@@ -2,7 +2,7 @@
 
 import { isInviteCode, pendingInvite, rememberInvite } from "@/lib/invites";
 import { requestPasswordReset } from "@/lib/email";
-import { InstallApp } from "@/components/pwa/InstallApp";
+import { InstallBonus } from "@/components/pwa/InstallApp";
 import { compact, useSiteStats } from "@/lib/siteStats";
 import { PLACES } from "@/lib/city/places";
 import React, { useEffect, useState } from "react";
@@ -343,7 +343,7 @@ export function LandingOverlay({
             </div>
           )}
 
-          <div className="flex justify-center"><InstallApp /></div>
+          <div className="flex justify-center"><InstallBonus /></div>
 
           {/* What Dubai Life is, and the social accounts */}
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs font-bold text-slate-500">

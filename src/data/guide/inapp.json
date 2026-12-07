@@ -1,0 +1,19 @@
+{
+  "_note": "The 'Open in your browser' screen (src/components/pwa/InAppBrowserGate.tsx), shown when the game is opened inside another app's built-in browser (TikTok, Instagram, Facebook…). There the app can't be installed, Google sign-in is refused and progress may not be kept. {app} is the app's name, {browser} Safari or Chrome.",
+  "title": "Open Dubai Life in {browser}",
+  "why": "You're in {app}'s built-in browser. Here Dubai Life can't be installed, Google sign-in doesn't work and your progress may not be saved.",
+  "button": "Open in {browser}",
+  "steps": {
+    "tiktok": ["Tap ⋯ at the top right", "Tap “Open in browser”"],
+    "instagram": ["Tap ⋯ at the top right", "Tap “Open in external browser”"],
+    "facebook": ["Tap ⋯ at the top right", "Tap “Open in external browser”"],
+    "messenger": ["Tap ⋯ at the top right", "Tap “Open in external browser”"],
+    "snapchat": ["Tap ⋯ (or the share icon) at the top", "Tap “Open in {browser}”"],
+    "linkedin": ["Tap ⋯ at the top right", "Tap “Open in browser”"],
+    "line": ["Tap ⋮ at the top right", "Tap “Open in other browser”"],
+    "other": ["Open this app's menu (⋯ or ⋮)", "Choose “Open in browser” or “Open in {browser}”"]
+  },
+  "orCopy": "Or copy the link and paste it into {browser}",
+  "invite": "Your friend's invite comes with you.",
+  "stay": "Continue here anyway"
+}

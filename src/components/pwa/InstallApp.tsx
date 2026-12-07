@@ -2,10 +2,11 @@
 
 // Button to add mydubailife.app to the home screen. Hidden once installed.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, Share, SquarePlus, X } from "lucide-react";
 import { promptInstall, useInstallState } from "@/lib/install";
 import { ModalPortal } from "@/components/ui/modal-portal";
+import { bonusAmounts } from "@/lib/push/engage";
 
 export function InstallApp({ variant = "link" }: { variant?: "link" | "row" | "light-row" }) {
   const state = useInstallState();
@@ -52,5 +53,19 @@ export function InstallApp({ variant = "link" }: { variant?: "link" | "row" | "l
         </ModalPortal>
       )}
     </>
+  );
+}
+
+/** On the landing page, before signing up: the install bonus, so people know it's worth it, and the button. */
+export function InstallBonus() {
+  const state = useInstallState();
+  const [amount, setAmount] = useState(0);
+  useEffect(() => { void bonusAmounts().then((b) => setAmount(b.install)); }, []);
+  if (state === "installed" || amount <= 0) return <InstallApp />;
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <p className="rounded-full bg-amber-100 border border-amber-300 px-3 py-1 text-[11px] font-black text-amber-900">🎁 Install the app: AED {amount.toLocaleString()} in-game bonus</p>
+      <InstallApp />
+    </div>
   );
 }

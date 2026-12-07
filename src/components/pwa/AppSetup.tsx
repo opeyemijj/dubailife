@@ -10,10 +10,10 @@ import { Bell, Check, Plus, Share, X } from "lucide-react";
 import SETUP from "@/data/guide/app-setup.json";
 import { ModalPortal } from "@/components/ui/modal-portal";
 import { promptInstall, useInstallState } from "@/lib/install";
-import { enablePush, pushStatus, unblockSteps, type PushStatus } from "@/lib/push/engage";
+import { bonusAmounts, enablePush, pushStatus, unblockSteps, type PushStatus } from "@/lib/push/engage";
 import { gameAudio } from "@/utils/gameAudio";
 import { useCitizen } from "@/lib/citizenStore";
-import { POPUP, usePopupTurn } from "@/lib/popups";
+import { POPUP, notePopupShown, usePopupTurn } from "@/lib/popups";
 
 const LATER = "app-setup-later";
 type Guide = keyof typeof SETUP.install;
@@ -58,8 +58,16 @@ const Icon = ({ text }: { text: string }) => {
   );
 };
 
-export function AppSetup({ userId, onClose }: { userId: string; onClose: () => void }) {
+export function AppSetup({ userId, onClose, afterSignup }: { userId: string; onClose: () => void; afterSignup?: boolean }) {
   const install = useInstallState();
+  const [bonus, setBonus] = useState({ install: 0, push: 0 });
+  useEffect(() => { void bonusAmounts().then(setBonus); }, []);
+  // The last step of sign-up: counts as a popup (the next waits 5 minutes), and the map won't ask again for a while.
+  useEffect(() => {
+    if (!afterSignup) return;
+    notePopupShown();
+    try { localStorage.setItem(ASKED(userId), String(Date.now())); } catch { /* storage blocked */ }
+  }, [afterSignup, userId]);
   const [guide, setGuide] = useState<Guide>("other");
   const [push, setPush] = useState<PushStatus>("unsupported");
   const [busy, setBusy] = useState(false);
@@ -110,6 +118,11 @@ export function AppSetup({ userId, onClose }: { userId: string; onClose: () => v
             <h2 className="text-2xl font-black leading-tight pr-6 pl-6">{SETUP.title}</h2>
             <p className="text-sm text-slate-600">{SETUP.why}</p>
           </div>
+          {!installed && bonus.install > 0 && (
+            <p className="rounded-2xl bg-amber-100 border border-amber-300 px-3 py-2.5 text-center text-sm font-black text-amber-900">
+              🎁 AED {bonus.install.toLocaleString()} bonus when you install{bonus.push > 0 ? ` · AED ${bonus.push.toLocaleString()} more for notifications` : ""}
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-1.5">
             {SETUP.perks.map((p) => <p key={p} className="rounded-xl bg-slate-50 px-2.5 py-2 text-[11px] font-bold text-slate-700">{p}</p>)}
           </div>

@@ -20,6 +20,7 @@ import { cost } from "@/lib/prices";
 import { GuideOverview } from "@/components/guide/HowItWorks";
 import { InvitedBy } from "@/components/onboarding/InvitedBy";
 import { MoveInWalk } from "@/components/onboarding/MoveInWalk";
+import { AppSetup, needsAppSetup } from "@/components/pwa/AppSetup";
 import { clearSignupDraft, updateSignupDraft, useSignupDraft } from "@/lib/signupDraft";
 import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboardingSteps";
 import { clearPendingVenue } from "@/components/city/VenueDressCodeModal";
@@ -54,6 +55,14 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   const [finishing, setFinishing] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
   const [movedInto, setMovedInto] = useState<{ id: string; label: string } | null>(null);
+  // After moving in: the "Get the app" step (install and notifications), then into the game.
+  const [setup, setSetup] = useState(false);
+  const userId = session?.userId;
+  const goIn = () => {
+    // Came from an invite: straight back to it, now that they're all set up.
+    const pending = pendingInvite();
+    router.push(pending ? `/i/${pending}` : "/home");
+  };
   const currentStep = ONBOARDING_STEPS.indexOf(step) + 1; // 1: Look, 2: Personality, 3: Dream, 4: Your Dubai, 5: Home
   const setCurrentStep = (n: number) => router.push(`/onboarding/${ONBOARDING_STEPS[n - 1]}`);
   // From the draft, or — if the confirmation link opened elsewhere or user used Google OAuth — from the account itself.
@@ -79,11 +88,12 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   // Onboarding needs a signed-in account without a profile yet. Finished citizens go home;
   // unconfirmed sign-ups wait for their email; skipping past an unfinished personality step goes back.
   useEffect(() => {
-    if (!hydrated || finishing) return;
+    // Moving in and the app step finish first (they go home themselves).
+    if (!hydrated || finishing || movedInto || setup) return;
     if (isLoggedIn) router.replace("/home");
     else if (!session) router.replace(draft?.account ? "/?signup=true&confirm=email" : "/?signup=true");
     else if (currentStep > 2 && (draft?.traits ?? DEFAULT_TRAITS).length !== 2) router.replace("/onboarding/personality");
-  }, [draft, hydrated, session, isLoggedIn, finishing, currentStep, router]);
+  }, [draft, hydrated, session, isLoggedIn, finishing, movedInto, setup, currentStep, router]);
 
   const chooseGender = (gender: "woman" | "man") =>
     setLook((prev) => prev.gender === gender ? prev : { gender, preset: defaultPreset(gender), bodyType: defaultBodyType(gender) });
@@ -491,12 +501,13 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
           homeId={movedInto.id}
           homeLabel={movedInto.label}
           onDone={() => {
-            // Came from an invite: straight back to it, now that they're all set up.
-            const pending = pendingInvite();
-            router.push(pending ? `/i/${pending}` : "/home");
+            // Last step: install the app (and notifications), while they're keenest; then on into the game.
+            if (needsAppSetup() && userId) setSetup(true);
+            else goIn();
           }}
         />
       )}
+      {setup && userId && <AppSetup userId={userId} afterSignup onClose={goIn} />}
     </div>
   );
 }

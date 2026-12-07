@@ -9,9 +9,9 @@
       "Tap “Share” {share} in the menu",
       "Scroll down and tap “Add to Home Screen” {plus}",
       "Tap “Add” at the top right",
-      "Close Safari and open Dubai Life from your Home Screen"
+      "Close Safari and open Dubai Life from your Home Screen (if it asks, log in with the same email and password)"
     ],
-    "iosChrome": ["Tap the Share button {share} at the top right, next to the address bar", "Tap “Add to Home Screen” {plus}", "Tap “Add”", "Open Dubai Life from your Home Screen. (No Share button? Open mydubailife.app in Safari instead.)"],
+    "iosChrome": ["Tap the Share button {share} at the top right, next to the address bar", "Tap “Add to Home Screen” {plus}", "Tap “Add”", "Open Dubai Life from your Home Screen and log in if it asks. (No Share button? Open mydubailife.app in Safari instead.)"],
     "androidChrome": ["Tap the menu ⋮ at the top right of Chrome", "Tap “Install app” or “Add to Home screen”", "Tap “Install”", "Open Dubai Life from your Home Screen or app drawer"],
     "samsung": ["Tap the menu ☰ at the bottom right", "Tap “Add page to” then “Home screen”", "Open Dubai Life from your Home Screen"],
     "desktopChrome": ["Click the install icon at the right end of the address bar (a screen with a down arrow)", "Or open the menu ⋮ → “Cast, save and share” → “Install page”", "Click “Install”"],

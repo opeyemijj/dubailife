@@ -21,6 +21,8 @@ import { MessageAlerts } from "@/components/social/MessageAlerts";
 import { FriendRequestListener } from "@/components/social/FriendRequestListener";
 import { DailyBills } from "@/components/life/DailyBills";
 import { GraphicsChoice } from "@/components/settings/Graphics";
+import { InAppBrowserGate } from "@/components/pwa/InAppBrowserGate";
+import { DeviceNote } from "@/components/pwa/DeviceNote";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 import { TopUsersWelcome } from "@/components/social/TopUsers";
 import { RewardCelebration } from "@/components/social/RewardCelebration";
@@ -309,6 +311,8 @@ export default function RootLayout({
           <FriendRequestListener />
           <DailyBills />
           <GraphicsChoice />
+          <DeviceNote />
+          <InAppBrowserGate />
           <Suspense fallback={null}><MessageAlerts /></Suspense>
           <NotificationPrompt />
           <TopUsersWelcome />
