@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { PALM_SKEW } from '@/lib/city/palm';
-import { currentTier } from '@/lib/quality';
+import { useTier } from '@/lib/quality';
 import { BikeCircuitSprite, CamelTrackSprite, CarCircuitSprite, MeydanSprite } from './RacingSprites';
 import { MallBlock, type MallBlockProps } from './MallBlock';
 import { MuseumOfFutureIcon, type MuseumOfFutureProps } from './MuseumOfFuture';
@@ -3844,18 +3844,19 @@ export const IsometricBillboard: React.FC<IsometricBillboardProps> = ({
   }, [id, seed, slides.length]);
 
   const [slideIndex, setSlideIndex] = useState(initialIndex);
+  const still = useTier() === 'saver';
   const [isFading, setIsFading] = useState(false);
 
   useEffect(() => {
-    // One ad (most billboards: the "your ad here" slide): nothing to rotate, so no redrawing every few seconds.
-    if (slides.length < 2) return;
+    // One ad (most billboards: the "your ad here" slide), or Low graphics (a still map): nothing rotates, so no timer.
+    if (slides.length < 2 || still) return;
     const idHash = (id || 'bb').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     // Periodically transition ads every 4.5s to 6.5s, slightly staggered per billboard
     const cycleTime = 4500 + (idHash % 5) * 500;
 
     const interval = setInterval(() => {
-      // Nobody's looking (another tab), or Low graphics (a still map): skip the redraw.
-      if (document.hidden || currentTier() === 'saver') return;
+      // Nobody's looking (another tab): skip the redraw.
+      if (document.hidden) return;
       setIsFading(true);
       setTimeout(() => {
         setSlideIndex((prev) => (prev + 1) % slides.length);
@@ -3864,7 +3865,7 @@ export const IsometricBillboard: React.FC<IsometricBillboardProps> = ({
     }, cycleTime);
 
     return () => clearInterval(interval);
-  }, [slides.length, id]);
+  }, [slides.length, id, still]);
 
   const currentSlide = slides[slideIndex % slides.length] || slides[0];
 

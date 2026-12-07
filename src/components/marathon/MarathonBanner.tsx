@@ -17,7 +17,9 @@ export function MarathonBanner() {
   const pathname = usePathname();
   const [now, setNow] = useState(() => serverNow());
   const [hidden, setHidden] = useState<string | null>(null);
-  useEffect(() => { const t = setInterval(() => setNow(serverNow()), 1000); return () => clearInterval(t); }, []);
+  // Every second only when a race is near (a countdown shows); otherwise once a minute is plenty, and the phone rests.
+  const near = !!o && !!citizen && (!!o.me || Date.parse(o.race) - now < 90_000_000);
+  useEffect(() => { const t = setInterval(() => setNow(serverNow()), near ? 1000 : 60_000); return () => clearInterval(t); }, [near]);
   useEffect(() => { const t = setTimeout(() => { try { setHidden(sessionStorage.getItem(NUDGE_KEY)); } catch { /* storage off */ } }, 0); return () => clearTimeout(t); }, []);
 
   if (!o || !citizen || pathname.startsWith("/marathon")) return null;

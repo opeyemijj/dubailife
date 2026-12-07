@@ -54,9 +54,16 @@ const AdSprite = lazy(() => import('./AbuDhabiSprites').then((m) => ({ default: 
 
 /** The map's background animations (traffic, boats) pause while the map moves, and resume once it stops. */
 // On Low graphics (lib/quality saver) they stay still: the map then draws nothing while nobody touches it.
+// That covers every animated drawing on the map, buildings included (their own little animations), not only traffic.
 const setMapAnimations = (on: boolean) => {
-  const go = on && currentTier() !== 'saver';
-  document.querySelectorAll<SVGSVGElement>('svg.map-animated').forEach((s) => (go ? s.unpauseAnimations() : s.pauseAnimations()));
+  const still = currentTier() === 'saver';
+  const go = on && !still;
+  const svgs = still ? document.querySelectorAll<SVGSVGElement>('.map-still svg, svg.map-animated') : document.querySelectorAll<SVGSVGElement>('svg.map-animated');
+  svgs.forEach((s) => {
+    // Only drawings that animate (and only the outer one: an inner <svg> follows it).
+    if (s.ownerSVGElement || !s.querySelector('animate,animateMotion,animateTransform,set')) return;
+    if (go) s.unpauseAnimations(); else s.pauseAnimations();
+  });
 };
 import { 
   Pencil, RotateCw, ZoomIn, ZoomOut, Save, Copy, Trash2, X, Move, Plus, 
@@ -1002,7 +1009,22 @@ export function InteractiveMap({
   // Phones, and Low graphics everywhere: no sprite shadows or 3D layering. Low also stills every looping animation.
   const still = useTier() === 'saver';
   const lite = useSyncExternalStore(noSubscribe, isLowPower, () => false) || still;
-  useEffect(() => { setMapAnimations(!still); }, [still]);
+  useEffect(() => {
+    setMapAnimations(!still);
+    if (!still) return;
+    // Buildings come and go as the map moves (and some load late): each animated drawing added is stilled at once.
+    // This only runs when something is added, so a map nobody touches does no work at all.
+    const mo = new MutationObserver((list) => {
+      for (const m of list) for (const n of m.addedNodes) {
+        if (!(n instanceof Element)) continue;
+        const svgs = n instanceof SVGSVGElement ? [n] : n.querySelectorAll<SVGSVGElement>('svg');
+        svgs.forEach((sv) => { if (!sv.ownerSVGElement && sv.querySelector('animate,animateMotion,animateTransform,set')) sv.pauseAnimations(); });
+      }
+    });
+    const root = document.querySelector('.map-still');
+    if (root) mo.observe(root, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [still]);
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const canHover = useSyncExternalStore(noSubscribe, () => window.matchMedia('(hover: hover) and (pointer: fine)').matches, () => false);
   const visibleEntities = useMemo(() => {

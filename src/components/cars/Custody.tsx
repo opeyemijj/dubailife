@@ -21,7 +21,13 @@ export function Custody() {
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  // The clock only runs while there's an open case with time in a cell (the countdown); otherwise nothing ticks.
+  const jailed = !!s?.cases.some((c) => c.status === "open" && c.jailUntil);
+  useEffect(() => {
+    if (!jailed) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [jailed]);
 
   const held = s?.cases.find((c) => c.status === "open" && c.jailUntil && Date.parse(c.jailUntil) > now);
   // Only while you're held: is one of your cars in the impound?
