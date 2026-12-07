@@ -1292,6 +1292,17 @@ function CameraRig({
   const lastTurns = useRef(turns);
   const swing = useRef<{ from: number; to: number; t: number } | null>(null);
   const lastKey = useRef("");
+  // The room (or middle) the camera glides to: set when it changes, cleared once there or when you touch the view.
+  const targetKey = targetPos ? targetPos.join(",") : "";
+  const glide = useRef<string | null>(null);
+  useEffect(() => { glide.current = targetKey || null; }, [targetKey]);
+  useEffect(() => {
+    if (!controls) return;
+    const stop = () => { glide.current = null; };
+    const c = controls as unknown as { addEventListener: (e: string, f: () => void) => void; removeEventListener: (e: string, f: () => void) => void };
+    c.addEventListener("start", stop);
+    return () => c.removeEventListener("start", stop);
+  }, [controls]);
 
   // Re-aim and adjust camera whenever the view mode (above, inside, eye) or screen changes.
   useEffect(() => {
@@ -1465,8 +1476,10 @@ function CameraRig({
         controls.target.x += dx; controls.target.z += dz;
         camera.position.x += dx; camera.position.z += dz;
       }
-    } else if (targetPos) {
-      // Smooth gliding towards the active room (or the middle, from above)
+    } else if (targetPos && glide.current === targetKey) {
+      // Smooth gliding towards the active room (or the middle, from above), once each time it changes: then the
+      // view is yours to slide with two fingers (it used to be pulled back here every frame, so sliding did nothing).
+      if (Math.hypot(targetPos[0] - controls.target.x, targetPos[1] - controls.target.y, targetPos[2] - controls.target.z) < 0.02) glide.current = null;
       const lerpFactor = Math.min(1, dt * 5.0);
       const dx = (targetPos[0] - controls.target.x) * lerpFactor;
       const dy = (targetPos[1] - controls.target.y) * lerpFactor;
