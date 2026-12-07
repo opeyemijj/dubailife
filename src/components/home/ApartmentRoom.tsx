@@ -1254,6 +1254,9 @@ function LevelPartitions({ def, upView, activeRoomId, onSelectRoom, onFloorClick
 /** Swings the orbit camera a quarter turn whenever `turns` changes, and reports which walls face the camera. */
 // Pre-allocated scratch vectors to prevent GC pauses & memory thrashing inside useFrame
 const _scratchSph = new THREE.Spherical();
+/** The stick, shared with the camera: while it's held the camera doesn't turn (so the way you push stays the way you
+ *  go on screen), and turns back behind you a moment after you let go. */
+const stickState = { held: false, releasedAt: 0 };
 const _scratchHead = new THREE.Vector3();
 const _scratchShift = new THREE.Vector3();
 const _scratchSide = new THREE.Vector3();
@@ -1394,7 +1397,7 @@ function CameraRig({
 
     // Inside and Eyes face where you face: unless a finger is on the view, or let go of it a moment ago (looking
     // around), the camera turns round to look the way you're facing, and back to level.
-    const facing = !dragging.current && performance.now() - lookedAt.current > LOOK_BACK_MS;
+    const facing = !dragging.current && performance.now() - lookedAt.current > LOOK_BACK_MS && !stickState.held && performance.now() - stickState.releasedAt > 500;
     const faceForward = (level: number, rate: number) => {
       _scratchShift.copy(camera.position).sub(controls.target);
       const sph = _scratchSph.setFromVector3(_scratchShift);
@@ -1870,6 +1873,9 @@ function RoomScene({
   // Steering with the stick right now, and when the room was last told where I am.
   const steering = useRef(false);
   const stickVel = useRef({ x: 0, z: 0 });
+  /** Which way is "up" on the stick, fixed while it's held. */
+  const stickBasis = useRef<{ x: number; z: number } | null>(null);
+  useEffect(() => () => { stickState.held = false; }, []);
   const blockedFor = useRef(0);
   useEffect(() => () => dropBody(ME), []);
   const lastSteerReport = useRef(0);
@@ -2030,14 +2036,30 @@ function RoomScene({
       const l = Math.hypot(sx, sy);
       const normX = sx / l;
       const normY = sy / l;
-      const fwd = new THREE.Vector3();
-      camera.getWorldDirection(fwd);
-      fwd.y = 0; fwd.normalize();
+      // "Up" on the stick is the way the camera faced when you started pushing, kept until you let go, so pointing
+      // top right keeps you going top right (the camera turning after you used to turn "up" with it: round and round).
+      if (!stickBasis.current) {
+        const f = new THREE.Vector3();
+        camera.getWorldDirection(f);
+        f.y = 0;
+        if (f.lengthSq() < 1e-6) f.set(Math.sin(pose.yaw), 0, Math.cos(pose.yaw));
+        f.normalize();
+        stickBasis.current = { x: f.x, z: f.z };
+      }
+      stickState.held = true;
+      const fwd = new THREE.Vector3(stickBasis.current.x, 0, stickBasis.current.z);
       const right = new THREE.Vector3(-fwd.z, 0, fwd.x).normalize();
       // A brisk indoor walk (or a jog with Run on), scaled by how far the stick is pushed.
       const speed = (stickRun ? HOME_JOG : HOME_WALK) * mag;
       targetVx = (right.x * normX + fwd.x * normY) * speed;
       targetVz = (right.z * normX + fwd.z * normY) * speed;
+    }
+
+    else if (stickBasis.current) {
+      // Let go: the next push starts from wherever the camera faces then.
+      stickBasis.current = null;
+      stickState.held = false;
+      stickState.releasedAt = performance.now();
     }
 
     // Velocity smoothing: acceleration & smooth deceleration to stop
