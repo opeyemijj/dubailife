@@ -5,6 +5,7 @@
 // (GraphicsSetting), where Auto is also offered: it picks for this phone and turns down by itself if it struggles.
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ModalPortal } from "@/components/ui/modal-portal";
 import { useCitizen } from "@/lib/citizenStore";
 import { recommendedTier } from "@/lib/device";
@@ -43,17 +44,21 @@ function Options({ value, recommended, onPick, auto }: { value: QualitySetting; 
   );
 }
 
-/** Asked once, a moment after you log in, if you've never picked. */
+/** Asked once on each device, as soon as you're signed in: while signing up (before the 3D steps) or after logging
+ *  in, if you've never picked here. It goes before the other popups, so nobody thinks the game is just eating their
+ *  battery: they choose. */
 export function GraphicsChoice() {
-  const { citizen } = useCitizen();
+  const { citizen, session } = useCitizen();
+  const path = usePathname();
+  const who = citizen?.id ?? session?.userId;
   const [ask, setAsk] = useState(false);
   const [rec, setRec] = useState<Tier | null>(null);
   useEffect(() => {
-    if (!citizen?.id) return;
-    const t = setTimeout(() => { if (!hasChosenQuality()) { setRec(recommendedTier()); setAsk(true); } }, 2500);
+    if (!who || path?.startsWith("/admin")) return;
+    const t = setTimeout(() => { if (!hasChosenQuality()) { setRec(recommendedTier()); setAsk(true); } }, 1500);
     return () => clearTimeout(t);
-  }, [citizen?.id]);
-  const turn = usePopupTurn("graphics-choice", ask, POPUP.daily);
+  }, [who, path]);
+  const turn = usePopupTurn("graphics-choice", ask, POPUP.urgent);
   if (!turn || !ask) return null;
   const pick = (s: QualitySetting) => { gameAudio.playClickSound(); setQualitySetting(s); setAsk(false); };
   return (
@@ -63,9 +68,9 @@ export function GraphicsChoice() {
           <div className="text-center">
             <p className="text-4xl">📱</p>
             <h2 className="text-xl font-black text-slate-900">Choose your graphics</h2>
-            <p className="text-sm text-slate-500">You're on Low (battery saver) for now. Pick the one you want: higher looks sharper but uses more battery. Change it any time in Settings.</p>
+            <p className="text-sm text-slate-500">You&apos;re on Medium for now. Pick what suits your phone: High looks sharpest, Low saves the most battery. Change it any time in the top menu or Settings.</p>
           </div>
-          <Options value="saver" recommended={rec} onPick={pick} />
+          <Options value="balanced" recommended={rec} onPick={pick} />
           <button onClick={() => pick("auto")} className="w-full text-xs font-bold text-slate-400">Let the game decide (Auto)</button>
         </div>
       </div>
