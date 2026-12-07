@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { isBlockedError } from "@/lib/safety";
+import { pushFriendRequest } from "@/lib/friendPush";
 
 interface Mate { id: string; username: string; name: string; lastActive: string | null; friend: boolean }
 
@@ -19,6 +20,7 @@ export function Roommates({ me, onClose }: { me: string; onClose: () => void }) 
 
   const add = async (m: Mate) => {
     const { error } = await supabase().from("friendships").insert({ user_id: me, friend_id: m.id });
+    if (!error) pushFriendRequest(m.id);
     if (!error || /duplicate/.test(error.message)) setAsked(new Set([...asked, m.id]));
     else if (isBlockedError(error)) window.dispatchEvent(new CustomEvent("dubai:toast", { detail: "You can't add them." }));
   };

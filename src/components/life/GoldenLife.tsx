@@ -6,6 +6,7 @@ import { ProfileLink } from "@/components/social/ProfileLink";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
+import { pushFriendRequest } from "@/lib/friendPush";
 
 interface Hall { count: number; residents: Array<{ username: string; name: string }> }
 interface Newcomer { id: string; username: string; name: string; visa: string }
@@ -21,6 +22,7 @@ export function GoldenLife({ me }: { me: string }) {
 
   const befriend = async (n: Newcomer) => {
     const { error } = await supabase().from("friendships").insert({ user_id: me, friend_id: n.id });
+    if (!error) pushFriendRequest(n.id);
     if (!error || /duplicate/.test(error.message)) setAsked(new Set([...asked, n.id]));
   };
 

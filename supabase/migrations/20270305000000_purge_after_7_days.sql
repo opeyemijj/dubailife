@@ -41,7 +41,6 @@ begin
   -- Finished game runs (only today's and this week's count for limits and weekly quests).
   delete from level_runs where ended_at is not null and ended_at < now() - keep;
   delete from cafe_shifts where ended_at is not null and ended_at < now() - keep;
-  delete from crash_runs where ended_at is not null and ended_at < now() - keep;
   delete from landmark_runs where ended_at is not null and ended_at < now() - keep;
   -- As before.
   delete from ad_campaigns where status in ('cancelled', 'rejected') and created_at < now() - interval '90 days'

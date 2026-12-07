@@ -6,7 +6,6 @@
 
 import { ProfileCity } from "@/components/engagement/ProfileCity";
 import { HomeLike } from "@/components/engagement/HomeLike";
-import { CrashButton } from "@/components/engagement/Crash";
 import { tagStyle, usePlayerStyles } from "@/lib/gems";
 import { cosmeticName, frameColour } from "@/lib/seasons";
 import { use, useCallback, useEffect, useState } from "react";
@@ -116,8 +115,6 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
             <button onClick={() => void toggleFollow()} disabled={busy} className={`h-11 rounded-2xl font-black text-sm disabled:opacity-60 ${p.iFollow ? "bg-white/10" : "bg-white text-slate-950"}`}>{p.iFollow ? "Following" : "Follow"}</button>
           </div>
         )}
-        {/* Party crash (M-7): friends only, once a day; a shield blocks it. */}
-        {!p.isMe && p.friend === "friends" && <CrashButton id={p.id} username={p.username} />}
         {!p.isMe && <HomeLike id={p.id} />}
         <div className="grid grid-cols-4 gap-1 pt-1 text-center">
           {([["Friends", p.friends], ["Followers", p.followers], ["Following", p.following], ["Wins", p.wins]] as const).map(([k, v]) => (

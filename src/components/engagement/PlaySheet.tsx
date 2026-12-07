@@ -27,7 +27,6 @@ export const PLAY_GAMES: PlayGame[] = [
   { id: "souk", icon: "🕌", name: "The Souk", hook: "Walk the market, haggle with the merchants, buy from players' stalls, find hidden lamps.", pays: "Bargains + AED lamps", href: "/souk", tone: "from-yellow-500 to-amber-700", quest: "souk" },
   { id: "sky", icon: "🎆", name: NY.name, hook: "Tap the fireworks over the skyline and fill the city's Sky Meter together.", pays: "Up to AED 150k a show", href: "/newyear", tone: "from-violet-600 to-pink-600",
     when: () => { const now = Date.now(); return now < Date.parse(NY.opens) ? `Opens ${new Date(NY.opens).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · practise now` : now < Date.parse(NY.closes) ? "Live now" : null; } },
-  { id: "sneak", icon: "🥷", name: "Sneak In", hook: "Crash a friend's party: get past their guards' flashlights without being spotted.", pays: "2% of their cash", href: "/profile", tone: "from-slate-700 to-rose-700", quest: "sneak" },
   { id: "arcade", icon: "🎮", name: "Arcade", hook: "Quick games on your phone: racing, puzzles and more.", pays: "AED + skills", phone: "games", tone: "from-emerald-500 to-teal-700", quest: "games" },
 ];
 const LIVE_GAMES = PLAY_GAMES.filter((g) => !g.when || g.when() !== null);
@@ -87,7 +86,6 @@ export function PlayCards() {
                 <p className="font-black text-lg leading-tight">{g.name}</p>
                 <p className="text-xs text-white/85 mt-0.5">{g.hook}</p>
                 <p className="text-[11px] font-black mt-1.5 text-white/95">💰 {g.pays}{when ? ` · ${when}` : ""}</p>
-                {g.id === "sneak" && <p className="text-[11px] text-white/75 mt-0.5">Open a friend&apos;s profile and tap “Crash their party”.</p>}
                 {q && info && <p className="mt-2 inline-block rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-black">📋 This week: {info.label} · {q.count}/{q.target}{q.done ? " ✓ collect in Quests" : ""}</p>}
               </div>
             </div>

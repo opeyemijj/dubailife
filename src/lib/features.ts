@@ -34,7 +34,6 @@ export const FEATURES: Feature[] = [
   { id: "dune", name: "Dune Bash", icon: "🏜️", home: "play", section: "3D games", go: "/dune", keywords: ["desert", "dune", "drive", "safari", "hill climb", "buggy", "4x4", "levels"], blurb: "Drive the desert" },
   { id: "souk", name: "The Souk", icon: "🕌", home: "play", section: "3D games", go: "/souk", keywords: ["market", "haggle", "sell", "buy", "trade", "merchant", "lamps"], blurb: "Haggle and trade" },
   { id: "sky", name: "New Year Sky Show", icon: "🎆", home: "play", section: "3D games", go: "/newyear", keywords: ["fireworks", "new year", "countdown"], blurb: "Fireworks over the city" },
-  { id: "sneak", name: "Sneak In", icon: "🥷", home: "play", section: "3D games", go: "/profile", keywords: ["crash", "party", "guards", "steal"], blurb: "Crash a friend's party" },
   { id: "arcade", name: "Arcade", icon: "🕹️", home: "play", section: "3D games", go: "/play#arcade", keywords: ["pool", "tetris", "puzzle", "mini games"], blurb: "Quick games" },
   // ---- Play: racing and sport
   { id: "car-race", name: "Car race", icon: "🏁", home: "play", section: "Racing & sport", go: "/autodrome", keywords: ["autodrome", "drive", "track"] },

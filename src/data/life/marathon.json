@@ -57,7 +57,7 @@
       "icon": "🏁"
     }
   ],
-  "pushMinutes": 15,
+  "pushMinutes": 30,
   "pace": {
     "walk": 3,
     "jog": 5.5,

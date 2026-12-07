@@ -18,6 +18,7 @@ import { POPUP, usePopupTurn } from "@/lib/popups";
 import { gameAudio } from "@/utils/gameAudio";
 import { ModalPortal } from "@/components/ui/modal-portal";
 import { checkRewardsNow } from "@/components/social/RewardCelebration";
+import { pushFriendAccepted, pushFriendRequest } from "@/lib/friendPush";
 import { tagStyle, usePlayerStyles } from "@/lib/gems";
 import { cosmeticName, frameColour } from "@/lib/seasons";
 
@@ -40,7 +41,10 @@ async function loadTop(tab: TopTab): Promise<TopRow[]> {
 /** Send a friend request, or accept theirs. Returns the status now. */
 export async function addFriend(id: string): Promise<FriendStatus> {
   const { data, error } = await supabase().rpc("add_friend", { p_user: id });
-  return error ? null : ((data as FriendStatus) ?? null);
+  if (error) return null;
+  const st = (data as FriendStatus) ?? null;
+  if (st === "requested") pushFriendRequest(id); else if (st === "friends") pushFriendAccepted(id);
+  return st;
 }
 
 /** " · last week", " · 3 weeks ago", or nothing for this week. */

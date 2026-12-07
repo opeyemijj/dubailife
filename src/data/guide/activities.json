@@ -652,18 +652,6 @@
       "core": true
     },
     {
-      "id": "game-sneak-in",
-      "cat": "Games",
-      "icon": "🥷",
-      "title": "Sneak into a friend’s party",
-      "where": "A friend’s profile → Crash their party",
-      "why": "Get past their guards’ flashlights to the party. Each shield they have is another guard.",
-      "done": "seen",
-      "go": "Your friends",
-      "href": "/profile",
-      "points": "2% of their cash"
-    },
-    {
       "id": "game-sky-show",
       "cat": "Games",
       "icon": "🎆",

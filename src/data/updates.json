@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-07-notifications",
+      "date": "2026-12-07",
+      "title": "🔔 Never miss a friend or the Marathon",
+      "body": "You now get a notification whenever someone sends you a friend request, and 30 minutes before every Friday Marathon so there's time to sign up and get to the start line.",
+      "url": "/marathon"
+    },
+    {
       "id": "2026-12-07-inside-view",
       "date": "2026-12-07",
       "title": "👀 A real inside view of your home",

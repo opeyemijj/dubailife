@@ -1,7 +1,7 @@
 "use client";
 
-// Engagement Phase 3: the sticker album, help requests, party crashes and the karak café (merge-2). The server
-// (supabase/migrations/*_album_cafe_crash.sql) owns energy, packs, stickers, orders, stars, rewards and crashes; the café
+// Engagement Phase 3: the sticker album, help requests and the karak café (merge-2). The server
+// (supabase/migrations/*_album_cafe_crash.sql) owns energy, packs, stickers, orders, stars and rewards; the café
 // board itself (which items sit where) is the player's own and is saved as-is.
 
 import { supabase } from "@/lib/supabase/client";
@@ -14,7 +14,6 @@ export { STORY };
 export const ALBUM = ENG.album;
 export const CAFE = ENG.cafe;
 export const HELP = ENG.help;
-export const CRASH = ENG.crash;
 export const ENERGY = ENG.energy;
 
 const ERRORS: Record<string, string> = {
@@ -30,8 +29,6 @@ const ERRORS: Record<string, string> = {
   no_spare: "You need a spare (2 or more) to send one.",
   gold_locked: "Gold stickers can only be sent on gold trade weekends.",
   send_limit: "That's all the stickers you can send today.",
-  crashed_today: "You already crashed their party today.",
-  target_tired: "They've been crashed enough today. Try tomorrow.",
   own_request: "That's your own request.",
   already_helped: "You already helped with this one.",
   request_full: "They already got all the help they need.",
@@ -64,13 +61,6 @@ export const seenStickers = () => supabase().rpc("seen_stickers");
 export const askForEnergy = () => call<number>("ask_for_energy");
 export const helpInfo = (id: number) => call<{ id: number; username: string; mine: boolean; helped: boolean; full: boolean; energy: number }>("help_request_info", { p_id: id });
 export const giveHelp = async (id: number) => { const r = await call<{ gems: number; energy: number }>("give_help", { p_id: id }); if (!r.error) emitGems(); return r; };
-
-// ---------------------------------------------------------------- crashes
-
-export interface MyCrashes { shields: number; shieldCap: number; new: Array<{ id: number; from: string; fromId: string; amount: number; shielded: boolean; at: string }>; crashedToday: string[] }
-export const loadCrashes = () => call<MyCrashes>("my_crashes");
-export const seenCrashes = () => supabase().rpc("seen_crashes");
-export const crashPlayer = async (id: string) => { const r = await call<{ shielded: boolean; amount: number; target: string }>("crash_player", { p_target: id }); if (!r.error) refreshCitizen(); return r; };
 
 // ---------------------------------------------------------------- café
 

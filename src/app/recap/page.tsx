@@ -26,7 +26,7 @@ function RecapPage() {
   const lines: Array<[string, number, string]> = r ? [
     ["✨", r.xp, "season XP"], ["🔥", r.logins, "days logged in"], ["✅", r.quests, "weekly quests"], ["☕", r.cafe, "café orders"],
     ["🎉", r.parties, "parties thrown"], ["✈️", r.flights, "flights"], ["🎮", r.games, "games played"], ["🤝", r.friends, "new friends"],
-    ["🎁", r.gifts, "gifts sent"], ["🥧", r.crashes, "parties crashed"], ["📒", r.stickers, "stickers collected"],
+    ["🎁", r.gifts, "gifts sent"], ["📒", r.stickers, "stickers collected"],
   ] : [];
   const shown = lines.filter(([, n]) => n > 0);
   return (
