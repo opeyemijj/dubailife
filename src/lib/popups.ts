@@ -6,9 +6,13 @@
 // player has opened (a menu, a sheet, the wardrobe, the phone, a game, a journey: they say so with useScreenBusy),
 // and no dialog on screen. Nothing is dropped: a popup that's waiting just waits its turn.
 // At least 5 minutes between two popups (the owner's rule: never one after the other): from the last one closing,
-// remembered across reloads, so the next waits (or comes at a later visit). Only the age check (system) skips it.
+// remembered across reloads, so the next waits (or comes at a later visit). It never applies to: the age check
+// (system); a new player (signing up, or in their first 2 days), whose onboarding (move-in guide, decorating,
+// notifications, Top players, the first tour…) comes in its order, one after the other, as it always has; and the
+// first-visit walkthroughs (tour:…), which explain the screen the player has just opened.
 
 import { useEffect, useId, useSyncExternalStore } from "react";
+import { getCitizenState, isNewCitizen } from "@/lib/citizenStore";
 
 /** Which goes first (lower first). */
 export const POPUP = {
@@ -77,13 +81,20 @@ function pump() {
   let next: Ask | null = null;
   for (const a of queue.values()) if (!next || a.priority < next.priority || (a.priority === next.priority && a.at < next.at)) next = a;
   if (!next) return;
-  // Too soon after the last popup: wait until 5 minutes have passed.
-  const wait = next.priority === POPUP.system ? 0 : lastPopup() + POPUP_GAP_MS - now;
+  // Too soon after the last popup: wait until 5 minutes have passed (not for onboarding, see the top).
+  const wait = gapFree(next) ? 0 : lastPopup() + POPUP_GAP_MS - now;
   if (wait > 0) { schedule(Math.min(wait + 50, 60_000)); return; }
   queue.delete(next.id);
   current = next.id;
   markPopup();
   notify();
+}
+
+/** Onboarding and guidance that show straight away, in order, with no 5-minute gap. */
+function gapFree(a: Ask): boolean {
+  if (a.priority === POPUP.system || a.id.startsWith("tour:")) return true;
+  const c = getCitizenState().citizen;
+  return !c || isNewCitizen(c);
 }
 
 function request(id: string, priority: number) {

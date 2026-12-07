@@ -13,7 +13,7 @@ import { promptInstall, useInstallState } from "@/lib/install";
 import { bonusAmounts, enablePush, pushStatus, unblockSteps, type PushStatus } from "@/lib/push/engage";
 import { gameAudio } from "@/utils/gameAudio";
 import { useCitizen } from "@/lib/citizenStore";
-import { POPUP, notePopupShown, usePopupTurn } from "@/lib/popups";
+import { POPUP, usePopupTurn } from "@/lib/popups";
 
 const LATER = "app-setup-later";
 type Guide = keyof typeof SETUP.install;
@@ -62,10 +62,9 @@ export function AppSetup({ userId, onClose, afterSignup }: { userId: string; onC
   const install = useInstallState();
   const [bonus, setBonus] = useState({ install: 0, push: 0 });
   useEffect(() => { void bonusAmounts().then(setBonus); }, []);
-  // The last step of sign-up: counts as a popup (the next waits 5 minutes), and the map won't ask again for a while.
+  // The last step of sign-up: the map won't ask again for a while. (No 5-minute gap: onboarding carries on in order.)
   useEffect(() => {
     if (!afterSignup) return;
-    notePopupShown();
     try { localStorage.setItem(ASKED(userId), String(Date.now())); } catch { /* storage blocked */ }
   }, [afterSignup, userId]);
   const [guide, setGuide] = useState<Guide>("other");
