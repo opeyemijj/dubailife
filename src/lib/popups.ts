@@ -4,15 +4,10 @@
 // the door, a game invite…) asks for a turn here instead of checking the screen for itself; the most important one
 // waiting goes first (then whoever asked first), and only when the screen is clear: no other popup, nothing the
 // player has opened (a menu, a sheet, the wardrobe, the phone, a game, a journey: they say so with useScreenBusy),
-// and no dialog on screen. Nothing is dropped: a popup that's waiting just waits its turn.
-// At least 5 minutes between two popups (the owner's rule: never one after the other): from the last one closing,
-// remembered across reloads, so the next waits (or comes at a later visit). It never applies to: the age check
-// (system); a new player (signing up, or in their first 2 days), whose onboarding (move-in guide, decorating,
-// notifications, Top players, the first tour…) comes in its order, one after the other, as it always has; and the
-// first-visit walkthroughs (tour:…), which explain the screen the player has just opened.
+// and no dialog on screen. Nothing is dropped: a popup that's waiting just waits its turn. Between one closing and
+// the next a short pause, so they don't land on top of each other's closing.
 
 import { useEffect, useId, useSyncExternalStore } from "react";
-import { getCitizenState, isNewCitizen } from "@/lib/citizenStore";
 
 /** Which goes first (lower first). */
 export const POPUP = {
@@ -38,19 +33,7 @@ let gapUntil = 0;
 let retry: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
-/** The least time between two popups (from one closing to the next showing). */
-export const POPUP_GAP_MS = 5 * 60_000;
-const LAST = "dl_popup_last";
-/** When the last popup was on screen (shown or closed), across reloads. */
-function lastPopup(): number {
-  try { return Number(localStorage.getItem(LAST) ?? 0) || 0; } catch { return 0; }
-}
-function markPopup() {
-  try { localStorage.setItem(LAST, String(Date.now())); } catch { /* storage blocked */ }
-}
-/** A screen that asks something without coming through here (the install step at the end of sign-up) still counts:
-    the next popup waits 5 minutes from now. */
-export const notePopupShown = markPopup;
+const GAP_MS = 600;
 
 /** A dialog on screen that hasn't come through here (marked role="dialog" or aria-modal, and actually showing). */
 function dialogShowing(): boolean {
@@ -81,20 +64,9 @@ function pump() {
   let next: Ask | null = null;
   for (const a of queue.values()) if (!next || a.priority < next.priority || (a.priority === next.priority && a.at < next.at)) next = a;
   if (!next) return;
-  // Too soon after the last popup: wait until 5 minutes have passed (not for onboarding, see the top).
-  const wait = gapFree(next) ? 0 : lastPopup() + POPUP_GAP_MS - now;
-  if (wait > 0) { schedule(Math.min(wait + 50, 60_000)); return; }
   queue.delete(next.id);
   current = next.id;
-  markPopup();
   notify();
-}
-
-/** Onboarding and guidance that show straight away, in order, with no 5-minute gap. */
-function gapFree(a: Ask): boolean {
-  if (a.priority === POPUP.system || a.id.startsWith("tour:")) return true;
-  const c = getCitizenState().citizen;
-  return !c || isNewCitizen(c);
 }
 
 function request(id: string, priority: number) {
@@ -107,8 +79,7 @@ function release(id: string) {
   queue.delete(id);
   if (current === id) {
     current = null;
-    gapUntil = Date.now() + 600;
-    markPopup();
+    gapUntil = Date.now() + GAP_MS;
     notify();
   }
   schedule();
