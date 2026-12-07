@@ -495,7 +495,8 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
         </div>
       </div>
       {/* Post-Registration App & Push Notification Setup Modal */}
-      {movedInto && (
+      {/* The walk ends on a white fade; it has to close for the app step (which sits below it) to be seen. */}
+      {movedInto && !setup && (
         <MoveInWalk
           look={look}
           homeId={movedInto.id}
@@ -507,7 +508,12 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
           }}
         />
       )}
-      {setup && userId && <AppSetup userId={userId} afterSignup onClose={goIn} />}
+      {setup && userId && (
+        <>
+          <div className="fixed inset-0 z-[190] bg-stone-200" />
+          <AppSetup userId={userId} afterSignup onClose={goIn} />
+        </>
+      )}
     </div>
   );
 }
