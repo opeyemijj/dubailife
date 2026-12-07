@@ -14,6 +14,7 @@ import { supabase } from "@/lib/supabase/client";
 import { useCitizen } from "@/lib/citizenStore";
 import { presetFor } from "@/components/avatar/roster";
 import { AWAY_EVENT, isIdle } from "@/lib/idle";
+import { currentTier } from "@/lib/quality";
 
 const PULSE_CHANNEL = "dubai-city-pulse";
 const PING_MS = 60_000;
@@ -121,12 +122,17 @@ function ping(force = false) {
     // On my own screen straight away, and on everyone else's (one message, only when I arrive).
     addMember(me);
     if (channel && subscribed) channel.send({ type: "broadcast", event: "online", payload: me }).catch(() => {});
-    void snapshot();
+    void snapshot(true);
   });
 }
 let snapping = false;
-async function snapshot() {
+let lastSnap = 0;
+async function snapshot(force = false) {
   if (snapping || isIdle() || (typeof document !== "undefined" && document.visibilityState === "hidden")) return;
+  // Low graphics (lib/quality saver) is battery first: who's online is refreshed every 90 seconds, not 30, so the
+  // phone's radio wakes up less. (Arriving, and coming back to the app, still refresh at once.)
+  if (!force && currentTier() === "saver" && Date.now() - lastSnap < 89_000) return;
+  lastSnap = Date.now();
   snapping = true;
   const { data } = await supabase().rpc("online_snapshot");
   snapping = false;
@@ -158,12 +164,12 @@ function connect() {
     });
   // Coming back from being away counts as arriving again.
   window.addEventListener(AWAY_EVENT, (e) => { if (!(e as CustomEvent<boolean>).detail) { announced = false; lastPing = 0; ping(true); } });
-  void snapshot();
+  void snapshot(true);
   // For the life of the app: a snapshot every 45 seconds, and a ping check every 10 (it pings once a minute).
   setInterval(() => void snapshot(), SNAPSHOT_MS);
   setInterval(() => ping(), 10_000);
   // Back to the app: fresh numbers straight away.
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { ping(true); void snapshot(); } });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { ping(true); void snapshot(true); } });
 }
 
 function subscribe(listener: () => void) {

@@ -9,6 +9,7 @@ import type { Venue } from "@/lib/city/types";
 import type { Peer } from "@/lib/room";
 import type { AvatarAnimation } from "@/components/avatar/CitizenAvatar";
 import { localsAt, rand, type Local } from "@/lib/locals";
+import { TIERS, useTier } from "@/lib/quality";
 import { approachPoint, seatsAt, toRoom, type Plan } from "./layouts";
 
 const BEAT_MS = 30_000;
@@ -59,7 +60,12 @@ export function useLocalsInRoom(placeId: string, venue: Venue, plan: Plan, other
   }, []);
 
   const spots = useMemo(() => spotsFor(venue, plan), [venue, plan]);
-  const locals = useMemo(() => (now ? localsAt(placeId, venue.id, now) : []), [placeId, venue.id, now]);
+  // Fewer on lower graphics (each one is an animated body): all of them on High, about half on Low.
+  const detail = TIERS[useTier()].detail;
+  const locals = useMemo(() => {
+    const all = now ? localsAt(placeId, venue.id, now) : [];
+    return detail >= 1 ? all : all.slice(0, Math.max(1, Math.ceil(all.length * detail)));
+  }, [placeId, venue.id, now, detail]);
   const beats = locals.map((l) => Math.floor((now + rand(l.id) * BEAT_MS) / BEAT_MS)).join(",");
   const othersKey = others.map((o) => `${o.x.toFixed(1)},${o.z.toFixed(1)}`).join(";");
 

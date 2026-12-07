@@ -95,7 +95,7 @@ export function canvasQuality() {
   const tier = currentTier(), t = TIERS[tier];
   const maxDpr = Math.min(t.maxDpr, low ? 1.35 : 1.5);
   return {
-    dpr: [1, maxDpr] as [number, number],
+    dpr: [Math.min(1, maxDpr), maxDpr] as [number, number],
     shadows: t.shadows && !low,
     shadowMapSize: [t.shadowMap, t.shadowMap] as [number, number],
     antialias: t.antialias,

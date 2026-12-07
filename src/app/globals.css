@@ -156,6 +156,14 @@ html, body { overscroll-behavior: none; }
   animation: none !important;
 }
 
+/* Low graphics (lib/quality saver): nothing on the map loops (traffic, boats, bouncing pins, glows); the map is
+   only redrawn when it moves. Loading spinners still spin. */
+.map-still *:not(.animate-spin),
+.map-still *:not(.animate-spin)::before,
+.map-still *:not(.animate-spin)::after {
+  animation: none !important;
+}
+
 /* Mirrored building bodies (components/map/mirror.tsx): flip lettering back so signs still read. */
 .svg-mirror text {
   transform-box: fill-box;

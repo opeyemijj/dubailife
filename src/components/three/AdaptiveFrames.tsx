@@ -11,6 +11,7 @@ import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { TIERS, stepDown, useTier } from "@/lib/quality";
 import { canvasQuality } from "@/lib/device";
+import { LiteScene } from "./LiteScene";
 
 /** Frames a second in another window. */
 const AWAY = 8;
@@ -88,5 +89,6 @@ export function AdaptiveFrames({ idle = 30 }: { idle?: number }) {
     }, 1000);
     return () => { cancelAnimationFrame(raf); clearInterval(watch); };
   }, [invalidate, idle, tier]);
-  return null;
+  // Low graphics: matte surfaces, two lamps, no sparkles.
+  return <LiteScene />;
 }

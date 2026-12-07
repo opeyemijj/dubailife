@@ -5,7 +5,9 @@
 //              computer, smooth edges, 60 frames a second when you move.
 //   Balanced – nearly the same look for about a third less work: 1.15× pixels, softer shadows, no edge smoothing,
 //              fewer frames while you're just looking.
-//   Saver    – battery first: 1× pixels, no shadows, 30 frames a second when you move, 12 when you look, fewer extras.
+//   Saver    – battery first: 0.75× pixels, no shadows, matte surfaces, two lamps, no sparkles (three/LiteScene),
+//              30 frames a second when you move, 8 when you look, fewer people around, a still map and fewer
+//              online checks.
 // Everyone starts on Saver (Low) until they pick a level (asked once after login: GraphicsChoice, or in Settings).
 // Auto is one of the choices: it starts from how strong the phone is
 // (lib/device deviceScore) and the battery (when the browser says: low and not charging → Saver), and steps down by
@@ -32,7 +34,7 @@ export interface TierSpec {
 export const TIERS: Record<Tier, TierSpec> = {
   high: { maxDpr: 1.5, shadows: true, shadowMap: 1024, antialias: true, activeFps: 60, idleFps: 30, detail: 1 },
   balanced: { maxDpr: 1.15, shadows: true, shadowMap: 512, antialias: false, activeFps: 60, idleFps: 24, detail: 0.7 },
-  saver: { maxDpr: 1, shadows: false, shadowMap: 512, antialias: false, activeFps: 30, idleFps: 12, detail: 0.4 },
+  saver: { maxDpr: 0.75, shadows: false, shadowMap: 512, antialias: false, activeFps: 30, idleFps: 8, detail: 0.5 },
 };
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };

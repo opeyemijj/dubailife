@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { PALM_SKEW } from '@/lib/city/palm';
+import { currentTier } from '@/lib/quality';
 import { BikeCircuitSprite, CamelTrackSprite, CarCircuitSprite, MeydanSprite } from './RacingSprites';
 import { MallBlock, type MallBlockProps } from './MallBlock';
 import { MuseumOfFutureIcon, type MuseumOfFutureProps } from './MuseumOfFuture';
@@ -3853,8 +3854,8 @@ export const IsometricBillboard: React.FC<IsometricBillboardProps> = ({
     const cycleTime = 4500 + (idHash % 5) * 500;
 
     const interval = setInterval(() => {
-      // Nobody's looking (another tab): skip the redraw.
-      if (document.hidden) return;
+      // Nobody's looking (another tab), or Low graphics (a still map): skip the redraw.
+      if (document.hidden || currentTier() === 'saver') return;
       setIsFading(true);
       setTimeout(() => {
         setSlideIndex((prev) => (prev + 1) % slides.length);

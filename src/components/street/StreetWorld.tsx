@@ -27,6 +27,7 @@ import { canvasQuality } from "@/lib/device";
 import type { Peer } from "@/lib/room";
 import { PerfProbe } from "@/components/perf/PerfProbe";
 import { AdaptiveFrames } from "@/components/three/AdaptiveFrames";
+import { TIERS, useTier } from "@/lib/quality";
 
 export interface StreetDoor { id: string; name: string; icon: string; metres: number; href: string; x: number; z: number; mine?: boolean; /** A local shop (karak, baqala…): opens its counter instead of a page. */ shop?: string; color?: string;
   /** Not a building: your own car or pool out front (drawn by your villa's plot). */ prop?: "car" | "pool" }
@@ -343,11 +344,13 @@ function BusStops({ from, to, night }: { from: number; to: number; night: boolea
 
 /** Locals out walking on the pavements, up and down the street. Always tagged "Local" (they aren't players). */
 function Locals({ from, to }: { from: number; to: number }) {
-  const people = useMemo(() => Array.from({ length: 8 }, (_, i) => ({
+  // Fewer on lower graphics (each one is an animated body): 8, 6 on Medium, 4 on Low.
+  const n = Math.round(8 * TIERS[useTier()].detail);
+  const people = useMemo(() => Array.from({ length: n }, (_, i) => ({
     x: (i % 2 ? -1 : 1) * (11.3 + (i % 3) * 0.6), z0: from - 15 - ((i * 47) % Math.max(40, from - to - 30)),
     span: 24 + (i % 4) * 8, speed: 1.1 + (i % 3) * 0.25, phase: i * 1.7,
     look: { gender: i % 3 === 0 ? "woman" : "man" } as AvatarLookProps,
-  })), [from, to]);
+  })), [from, to, n]);
   return <group>{people.map((p, i) => <LocalWalker key={i} {...p} />)}</group>;
 }
 function LocalWalker({ x, z0, span, speed, phase, look }: { x: number; z0: number; span: number; speed: number; phase: number; look: AvatarLookProps }) {

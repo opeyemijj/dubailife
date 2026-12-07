@@ -23,6 +23,7 @@ import { GAME_CITY } from '@/lib/city/gameCity';
 import { MapSideBar, type MapFilter } from './MapSideBar';
 import { CELL, blockCells, mosaicBlocks, type SectionKey } from '@/lib/city/floorMosaic';
 import { isLowPower } from '@/lib/device';
+import { currentTier, useTier } from '@/lib/quality';
 import { MapLoadProgress } from './MapLoadProgress';
 
 const noSubscribe = () => () => {};
@@ -52,8 +53,10 @@ const DqSprite = lazy(() => import('./DohaSprites').then((m) => ({ default: ({ t
 const AdSprite = lazy(() => import('./AbuDhabiSprites').then((m) => ({ default: ({ type, loc }: { type: string; loc: any }) => m.abuDhabiSprite(type, loc) })));
 
 /** The map's background animations (traffic, boats) pause while the map moves, and resume once it stops. */
+// On Low graphics (lib/quality saver) they stay still: the map then draws nothing while nobody touches it.
 const setMapAnimations = (on: boolean) => {
-  document.querySelectorAll<SVGSVGElement>('svg.map-animated').forEach((s) => (on ? s.unpauseAnimations() : s.pauseAnimations()));
+  const go = on && currentTier() !== 'saver';
+  document.querySelectorAll<SVGSVGElement>('svg.map-animated').forEach((s) => (go ? s.unpauseAnimations() : s.pauseAnimations()));
 };
 import { 
   Pencil, RotateCw, ZoomIn, ZoomOut, Save, Copy, Trash2, X, Move, Plus, 
@@ -996,7 +999,10 @@ export function InteractiveMap({
 
   // Buildings within (or near) the visible area; everything while editing the map.
   // Read on the client only (the server can't know the device), without a mismatch on hydration.
-  const lite = useSyncExternalStore(noSubscribe, isLowPower, () => false);
+  // Phones, and Low graphics everywhere: no sprite shadows or 3D layering. Low also stills every looping animation.
+  const still = useTier() === 'saver';
+  const lite = useSyncExternalStore(noSubscribe, isLowPower, () => false) || still;
+  useEffect(() => { setMapAnimations(!still); }, [still]);
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const canHover = useSyncExternalStore(noSubscribe, () => window.matchMedia('(hover: hover) and (pointer: fine)').matches, () => false);
   const visibleEntities = useMemo(() => {
@@ -1022,7 +1028,7 @@ export function InteractiveMap({
     <div
       ref={mapRootRef}
       onContextMenu={(e) => { e.preventDefault(); if (!isSuperAdmin) setContextMenu(null); }}
-      className={`absolute inset-0 w-screen h-[100dvh] z-0 bg-[#d6bc8a] overflow-hidden touch-none select-none overscroll-none ${lite ? 'map-lite' : ''}`}
+      className={`absolute inset-0 w-screen h-[100dvh] z-0 bg-[#d6bc8a] overflow-hidden touch-none select-none overscroll-none ${lite ? 'map-lite' : ''} ${still ? 'map-still' : ''}`}
     >
       
       <MapLoadProgress rootRef={mapRootRef} drawing={shownEntities !== visibleEntities} />

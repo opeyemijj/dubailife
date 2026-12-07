@@ -23,7 +23,7 @@ export const useQuality = () => useContext(QualityContext);
 function StageEffects({ tier, maxDpr }: { tier: QualityTier; maxDpr: number }) {
   useStageTicker();
   const setDpr = useThree((s) => s.setDpr);
-  const dpr = tier === 2 ? Math.min(maxDpr, window.devicePixelRatio || 1) : tier === 1 ? Math.min(1.15, maxDpr) : 1;
+  const dpr = tier === 2 ? Math.min(maxDpr, window.devicePixelRatio || 1) : tier === 1 ? Math.min(1.15, maxDpr) : Math.min(1, maxDpr);
   useEffect(() => { setDpr(dpr); }, [setDpr, dpr]);
   return null;
 }
@@ -41,7 +41,8 @@ export function GameStage({ children, camera, background = "#0b1020", paused = f
   const quality = useMemo(() => canvasQuality(), []);
   const visible = useDocumentVisible();
   // Start one step down on low-power phones; the monitor moves it from there.
-  const [tier, setTier] = useState<QualityTier>(quality.shadows ? 2 : 1);
+  // Low graphics (lib/quality saver): the lowest step, and it stays there.
+  const [tier, setTier] = useState<QualityTier>(quality.eco ? 0 : quality.shadows ? 2 : 1);
   useEffect(() => { stageFx.quality = tier; }, [tier]);
   if (typeof window !== "undefined" && !isWebGLAvailable()) {
     return <div className="absolute inset-0 flex items-center justify-center text-white/80 text-sm p-6 text-center">This game needs 3D graphics, which this browser has turned off.</div>;
@@ -63,7 +64,7 @@ export function GameStage({ children, camera, background = "#0b1020", paused = f
         bounds={(refresh) => (refresh > 90 ? [50, 80] : [45, 58])}
         flipflops={3}
         onDecline={() => setTier((t) => (t > 0 ? ((t - 1) as QualityTier) : t))}
-        onIncline={() => setTier((t) => (t < 2 && quality.shadows ? ((t + 1) as QualityTier) : t))}
+        onIncline={() => setTier((t) => (t < 2 && quality.shadows && !quality.eco ? ((t + 1) as QualityTier) : t))}
         onFallback={() => setTier(0)}
       >
         <StageEffects tier={tier} maxDpr={quality.dpr[1]} />
