@@ -4,8 +4,9 @@
 // the door, a game invite…) asks for a turn here instead of checking the screen for itself; the most important one
 // waiting goes first (then whoever asked first), and only when the screen is clear: no other popup, nothing the
 // player has opened (a menu, a sheet, the wardrobe, the phone, a game, a journey: they say so with useScreenBusy),
-// and no dialog on screen. Nothing is dropped: a popup that's waiting just waits its turn. Between one closing and
-// the next a short pause, so they don't land on top of each other's closing.
+// and no dialog on screen. Nothing is dropped: a popup that's waiting just waits its turn.
+// At least 5 minutes between two popups (the owner's rule: never one after the other): from the last one closing,
+// remembered across reloads, so the next waits (or comes at a later visit). Only the age check (system) skips it.
 
 import { useEffect, useId, useSyncExternalStore } from "react";
 
@@ -33,7 +34,19 @@ let gapUntil = 0;
 let retry: ReturnType<typeof setTimeout> | null = null;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
-const GAP_MS = 600;
+/** The least time between two popups (from one closing to the next showing). */
+export const POPUP_GAP_MS = 5 * 60_000;
+const LAST = "dl_popup_last";
+/** When the last popup was on screen (shown or closed), across reloads. */
+function lastPopup(): number {
+  try { return Number(localStorage.getItem(LAST) ?? 0) || 0; } catch { return 0; }
+}
+function markPopup() {
+  try { localStorage.setItem(LAST, String(Date.now())); } catch { /* storage blocked */ }
+}
+/** A screen that asks something without coming through here (the install step at the end of sign-up) still counts:
+    the next popup waits 5 minutes from now. */
+export const notePopupShown = markPopup;
 
 /** A dialog on screen that hasn't come through here (marked role="dialog" or aria-modal, and actually showing). */
 function dialogShowing(): boolean {
@@ -64,8 +77,12 @@ function pump() {
   let next: Ask | null = null;
   for (const a of queue.values()) if (!next || a.priority < next.priority || (a.priority === next.priority && a.at < next.at)) next = a;
   if (!next) return;
+  // Too soon after the last popup: wait until 5 minutes have passed.
+  const wait = next.priority === POPUP.system ? 0 : lastPopup() + POPUP_GAP_MS - now;
+  if (wait > 0) { schedule(Math.min(wait + 50, 60_000)); return; }
   queue.delete(next.id);
   current = next.id;
+  markPopup();
   notify();
 }
 
@@ -79,7 +96,8 @@ function release(id: string) {
   queue.delete(id);
   if (current === id) {
     current = null;
-    gapUntil = Date.now() + GAP_MS;
+    gapUntil = Date.now() + 600;
+    markPopup();
     notify();
   }
   schedule();
