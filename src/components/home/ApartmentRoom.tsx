@@ -299,10 +299,22 @@ function PeopleLabels({ people, nodes }: { people: Person[]; nodes: LabelNodes }
 /** Eyes view: a wide lens and the camera a little behind the head, so it isn't too zoomed in (user, 2026-11-04). */
 export const EYE_FOV = 74;
 export const EYE_BACK = 0.45;
-/** Inside view: over the shoulder but under the ceiling, so the roof shows overhead (user, 2026-11-10). */
-const INSIDE_FOV = 50;
-const INSIDE_BACK = 4.2;
-const INSIDE_HEIGHT = 2.5;
+/** Inside view (user, 2026-12-07; was 4.2 m back near the ceiling, 2026-11-10): the camera is just behind you at
+ *  about head height and looks where you're facing, a little ahead of you, so you see yourself and what's in front.
+ *  It turns with you; one finger looks around for a moment, then it comes back to facing forward. A wall behind you
+ *  brings it in front of the wall instead of seeing through it. */
+const INSIDE_BACK = 1.9;
+const INSIDE_HEIGHT = 1.8;
+/** It looks at this point: ahead of you (m), at about chest height. */
+const INSIDE_AHEAD = 1.4;
+const INSIDE_AIM = 1.25;
+/** How near and far you can pinch it, from that point (m): from just over your shoulder to a few steps back. */
+const INSIDE_NEAR = 2.1, INSIDE_FAR = 5.2;
+/** After you look around with a finger, how long until the view comes back to facing forward (ms). */
+const LOOK_BACK_MS = 1200;
+/** The lens, for the screen's shape: about 65° side to side wherever it fits (a tall phone gets the widest that
+ *  doesn't bend the room: 85° top to bottom), so you see the room around you, not a slice of it. */
+const insideFov = (aspect: number) => THREE.MathUtils.clamp(2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(65) / 2) / Math.max(0.3, aspect))), 55, 85);
 /** The highest the Inside camera goes while the citizen is indoors: just under the ceiling and its mouldings. */
 const INSIDE_MAX_Y = WALL_HEIGHT - 0.35;
 const BED_MODEL = "/models/furniture/bed.glb";
@@ -1241,6 +1253,7 @@ function LevelPartitions({ def, upView, activeRoomId, onSelectRoom, onFloorClick
 
 /** Swings the orbit camera a quarter turn whenever `turns` changes, and reports which walls face the camera. */
 // Pre-allocated scratch vectors to prevent GC pauses & memory thrashing inside useFrame
+const _scratchSph = new THREE.Spherical();
 const _scratchHead = new THREE.Vector3();
 const _scratchShift = new THREE.Vector3();
 const _scratchSide = new THREE.Vector3();
@@ -1296,19 +1309,28 @@ function CameraRig({
   const targetKey = targetPos ? targetPos.join(",") : "";
   const glide = useRef<string | null>(null);
   useEffect(() => { glide.current = targetKey || null; }, [targetKey]);
+  // Inside view: how far back you want the camera (zoom changes it; a wall in the way only shortens it for now),
+  // how far it was put last frame (to tell a zoom from that), and whether a finger is on the view.
+  const wantDist = useRef(INSIDE_BACK);
+  const placedDist = useRef(0);
+  const dragging = useRef(false);
+  /** When the finger last let go of the view (it comes back to facing forward a moment later). */
+  const lookedAt = useRef(0);
   useEffect(() => {
     if (!controls) return;
-    const stop = () => { glide.current = null; };
+    const stop = () => { glide.current = null; dragging.current = true; };
+    const end = () => { dragging.current = false; lookedAt.current = performance.now(); };
     const c = controls as unknown as { addEventListener: (e: string, f: () => void) => void; removeEventListener: (e: string, f: () => void) => void };
     c.addEventListener("start", stop);
-    return () => c.removeEventListener("start", stop);
+    c.addEventListener("end", end);
+    return () => { c.removeEventListener("start", stop); c.removeEventListener("end", end); };
   }, [controls]);
 
   // Re-aim and adjust camera whenever the view mode (above, inside, eye) or screen changes.
   useEffect(() => {
     if (!controls) return;
     const cam = camera as THREE.PerspectiveCamera;
-    const fov = eye && follow ? EYE_FOV : inside && follow ? INSIDE_FOV : 35;
+    const fov = eye && follow ? EYE_FOV : inside && follow ? insideFov(size.width / size.height) : 35;
     // eslint-disable-next-line react-hooks/immutability -- the three.js camera is changed in place
     if (cam.fov !== fov) {
       cam.fov = fov;
@@ -1324,10 +1346,13 @@ function CameraRig({
     }
 
     if (inside && follow) {
-      // Inside: over-the-shoulder view of the citizen in the room
-      controls.target.set(follow[0], 1.45, follow[2]);
-      camera.position.set(follow[0] - Math.sin(followYaw) * INSIDE_BACK, INSIDE_HEIGHT, follow[2] - Math.cos(followYaw) * INSIDE_BACK);
+      // Inside: just behind you at about head height, looking ahead of you.
+      const fx = Math.sin(followYaw), fz = Math.cos(followYaw);
+      controls.target.set(follow[0] + fx * INSIDE_AHEAD, INSIDE_AIM, follow[2] + fz * INSIDE_AHEAD);
+      camera.position.set(follow[0] - fx * INSIDE_BACK, INSIDE_HEIGHT, follow[2] - fz * INSIDE_BACK);
       controls.update();
+      wantDist.current = camera.position.distanceTo(controls.target);
+      placedDist.current = wantDist.current;
       return;
     }
 
@@ -1367,22 +1392,70 @@ function CameraRig({
   useFrame((_, dt) => {
     if (!controls) return;
 
+    // Inside and Eyes face where you face: unless a finger is on the view, or let go of it a moment ago (looking
+    // around), the camera turns round to look the way you're facing, and back to level.
+    const facing = !dragging.current && performance.now() - lookedAt.current > LOOK_BACK_MS;
+    const faceForward = (level: number, rate: number) => {
+      _scratchShift.copy(camera.position).sub(controls.target);
+      const sph = _scratchSph.setFromVector3(_scratchShift);
+      const behind = followYaw + Math.PI;
+      sph.theta += Math.atan2(Math.sin(behind - sph.theta), Math.cos(behind - sph.theta)) * Math.min(1, dt * rate);
+      sph.phi += (level - sph.phi) * Math.min(1, dt * rate * 0.7);
+      _scratchShift.setFromSpherical(sph);
+      camera.position.copy(controls.target).add(_scratchShift);
+    };
+
     if (eye && follow) {
-      // Eyes move with you; where you look stays yours.
+      // Eyes: at your eyes, looking where you're facing.
       _scratchHead.set(follow[0], 1.62, follow[2]);
       _scratchShift.copy(_scratchHead).sub(controls.target);
       controls.target.add(_scratchShift);
       camera.position.add(_scratchShift);
       controls.update();
+      if (facing) { faceForward(Math.acos(0.06 / EYE_BACK), 5); controls.update(); }
       return;
     }
     if (inside && follow) {
-      // Over the shoulder: aim at the citizen's head; camera translates with the citizen maintaining angle and distance.
-      _scratchHead.set(follow[0], 1.45, follow[2]);
+      // Just behind you, looking a little ahead of you: the point it looks at moves (and turns) with you.
+      const fx = Math.sin(followYaw), fz = Math.cos(followYaw);
+      // Facing a wall close up: look at the wall, not at a point beyond it.
+      const camRay = rayRef.current;
+      _scratchHead.set(follow[0], 1.5, follow[2]);
+      camRay.set(_scratchHead, _scratchDir.set(fx, 0, fz));
+      camRay.far = INSIDE_AHEAD + 0.25;
+      const ahead = wallsRef.current.length ? camRay.intersectObjects(wallsRef.current, false)[0] : undefined;
+      const reach = ahead ? Math.max(0.2, ahead.distance - 0.25) : INSIDE_AHEAD;
+      _scratchHead.set(follow[0] + fx * reach, INSIDE_AIM, follow[2] + fz * reach);
       _scratchShift.copy(_scratchHead).sub(controls.target);
+      // Turning on the spot swings the point round; ease it there so the view doesn't jump.
+      if (_scratchShift.lengthSq() > 0.25) _scratchShift.multiplyScalar(Math.min(1, dt * 9));
       controls.target.add(_scratchShift);
       camera.position.add(_scratchShift);
       lastFollow.current = follow;
+      controls.update();
+
+      // A pinch since last frame: that's how far back you want it now.
+      const r = camera.position.distanceTo(controls.target);
+      if (placedDist.current > 0 && Math.abs(r - placedDist.current) > 0.02) {
+        wantDist.current = THREE.MathUtils.clamp(wantDist.current * (r / placedDist.current), INSIDE_NEAR, INSIDE_FAR);
+      }
+      if (facing) faceForward(Math.acos(THREE.MathUtils.clamp((INSIDE_HEIGHT - INSIDE_AIM) / (INSIDE_BACK + INSIDE_AHEAD), -1, 1)), 4);
+      // Where the camera wants to be; a wall between you and there brings it in front of the wall (at once), and it
+      // eases back out after. Checked from your head, so it never ends up on the far side of a wall.
+      _scratchDir.copy(camera.position).sub(controls.target).normalize();
+      const now = camera.position.distanceTo(controls.target);
+      const d = wantDist.current < now ? wantDist.current : now + (wantDist.current - now) * Math.min(1, dt * 3);
+      _scratchToAim.copy(controls.target).addScaledVector(_scratchDir, d);
+      _scratchHead.set(follow[0], 1.5, follow[2]);
+      _scratchShift.copy(_scratchToAim).sub(_scratchHead);
+      const span = _scratchShift.length();
+      _scratchShift.normalize();
+      camRay.set(_scratchHead, _scratchShift);
+      camRay.far = span + 0.3;
+      const hit = wallsRef.current.length ? camRay.intersectObjects(wallsRef.current, false)[0] : undefined;
+      if (hit && hit.distance - 0.3 < span) camera.position.copy(_scratchHead).addScaledVector(_scratchShift, Math.max(0.25, hit.distance - 0.3));
+      else camera.position.copy(_scratchToAim);
+      placedDist.current = camera.position.distanceTo(controls.target);
       controls.update();
       // Indoors the camera stays under the roof and within the outer walls, however far it's dragged or zoomed.
       if (Math.abs(follow[0]) < HALF && Math.abs(follow[2]) < HALF) {
@@ -3132,9 +3205,9 @@ export function ApartmentRoom(props: ApartmentRoomProps & { loadingLabel?: strin
               enableDamping
               enabled={!isDraggingItem}
               minPolarAngle={props.upView ? 0.2 : props.view === "eye" ? 0.35 : props.view === "inside" ? 0.95 : 0.35}
-              maxPolarAngle={props.upView ? 1.15 : props.view === "eye" ? 2.4 : props.view === "inside" ? 1.75 : 1.25}
-              minDistance={props.upView ? 6 : props.view === "eye" ? 0.05 : props.view === "inside" ? 1.8 : 6}
-              maxDistance={props.upView ? 38 * roomy : props.view === "eye" ? EYE_BACK + 0.15 : props.view === "inside" ? 7 : (showZoneBar ? 38 : 30) * roomy}
+              maxPolarAngle={props.upView ? 1.15 : props.view === "eye" ? 2.4 : props.view === "inside" ? 1.95 : 1.25}
+              minDistance={props.upView ? 6 : props.view === "eye" ? 0.05 : props.view === "inside" ? 0.4 : 6}
+              maxDistance={props.upView ? 38 * roomy : props.view === "eye" ? EYE_BACK + 0.15 : props.view === "inside" ? INSIDE_FAR + 0.1 : (showZoneBar ? 38 : 30) * roomy}
             />
             <SnapProbe />
           </Canvas>

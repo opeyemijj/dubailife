@@ -4,10 +4,12 @@ import { openMore } from "@/components/layout/MoreMenu";
 import Link from "next/link";
 import { useMoney } from "@/lib/money";
 import { useEffect, useState } from "react";
-import { Bell, Eye, ChevronDown, ChevronRight, ChevronUp, Flame, Frown, Gift, Laugh, ListChecks, MapPin, Meh, Plus, Smile, Smartphone, Sun, Moon, Thermometer, User, Users, Volume2, Wallet, X, Sparkles, Lightbulb } from "lucide-react";
+import { Bell, Eye, ChevronDown, ChevronRight, ChevronUp, Flame, Frown, Gift, Laugh, ListChecks, MapPin, Meh, Plus, Smile, Smartphone, Sun, Moon, Thermometer, User, Users, Volume2, Wallet, X, Sparkles, Lightbulb, MonitorSmartphone } from "lucide-react";
 import { useCitizen } from "@/lib/citizenStore";
 import { presetFor, rosterThumb } from "@/components/avatar/roster";
 import { useOnlineCount, formatOnline } from "@/lib/presence";
+import { LEVELS, levelName } from "@/components/settings/Graphics";
+import { setQualitySetting, useQualitySetting, useTier } from "@/lib/quality";
 import { compact, useSiteStats } from "@/lib/siteStats";
 import { dubaiTime, moodOf, useNow, type Mood } from "@/lib/dubaiClock";
 import { useLifeLoop, visaInfo } from "@/lib/lifeLoop";
@@ -173,6 +175,7 @@ function StatusPanel({ onClose, mood, balance }: { onClose: () => void; mood: Mo
         <Row icon={<Users className="w-5 h-5" />} title={<><span className="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1.5 align-middle" />{formatOnline(online)} online now</>} sub="Real people in Dubai" onClick={act(() => openPhone())} />
         <Row icon={<Volume2 className="w-5 h-5" />} title="Music" sub="Map, club and radio music"
           trailing={<Toggle on={music} onChange={(on) => { gameAudio.setMuted(!on); setMusic(on); }} label="Music" />} />
+        <GraphicsRow />
 
         <div className="grid grid-cols-3 gap-2 p-3">
           <Tile icon={<ListChecks className="w-5 h-5" />} label="To do" onClick={act(() => openDiscover("do"))} />
@@ -216,4 +219,32 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (on: boolean) 
 function Tile({ icon, label, href, onClick }: { icon: React.ReactNode; label: string; href?: string; onClick: () => void }) {
   const cls = "flex flex-col items-center justify-center gap-1 h-20 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold active:scale-95 transition-transform";
   return href ? <Link href={href} onClick={onClick} className={cls}>{icon}{label}</Link> : <button onClick={onClick} className={cls}>{icon}{label}</button>;
+}
+
+/** Graphics in the status panel, beside Music: Low, Medium or High in one tap (Auto stays in Settings). */
+function GraphicsRow() {
+  const setting = useQualitySetting();
+  const tier = useTier();
+  const order = ["saver", "balanced", "high"] as const;
+  return (
+    <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100">
+      <span className="w-11 h-11 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center shrink-0"><MonitorSmartphone className="w-5 h-5" /></span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-black text-[15px] truncate">Graphics</span>
+        <span className="block text-xs text-slate-500 truncate">{setting === "auto" ? `Auto · ${levelName(tier)}` : tier === "saver" ? "Battery saver" : tier === "high" ? "Sharpest, more battery" : "Lighter on battery"}</span>
+      </span>
+      <div role="radiogroup" aria-label="Graphics" className="flex rounded-full bg-slate-100 p-0.5 shrink-0">
+        {order.map((id) => {
+          const l = LEVELS.find((x) => x.id === id)!;
+          const on = setting !== "auto" && setting === id;
+          return (
+            <button key={id} role="radio" aria-checked={on} onClick={() => { gameAudio.playClickSound(); setQualitySetting(id); }}
+              className={`h-8 px-2.5 rounded-full text-xs font-black transition-colors ${on ? "bg-slate-900 text-white" : "text-slate-600"}`}>
+              {l.name === "Medium" ? "Med" : l.name}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }

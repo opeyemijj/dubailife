@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-07-inside-view",
+      "date": "2026-12-07",
+      "title": "👀 A real inside view of your home",
+      "body": "Inside view now follows just behind you at head height and looks where you're facing, so walking round your home is easy. Graphics (Low, Medium, High) is now in the top menu next to Music.",
+      "url": "/home"
+    },
+    {
       "id": "2026-12-07-graphics",
       "date": "2026-12-07",
       "title": "🔋 Your battery, your choice",
