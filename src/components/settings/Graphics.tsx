@@ -63,9 +63,9 @@ export function GraphicsChoice() {
           <div className="text-center">
             <p className="text-4xl">📱</p>
             <h2 className="text-xl font-black text-slate-900">Choose your graphics</h2>
-            <p className="text-sm text-slate-500">Lower uses less battery and keeps older phones smooth. You can change it any time in Settings.</p>
+            <p className="text-sm text-slate-500">You're on Low (battery saver) for now. Pick the one you want: higher looks sharper but uses more battery. Change it any time in Settings.</p>
           </div>
-          <Options value={rec ?? "auto"} recommended={rec} onPick={pick} />
+          <Options value="saver" recommended={rec} onPick={pick} />
           <button onClick={() => pick("auto")} className="w-full text-xs font-bold text-slate-400">Let the game decide (Auto)</button>
         </div>
       </div>

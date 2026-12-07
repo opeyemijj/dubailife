@@ -6,7 +6,8 @@
 //   Balanced – nearly the same look for about a third less work: 1.15× pixels, softer shadows, no edge smoothing,
 //              fewer frames while you're just looking.
 //   Saver    – battery first: 1× pixels, no shadows, 30 frames a second when you move, 12 when you look, fewer extras.
-// The player picks one in Settings, or leaves it on Auto (the default): Auto starts from how strong the phone is
+// Everyone starts on Saver (Low) until they pick a level (asked once after login: GraphicsChoice, or in Settings).
+// Auto is one of the choices: it starts from how strong the phone is
 // (lib/device deviceScore) and the battery (when the browser says: low and not charging → Saver), and steps down by
 // itself when a scene can't keep up (AdaptiveFrames watches the frame rate). A step down is remembered for 7 days.
 // Every scene reads it through canvasQuality() (lib/device) and AdaptiveFrames.
@@ -38,11 +39,11 @@ const read = (k: string) => { try { return localStorage.getItem(k); } catch { re
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* blocked */ } };
 
 export function qualitySetting(): QualitySetting {
-  if (typeof window === "undefined") return "auto";
+  if (typeof window === "undefined") return "saver";
   const v = read(KEY);
   if (v === "auto" || v === "high" || v === "balanced" || v === "saver") return v;
-  // The old Eco Mode switch.
-  return read(OLD_ECO) === "1" ? "saver" : "auto";
+  // Not picked yet (and the old Eco Mode switch): Low, the battery-friendly default.
+  return "saver";
 }
 
 let batteryLow = false;
@@ -74,7 +75,7 @@ function learned(): Tier | null {
 let device: Tier | null = null;
 /** The tier in use now. */
 export function currentTier(): Tier {
-  if (typeof window === "undefined") return "high";
+  if (typeof window === "undefined") return "saver";
   const s = qualitySetting();
   if (s !== "auto") return s;
   wireBattery();
@@ -127,9 +128,9 @@ export function stepDown(): Tier | null {
 
 /** The tier in use, kept current (Settings, a step down, the battery). */
 export function useTier(): Tier {
-  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, currentTier, () => "high" as Tier);
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, currentTier, () => "saver" as Tier);
 }
 export function useQualitySetting(): QualitySetting {
-  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, qualitySetting, () => "auto" as QualitySetting);
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, qualitySetting, () => "saver" as QualitySetting);
 }
 export const GRAPHICS_EVENT = EVENT;
