@@ -500,5 +500,19 @@ if (!hallSql.includes(`p_type not in (${halls.types.map((t) => `'${t.id}'`).join
   }
 }
 
-console.log(bad ? `${bad} mismatch(es)` : "Engagement, life, scam, venture, season, system-job, city-service, love, marathon, car, driving, parking, goals, missions, fun, decorator, penalty, arcade, maternity, hall, social reward, hotel, flight, visa, quick course, Abu Dhabi Passport, Autodrome prize and cost-of-living config match the database.");
+// What's new (src/data/updates.json): fits the limits admin_push_start() enforces, ids unique, links stay in the game.
+{
+  const { updates } = JSON.parse(readFileSync("src/data/updates.json", "utf8"));
+  const def = latestDef("admin_push_start");
+  if (!def.includes("length(p_title) > 80 or length(p_body) > 240")) { bad++; console.error("updates: admin_push_start() limits changed"); }
+  const ids = new Set();
+  for (const u of updates) {
+    if (ids.has(u.id)) { bad++; console.error(`updates: ${u.id} twice`); }
+    ids.add(u.id);
+    if (!u.title || !u.body || u.title.length > 80 || u.body.length > 240) { bad++; console.error(`updates: ${u.id} title/body length`); }
+    if (!u.url?.startsWith("/") || u.url.startsWith("//")) { bad++; console.error(`updates: ${u.id} url must be a page in the game`); }
+  }
+}
+
+console.log(bad ? `${bad} mismatch(es)` : "Engagement, life, scam, venture, season, system-job, city-service, love, marathon, car, driving, parking, goals, missions, fun, decorator, penalty, arcade, maternity, hall, social reward, hotel, flight, visa, quick course, Abu Dhabi Passport, Autodrome prize, cost-of-living and update config match the database.");
 process.exit(bad ? 1 : 0);

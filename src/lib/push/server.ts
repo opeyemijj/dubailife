@@ -119,7 +119,8 @@ export async function sendPushToUser(userId: string, payload: PushPayload) {
 }
 
 /** Sends one notification to one device. `gone`: the push service says this device no longer exists. */
-export async function sendPushToSubscription(sub: { endpoint: string; keys: { p256dh: string; auth: string } }, payload: PushPayload) {
+/** ttl: seconds the push service keeps it for a phone that is off (reminders go stale fast; announcements don't). */
+export async function sendPushToSubscription(sub: { endpoint: string; keys: { p256dh: string; auth: string } }, payload: PushPayload, ttl = 900) {
   ensureVapid();
   const content = JSON.stringify({
     title: payload.title,
@@ -131,7 +132,7 @@ export async function sendPushToSubscription(sub: { endpoint: string; keys: { p2
     data: payload.data || {},
   });
   try {
-    await webpush.sendNotification(sub, content, { TTL: 900, urgency: "high" });
+    await webpush.sendNotification(sub, content, { TTL: ttl, urgency: "high" });
     return { ok: true, gone: false };
   } catch (err: unknown) {
     const status = (err as { statusCode?: number })?.statusCode;

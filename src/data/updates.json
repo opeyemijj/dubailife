@@ -1,0 +1,33 @@
+{
+  "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
+  "updates": [
+    {
+      "id": "2026-12-07-graphics",
+      "date": "2026-12-07",
+      "title": "🔋 Your battery, your choice",
+      "body": "Pick High, Medium or Low graphics. Low keeps every feature and saves the most battery. Change it any time in Settings → Graphics, or leave it on Auto.",
+      "url": "/home"
+    },
+    {
+      "id": "2026-12-06-kitchen-3d",
+      "date": "2026-12-06",
+      "title": "🍗 Cooking games are 3D again",
+      "body": "Customers walk in, wait at your counter and leave happy (or cross). Drag the food, serve fast, earn more. Pause any time and continue your shift later.",
+      "url": "/jobs"
+    },
+    {
+      "id": "2026-12-05-solo-race",
+      "date": "2026-12-05",
+      "title": "🏁 Race on your own",
+      "body": "Practise cars, superbikes, horses and camels alone or against computer racers on Easy, Normal or Hard. Free, and your best time is kept.",
+      "url": "/autodrome"
+    },
+    {
+      "id": "2026-12-04-invite-count",
+      "date": "2026-12-04",
+      "title": "🎟️ Every friend you invited now counts",
+      "body": "Friends who joined with your link count from sign-up for the AED 5,000 draw. Open the draw to see how many you've brought and how many more to go.",
+      "url": "/home"
+    }
+  ]
+}
