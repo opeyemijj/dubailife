@@ -6,6 +6,7 @@
 // floor on the panel, the doors close and the counter climbs (longer the higher you go), and the doors open on your
 // corridor; you walk up to the flat's door. Skip goes straight in.
 
+import { canvasQuality } from "@/lib/device";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -67,7 +68,7 @@ export function TowerArrival({ floor, unit, tower, look, onDone }: { floor: numb
 
   return (
     <div className="fixed inset-0 z-[60] bg-slate-900" role="dialog" aria-label={`Taking the lift to ${unit}`}>
-      <Canvas frameloop="demand" shadows={false} dpr={[1, 1.75]} camera={{ fov: 72, position: [0.4, 2.3, 9.6], near: 0.05, far: 80 }}><AdaptiveFrames idle={30} />
+      <Canvas frameloop="demand" shadows={false} dpr={canvasQuality().dpr} gl={{ powerPreference: canvasQuality().powerPreference, antialias: canvasQuality().antialias }} camera={{ fov: 72, position: [0.4, 2.3, 9.6], near: 0.05, far: 80 }}><AdaptiveFrames idle={30} />
         <PerfProbe scene="TowerArrival" />
         <Scene look={look} unit={unit} stepRef={stepRef} ride={ride} onCall={call} />
       </Canvas>

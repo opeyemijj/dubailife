@@ -1011,7 +1011,7 @@ export function AirportWalk({ from, to, seat, seed, look, onDone, onSkip, cabin 
 
   return (
     <main className="fixed inset-0 z-[60] bg-slate-950 select-none touch-none">
-      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [0, 6.5, -7], fov: 60, near: 0.1, far: 600 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [0, 6.5, -7], fov: 60, near: 0.1, far: 600 }} gl={{ powerPreference: quality.powerPreference, antialias: quality.antialias }}><AdaptiveFrames idle={60} />
         <World scaleText={onScale ? `${bagKg}.0 kg` : "0.0 kg"} desk={desk} companions={companions} look={look} cfg={cfg} code={airportOf(from).code} gate={gate} gateDest={gateDest} to={toName} live={live} controls={controls} onNear={setNear} onEvent={onEvent} />
       </Canvas>
 

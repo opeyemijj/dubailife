@@ -251,7 +251,7 @@ export function DiceBoard({ onClose, demo }: { onClose: () => void; demo?: boole
   return (
     <main className="fixed inset-0 z-[70] bg-sky-950 text-white select-none touch-none">
       {state && (
-        <Canvas frameloop="demand" dpr={quality.dpr} camera={{ fov: 45, near: 0.1, far: 120, position: [0, 10, 6] }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
+        <Canvas frameloop="demand" dpr={quality.dpr} camera={{ fov: 45, near: 0.1, far: 120, position: [0, 10, 6] }} gl={{ powerPreference: quality.powerPreference, antialias: quality.antialias }}><AdaptiveFrames idle={60} />
           <Scene live={live} state={state} flash={flash} />
         </Canvas>
       )}

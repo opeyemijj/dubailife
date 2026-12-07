@@ -20,6 +20,7 @@ import { MoneyListener } from "@/components/social/MoneyListener";
 import { MessageAlerts } from "@/components/social/MessageAlerts";
 import { FriendRequestListener } from "@/components/social/FriendRequestListener";
 import { DailyBills } from "@/components/life/DailyBills";
+import { GraphicsChoice } from "@/components/settings/Graphics";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 import { TopUsersWelcome } from "@/components/social/TopUsers";
 import { RewardCelebration } from "@/components/social/RewardCelebration";
@@ -307,6 +308,7 @@ export default function RootLayout({
           <MoneyListener />
           <FriendRequestListener />
           <DailyBills />
+          <GraphicsChoice />
           <Suspense fallback={null}><MessageAlerts /></Suspense>
           <NotificationPrompt />
           <TopUsersWelcome />

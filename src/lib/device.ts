@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TIERS, currentTier, deviceTier, setDeviceInfo, setQualitySetting, type Tier } from "@/lib/quality";
 
 // A rough "is this a phone or a modest device?" check, used to render 3D more lightly
 // (lower resolution, no shadows) so taps stay responsive.
@@ -53,25 +54,14 @@ export function resetWebGLCache(): void {
   webglCached = null;
 }
 
-const ECO_MODE_KEY = "dl_eco_battery_saver_v1";
-
-/** Check if Battery Saver / Eco Mode is active */
+/** Battery saver: the Saver graphics tier (lib/quality), chosen in Settings. */
 export function isEcoMode(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.localStorage.getItem(ECO_MODE_KEY) === "1";
-  } catch {
-    return false;
-  }
+  return currentTier() === "saver";
 }
 
-/** Set Battery Saver / Eco Mode */
+/** Battery saver on or off (off goes back to Auto). */
 export function setEcoMode(enabled: boolean): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(ECO_MODE_KEY, enabled ? "1" : "0");
-    window.dispatchEvent(new CustomEvent("dl:eco-mode-changed", { detail: { enabled } }));
-  } catch {}
+  setQualitySetting(enabled ? "saver" : "auto");
 }
 
 /** Toggle Battery Saver / Eco Mode */
@@ -93,21 +83,25 @@ export function useDocumentVisible(): boolean {
   return visible;
 }
 
-/** Canvas settings for the current device and energy mode. */
+let told = false;
+/**
+ * Canvas settings for this device and the graphics tier (lib/quality: Auto, High, Balanced or Saver). High is what
+ * every scene always had: on a phone 1.35× pixels and no shadows, on a computer 1.5× and shadows. The lower tiers
+ * draw fewer pixels, skip edge smoothing and (Saver) shadows. Read when a scene opens.
+ */
 export function canvasQuality() {
+  if (!told && typeof window !== "undefined") { told = true; setDeviceInfo(deviceScore()); }
   const low = isLowPower();
-  const eco = isEcoMode();
-  // On high-density Retina/OLED displays (300-460 PPI), rendering above 1.5x gives zero noticeable
-  // sharpness benefit to human eyes, but increases fragment shader calculations by up to 77%.
-  // Clamping DPR to 1.5 (or 1.25 in Eco/Low-power mode) preserves razor-sharp 3D models while
-  // dramatically reducing GPU heating, battery drain, and thermal throttling.
-  const maxDpr = eco ? 1.25 : (low ? 1.35 : 1.5);
+  const tier = currentTier(), t = TIERS[tier];
+  const maxDpr = Math.min(t.maxDpr, low ? 1.35 : 1.5);
   return {
     dpr: [1, maxDpr] as [number, number],
-    shadows: !low && !eco,
-    shadowMapSize: (eco ? [512, 512] : low ? [1024, 1024] : [1024, 1024]) as [number, number],
-    powerPreference: (eco || low ? "low-power" : "default") as "low-power" | "default" | "high-performance",
-    eco,
+    shadows: t.shadows && !low,
+    shadowMapSize: [t.shadowMap, t.shadowMap] as [number, number],
+    antialias: t.antialias,
+    powerPreference: (tier !== "high" || low ? "low-power" : "default") as "low-power" | "default" | "high-performance",
+    eco: tier === "saver",
+    tier,
   };
 }
 
@@ -145,3 +139,6 @@ export function deviceScore(): number {
   else if (/adreno.*([1-4]\d\d|50\d|51\d)|mali-(4|t)|swiftshader|llvmpipe|software/.test(g)) chip = -2;
   return Math.round(cores * 0.8 + memory * 1.2 + chip);
 }
+
+/** The graphics level that suits this device (what Auto starts from). */
+export const recommendedTier = (): Tier => deviceTier(deviceScore());

@@ -464,7 +464,7 @@ export function SoukWalk({ souk, world, demo, onList, onReload, onSell }: {
 
   return (
     <main className="fixed inset-0 z-[60] bg-[#2a1a0e] text-white select-none touch-none">
-      <Canvas frameloop="demand" dpr={quality.dpr} shadows camera={{ position: [0, 4.6, 18], fov: 58, near: 0.1, far: 80 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
+      <Canvas frameloop="demand" dpr={quality.dpr} shadows camera={{ position: [0, 4.6, 18], fov: 58, near: 0.1, far: 80 }} gl={{ powerPreference: quality.powerPreference, antialias: quality.antialias }}><AdaptiveFrames idle={60} />
         <Scene live={live} controls={controls} keys={keys} spots={spots} theme={theme} lamps={lamps} look={citizen?.look ?? { gender: "woman" }}
           moving={mv.moving} running={mv.running} anims={anims} onNear={onNear} onLamp={onLamp} />
       </Canvas>

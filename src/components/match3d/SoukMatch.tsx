@@ -264,7 +264,7 @@ function MatchPlay({ run, continues, paused, stuck, won, quit }: PlayProps) {
 
   return (
     <div className="absolute inset-0">
-      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ fov: 42, near: 0.1, far: 100, position: [0, 14, 4] }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ fov: 42, near: 0.1, far: 100, position: [0, 14, 4] }} gl={{ powerPreference: quality.powerPreference, antialias: quality.antialias }}><AdaptiveFrames idle={60} />
         <color attach="background" args={["#1c0f07"]} />
         <ambientLight intensity={0.65} />
         <directionalLight position={[3, 10, 6]} intensity={1.5} />

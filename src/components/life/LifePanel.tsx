@@ -1,4 +1,5 @@
 "use client";
+import { GraphicsSetting } from "@/components/settings/Graphics";
 import { ProfileLink } from "@/components/social/ProfileLink";
 
 // The citizen's life at a glance, opened from the needs dock at home (or S on a keyboard): Profile,
@@ -631,6 +632,7 @@ function SettingsTab({ onClose, onProfile }: { onClose: () => void; onProfile: (
         <span className="flex-1 font-bold">Sound & music</span>
         <span className={`w-12 h-7 rounded-full p-1 transition-colors ${muted ? "bg-slate-300" : "bg-emerald-500"}`}><span className={`block w-5 h-5 rounded-full bg-white shadow transition-transform ${muted ? "" : "translate-x-5"}`} /></span>
       </button>
+      <GraphicsSetting />
       <button onClick={() => onProfile()} className="w-full text-left flex items-center gap-3 rounded-3xl bg-slate-100/80 p-4 font-bold">👤 <span className="flex-1">Profile & look</span>›</button>
       <Link href="/wallet" onClick={onClose} className="flex items-center gap-3 rounded-3xl bg-slate-100/80 p-4 font-bold">💳 <span className="flex-1">Wallet</span>›</Link>
       <Link href="/guide" onClick={onClose} className="flex items-center gap-3 rounded-3xl bg-amber-50 p-4 font-bold">📖 <span className="flex-1">How Dubai works<span className="block text-xs font-semibold text-slate-500">Visas, money, jobs, prizes and more</span></span>›</Link>

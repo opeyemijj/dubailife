@@ -1,5 +1,6 @@
 "use client";
 
+import { canvasQuality } from "@/lib/device";
 import React, { useState, Suspense, useMemo } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { 
@@ -205,7 +206,7 @@ export function ClothingStoreModal({
             <div className="absolute inset-0">
               <Canvas frameloop="demand"
                 camera={{ position: [0, 1.25, 2.6], fov: 38 }}
-                gl={{ antialias: true, alpha: true }}
+                dpr={canvasQuality().dpr} gl={{ antialias: canvasQuality().antialias, alpha: true, powerPreference: canvasQuality().powerPreference }}
               ><AdaptiveFrames idle={30} />
                 <PerfProbe scene="ClothingStoreModal" />
                 <ambientLight intensity={1.2} />

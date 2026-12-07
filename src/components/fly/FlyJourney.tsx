@@ -288,7 +288,7 @@ export function FlyJourney({ from: fromCity, to: toCity, dev, trip }: { from: Ci
 
   return (
     <main className="fixed inset-0 bg-slate-950 select-none touch-none">
-      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [-7, FLOOR + 6, -6], fov: 50, near: 0.1, far: 60000 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ position: [-7, FLOOR + 6, -6], fov: 50, near: 0.1, far: 60000 }} gl={{ powerPreference: quality.powerPreference, antialias: quality.antialias }}><AdaptiveFrames idle={60} />
         {stage === "flight" || stage === "arrived"
           ? <FlightScene companions={companions} to={to} cabin={booking?.class ?? cabin} view={{ inside }} timeRef={flightTime} onPhase={(p) => setPhase(p)} />
           : <TerminalStage walker={walker} look={look} gatesOpen={gatesOpen} bridge={bridge} spin={spin} from={dep.code} to={cityName} />}

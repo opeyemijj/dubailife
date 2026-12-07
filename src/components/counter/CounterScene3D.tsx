@@ -86,7 +86,7 @@ export function CounterScene3D({ theme, customers, seats, w, h, me }: {
   const quality = useMemo(() => canvasQuality(), []);
   // One metre = PX_PER_M pixels; the band shows people from the waist up over the counter.
   return (
-    <Canvas orthographic resize={{ offsetSize: true }} frameloop="demand" dpr={quality.dpr} gl={{ powerPreference: quality.powerPreference }}
+    <Canvas orthographic resize={{ offsetSize: true }} frameloop="demand" dpr={quality.dpr} gl={{ powerPreference: quality.powerPreference, antialias: quality.antialias }}
       camera={{ position: [0, 1.62, 8], zoom: PX_PER_M, near: 0.1, far: 50 }}
       onCreated={({ camera }) => { camera.lookAt(0, 1.47, 0); }}
       style={{ width: w, height: h, pointerEvents: "none" }}>

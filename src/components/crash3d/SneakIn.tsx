@@ -292,7 +292,7 @@ export function SneakIn({ targetId, targetName, onClose, demo }: {
   const left = Math.max(0, Math.ceil(SN.seconds - snap.t));
   return (
     <main className="fixed inset-0 z-[70] bg-slate-950 select-none touch-none text-white">
-      <Canvas frameloop="demand" dpr={quality.dpr} shadows camera={{ position: [0, 12.5, 18.5], fov: 55, near: 0.1, far: 120 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
+      <Canvas frameloop="demand" dpr={quality.dpr} shadows camera={{ position: [0, 12.5, 18.5], fov: 55, near: 0.1, far: 120 }} gl={{ powerPreference: quality.powerPreference, antialias: quality.antialias }}><AdaptiveFrames idle={60} />
         <Scene active={phase === "play"} live={live} controls={controls} keys={keys} look={citizen?.look ?? { gender: "woman" }} snap={snap} />
       </Canvas>
       {phase === "play" && (

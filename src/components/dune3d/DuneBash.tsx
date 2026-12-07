@@ -288,7 +288,7 @@ function DunePlay({ run, continues, paused, stuck, won, quit }: PlayProps) {
   const rewardNow = run.paid ? Math.round(run.reward * G.starsX[stars - 1] * (run.replay ? G.replayX : 1)) : 0;
   return (
     <div className="absolute inset-0">
-      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ fov: 50, near: 0.1, far: 200, position: [5, 5, 17] }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
+      <Canvas frameloop="demand" dpr={quality.dpr} camera={{ fov: 50, near: 0.1, far: 200, position: [5, 5, 17] }} gl={{ powerPreference: quality.powerPreference, antialias: quality.antialias }}><AdaptiveFrames idle={60} />
         <Scene L={L} live={live} onTick={onTick} />
       </Canvas>
       <div className="absolute z-[80] top-[max(0.6rem,env(safe-area-inset-top))] inset-x-3 flex items-start gap-2 pointer-events-none">

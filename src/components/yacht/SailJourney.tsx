@@ -5,6 +5,7 @@
 // The stick steers (left and right) and sets the throttle (up and down); keys work too (WASD or arrows).
 // Every buoy rounded in order counts; the time is your score.
 
+import { canvasQuality } from "@/lib/device";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -65,7 +66,7 @@ export function SailJourney({ name, onDone }: { name: string; onDone: (r: SailRe
   const target = hud.next < BUOYS.length ? `Buoy ${hud.next + 1} of ${BUOYS.length}` : "Back to the dock";
   return (
     <div className="fixed inset-0 z-[120] bg-sky-300" role="dialog" aria-label={`Sailing ${name}`}>
-      <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ fov: 62, position: [0, 9, 22], near: 0.5, far: 900 }}><AdaptiveFrames idle={60} />
+      <Canvas frameloop="demand" dpr={canvasQuality().dpr} gl={{ powerPreference: canvasQuality().powerPreference, antialias: canvasQuality().antialias }} camera={{ fov: 62, position: [0, 9, 22], near: 0.5, far: 900 }}><AdaptiveFrames idle={60} />
         <PerfProbe scene="SailJourney" />
         <Sea state={state} controls={controls} onDock={() => { gameAudio.playCoinSound(); end(true); }} onBuoy={() => gameAudio.playClickSound()} />
       </Canvas>

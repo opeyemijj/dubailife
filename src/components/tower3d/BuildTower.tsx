@@ -258,7 +258,7 @@ export function BuildTower({ lm, stage, best, onClose, demo }: {
 
   return (
     <main className="fixed inset-0 z-[70] bg-sky-300 select-none touch-none text-white">
-      <Canvas frameloop="demand" dpr={quality.dpr} shadows camera={{ position: [8, 7, 12], fov: 55, near: 0.1, far: 400 }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
+      <Canvas frameloop="demand" dpr={quality.dpr} shadows camera={{ position: [8, 7, 12], fov: 55, near: 0.1, far: 400 }} gl={{ powerPreference: quality.powerPreference, antialias: quality.antialias }}><AdaptiveFrames idle={60} />
         <Scene live={live} lm={lm} onDrop={drop} tower={tower} onOver={() => void finish()} />
       </Canvas>
 

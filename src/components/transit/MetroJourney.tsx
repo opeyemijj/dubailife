@@ -6,6 +6,7 @@
 // every station on the way with its "next station" and "this is" announcements (English, then Arabic) and
 // the door chimes, until you step off at your stop.
 
+import { canvasQuality } from "@/lib/device";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -74,7 +75,7 @@ export function MetroJourney({ fromMap, toMap, gold, look, onPay, onArrive, onCa
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] bg-slate-950 select-none">
-        <Canvas frameloop="demand" camera={{ fov: 60, near: 0.1, far: 900, position: [PLAT_X + 5, VIADUCT.deck + 3, 16] }} dpr={[1, 1.75]}><AdaptiveFrames idle={60} />
+        <Canvas frameloop="demand" camera={{ fov: 60, near: 0.1, far: 900, position: [PLAT_X + 5, VIADUCT.deck + 3, 16] }} dpr={canvasQuality().dpr} gl={{ powerPreference: canvasQuality().powerPreference, antialias: canvasQuality().antialias }}><AdaptiveFrames idle={60} />
           <PerfProbe scene="MetroJourney" />
           <SkyAndLight sky={sky} />
           <Road travel={travel} sky={sky} />

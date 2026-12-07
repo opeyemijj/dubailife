@@ -247,7 +247,7 @@ function JamPlay({ run, continues, paused, stuck, won, quit }: PlayProps) {
 
   return (
     <div className="absolute inset-0">
-      <Canvas frameloop="demand" dpr={quality.dpr} shadows={false} camera={{ fov: 45, near: 0.1, far: 120, position: [0, 12, 6] }} gl={{ powerPreference: quality.powerPreference }}><AdaptiveFrames idle={60} />
+      <Canvas frameloop="demand" dpr={quality.dpr} shadows={false} camera={{ fov: 45, near: 0.1, far: 120, position: [0, 12, 6] }} gl={{ powerPreference: quality.powerPreference, antialias: quality.antialias }}><AdaptiveFrames idle={60} />
         <Scene L={L} live={live} onTap={(id) => tapRef.current(id)} towing={towing} />
       </Canvas>
       <div className="absolute z-[80] top-[max(0.6rem,env(safe-area-inset-top))] inset-x-3 flex items-start gap-2 pointer-events-none">

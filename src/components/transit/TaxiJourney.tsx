@@ -6,6 +6,7 @@
 // the driver. Watch from the back seat, the side window or outside. At the end, pull over, pay (card or
 // cash, tip if you like) and step out.
 
+import { canvasQuality } from "@/lib/device";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -169,7 +170,7 @@ export function TaxiJourney({ metres, destination, look, onPay, onArrive, onCanc
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[300] bg-slate-950 select-none">
-        <Canvas frameloop="demand" camera={{ fov: 62, near: 0.05, far: 900, position: [PAVE_X + 3, 2.2, 10] }} dpr={[1, 1.75]}><AdaptiveFrames idle={60} />
+        <Canvas frameloop="demand" camera={{ fov: 62, near: 0.05, far: 900, position: [PAVE_X + 3, 2.2, 10] }} dpr={canvasQuality().dpr} gl={{ powerPreference: canvasQuality().powerPreference, antialias: canvasQuality().antialias }}><AdaptiveFrames idle={60} />
           <PerfProbe scene="TaxiJourney" />
           <SkyAndLight sky={sky} />
           <Road travel={travel} sky={sky} />
