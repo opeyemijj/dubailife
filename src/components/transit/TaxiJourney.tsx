@@ -47,9 +47,13 @@ const cityTaxi = (city: CityId): CityTaxi => (TAXI.cities as unknown as Record<s
 /** A ride booked in an app (Yalla Ride): your class of car and driver instead of a taxi, already paid. */
 export interface BookedRide { app: string; name: string; icon: string; color: string; model3d: string; paid: number }
 
-export function TaxiJourney({ metres, destination, look, onPay, onArrive, onCancel, ride }: {
+export function TaxiJourney({ metres, destination, look, onPay, onArrive, onCancel, ride, paidBy, waitForWave }: {
   metres: number; destination: string; look?: AvatarLookProps;
   ride?: BookedRide;
+  /** Someone else pays the whole fare (the first job: your new employer). No tip, nothing charged. */
+  paidBy?: string;
+  /** Stand at the kerb until the player waves a taxi down (the first job), instead of one pulling up by itself. */
+  waitForWave?: boolean;
   /** Charges the fare (with any tip); false when the citizen can't pay. */
   onPay: (amount: number) => boolean;
   onArrive: () => void;
@@ -91,7 +95,7 @@ export function TaxiJourney({ metres, destination, look, onPay, onArrive, onCanc
 
   // Start pickup immediately (0.25s) and NEVER reset directorRef if parent re-renders with a new `ride` object reference.
   useEffect(() => {
-    if (startedRef.current) return;
+    if (startedRef.current || waitForWave) return;
     startedRef.current = true;
     const t = setTimeout(() => {
       if (directorRef.current.stage === "kerb") {
@@ -142,7 +146,7 @@ export function TaxiJourney({ metres, destination, look, onPay, onArrive, onCanc
   }, []);
 
   const discount = quizCashback + Math.min(45, weaveScore) + (carpoolJoined ? Math.round(quote.total * 0.5) : 0);
-  const finalFare = Math.max(0, quote.total + tip - discount);
+  const finalFare = paidBy ? 0 : Math.max(0, quote.total + tip - discount);
 
   const pay = (how: "card" | "cash") => {
     if (!onPay(finalFare)) { setError("Payment declined — not enough AED in your wallet."); return; }
@@ -253,7 +257,7 @@ export function TaxiJourney({ metres, destination, look, onPay, onArrive, onCanc
           {(shown.stage === "kerb" || shown.stage === "pullup") && (
             <div className="flex items-center gap-2">
               <div className="rounded-2xl bg-white/95 px-4 py-2.5 text-sm font-black text-slate-900 shadow-xl">
-                {ride ? `${ride.icon} Your ${ride.name} is pulling up now…` : `🚕 ${local.company} is pulling up to the kerb…`}
+                {ride ? `${ride.icon} Your ${ride.name} is pulling up now…` : shown.stage === "kerb" && waitForWave ? "🚕 Wave down a taxi" : `🚕 ${local.company} is pulling up to the kerb…`}
               </div>
               {shown.stage === "kerb" && (
                 <button onClick={hail} className="h-10 px-4 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs shadow-xl active:scale-95">✋ Wave</button>
@@ -333,22 +337,27 @@ export function TaxiJourney({ metres, destination, look, onPay, onArrive, onCanc
               <dl className="text-sm space-y-1">
                 <div className="flex justify-between"><dt className="text-slate-500">Meter</dt><dd className="font-bold">AED {quote.meter.toFixed(2)}</dd></div>
                 {quote.salik > 0 && <div className="flex justify-between"><dt className="text-slate-500">Salik toll</dt><dd className="font-bold">AED {quote.salik.toFixed(2)}</dd></div>}
-                {discount > 0 && <div className="flex justify-between text-emerald-600"><dt className="font-bold">Weave / Trivia / Carpool Bonus</dt><dd className="font-black">-AED {discount.toFixed(2)}</dd></div>}
+                {paidBy && <div className="flex justify-between text-emerald-600"><dt className="font-bold">🎁 Paid by {paidBy}</dt><dd className="font-black">-AED {quote.total.toFixed(2)}</dd></div>}
+                {discount > 0 && !paidBy && <div className="flex justify-between text-emerald-600"><dt className="font-bold">Weave / Trivia / Carpool Bonus</dt><dd className="font-black">-AED {discount.toFixed(2)}</dd></div>}
                 {tip > 0 && <div className="flex justify-between"><dt className="text-slate-500">Tip</dt><dd className="font-bold">AED {tip.toFixed(2)}</dd></div>}
                 <div className="flex justify-between border-t border-slate-100 pt-1"><dt className="font-black">Total</dt><dd className="font-black">AED {finalFare.toFixed(2)}</dd></div>
               </dl>
+              {paidBy ? (
+                <button onClick={() => pay("cash")} className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-black">🙏 Thank the driver</button>
+              ) : <>
               <div className="flex gap-1.5">{[0, 5, 10].map((t) => <button key={t} onClick={() => setTip(t)} className={`flex-1 h-9 rounded-xl text-xs font-black ${tip === t ? "bg-amber-400" : "bg-slate-100"}`}>{t ? `Tip AED ${t}` : "No tip"}</button>)}</div>
               <div className="flex gap-2">
                 <button onClick={() => pay("card")} className="flex-1 h-12 rounded-2xl bg-slate-900 text-white font-black">💳 Card</button>
                 <button onClick={() => pay("cash")} className="flex-1 h-12 rounded-2xl bg-emerald-600 text-white font-black">💵 Cash</button>
               </div>
+              </>}
             </div>
           )}
           {shown.stage === "done" && (
             <div className="w-full max-w-sm rounded-[1.75rem] bg-white text-slate-900 shadow-2xl p-5 space-y-3 text-center">
               <div className="text-4xl">🚕</div>
               <h2 className="text-lg font-black">Thanks for riding with {local.company}</h2>
-              <p className="text-sm text-slate-500">{quote.km.toFixed(1)} km · paid AED {finalFare.toFixed(2)}</p>
+              <p className="text-sm text-slate-500">{quote.km.toFixed(1)} km · {paidBy ? `paid by ${paidBy}` : `paid AED ${finalFare.toFixed(2)}`}</p>
               <button onClick={onArrive} className="w-full h-12 rounded-2xl bg-amber-400 text-slate-950 font-black">Step out at {destination}</button>
             </div>
           )}

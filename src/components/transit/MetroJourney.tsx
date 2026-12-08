@@ -34,8 +34,10 @@ interface Hud {
   stage: Stage; next: string; nextAr: string; stopIndex: number; speed: number; countdown: number; doorsOpen: boolean; message: string;
 }
 
-export function MetroJourney({ fromMap, toMap, gold, look, onPay, onArrive, onCancel }: {
+export function MetroJourney({ fromMap, toMap, gold, look, onPay, onArrive, onCancel, paidBy }: {
   fromMap: string; toMap: string; gold: boolean; look?: AvatarLookProps;
+  /** Someone else pays the fare (the first job: your new employer gives you a topped-up Nol card). */
+  paidBy?: string;
   /** Charges the fare; false when the citizen can't pay. */
   onPay: (fare: number) => boolean;
   onArrive: () => void;
@@ -45,7 +47,7 @@ export function MetroJourney({ fromMap, toMap, gold, look, onPay, onArrive, onCa
   useScreenBusy(true);
   const route = useMemo(() => metroRoute(fromMap, toMap), [fromMap, toMap]);
   const stops = route?.stops ?? [];
-  const fare = metroFare(Math.max(1, stops.length - 1), gold);
+  const fare = paidBy ? 0 : metroFare(Math.max(1, stops.length - 1), gold);
   const sky = useMemo(() => dubaiSky(), []);
   const travel = useRef({ s: 0, speed: 0 });
   const doorOpen = useRef(0);
@@ -123,7 +125,7 @@ export function MetroJourney({ fromMap, toMap, gold, look, onPay, onArrive, onCa
         <div className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] inset-x-3 flex flex-col items-center gap-2">
           {error && <p className="rounded-xl bg-rose-600 text-white text-xs font-black px-3 py-2">{error}</p>}
           {shown.stage === "gate" && (
-            <button onClick={pay} className="h-16 px-6 rounded-[1.5rem] bg-white text-slate-900 font-black text-lg shadow-2xl active:scale-95">💳 Tap your Nol card · AED {fare}</button>
+            <button onClick={pay} className="h-16 px-6 rounded-[1.5rem] bg-white text-slate-900 font-black text-lg shadow-2xl active:scale-95">💳 {paidBy ? `Tap the Nol card from ${paidBy}` : `Tap your Nol card · AED ${fare}`}</button>
           )}
           {["riding", "dwell"].includes(shown.stage) && (
             <div className="flex flex-wrap justify-center gap-2">
@@ -139,7 +141,7 @@ export function MetroJourney({ fromMap, toMap, gold, look, onPay, onArrive, onCa
             <div className="w-full max-w-sm rounded-[1.75rem] bg-white text-slate-900 shadow-2xl p-5 space-y-3 text-center">
               <div className="text-4xl">🚇</div>
               <h2 className="text-lg font-black">You&apos;ve arrived at {dest.en}</h2>
-              <p className="text-sm text-slate-500">{stops.length - 1} stops on the {METRO.line} · AED {fare} {gold ? "Gold" : "Silver"} fare</p>
+              <p className="text-sm text-slate-500">{stops.length - 1} stops on the {METRO.line} · {paidBy ? `fare paid by ${paidBy}` : `AED ${fare} ${gold ? "Gold" : "Silver"} fare`}</p>
               <button onClick={onArrive} className="w-full h-12 rounded-2xl bg-red-600 text-white font-black">Step out into {dest.en.split("/")[0]}</button>
             </div>
           )}

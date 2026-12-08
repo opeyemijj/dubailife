@@ -4,27 +4,41 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { useCitizen } from "@/lib/citizenStore";
+import { updateCitizen, useCitizen } from "@/lib/citizenStore";
 import { FIRST_JOBS, saveGuestShift, type FirstJob as JobId } from "@/lib/firstDay";
 import { KarakRush } from "@/components/counter/KarakRush";
 import { KitchenRush } from "@/components/counter/KitchenRush";
 import { gameAudio } from "@/utils/gameAudio";
 import { ModalPortal } from "@/components/ui/modal-portal";
+import { FirstJobTrip, firstJobSpot } from "./FirstJobTrip";
 
-/** Pick a first job; signed in, it opens the real shift; not signed in, the shift is played here, then sign-up. */
+/** Pick a first job, travel there (taxi or metro, FirstJobTrip) and walk in; signed in, it opens the real shift; not
+ *  signed in, the shift is played here, then sign-up. */
 export function FirstJob() {
   const router = useRouter();
   const { citizen, hydrated } = useCitizen();
   const [job, setJob] = useState<JobId | null>(null);
+  const [trip, setTrip] = useState<JobId | null>(null);
   const [hired, setHired] = useState<{ stars: number; aed: number } | null>(null);
   const signedIn = hydrated && !!citizen?.id;
 
   const pick = (id: JobId) => {
     gameAudio.playClickSound();
-    const j = FIRST_JOBS.find((x) => x.id === id)!;
-    if (signedIn) router.push(j.href);
-    else setJob(id);
+    setTrip(id);
   };
+  // In the shop: a player is now there on the map too, then the real shift; a guest plays it here.
+  const arrived = (skipped: boolean) => {
+    const j = FIRST_JOBS.find((x) => x.id === trip);
+    if (!j) return;
+    if (signedIn) {
+      if (!skipped) { const at = firstJobSpot(j); updateCitizen((c) => ({ ...c, location: { ...at, placeId: j.place } })); }
+      router.push(j.href);
+      return;
+    }
+    setTrip(null);
+    setJob(j.id);
+  };
+  const tripJob = FIRST_JOBS.find((x) => x.id === trip);
   // The shift is over: keep it for when they sign up, and offer the free account once they've seen their result.
   const done = (r: { aed: number; stars: number }) => {
     if (!job) return;
@@ -43,7 +57,7 @@ export function FirstJob() {
             <h1 className="text-2xl font-black leading-tight">Get your first job</h1>
           </div>
         </header>
-        <p className="text-sm text-slate-600">Pick where you&apos;ll work. A shift takes about 2 minutes and you&apos;re paid by how well you serve.{signedIn ? "" : " Free, and no sign-up to start."}</p>
+        <p className="text-sm text-slate-600">Pick where you&apos;ll work, then get there by taxi or metro. A shift takes about 2 minutes and you&apos;re paid by how well you serve.{signedIn ? "" : " Free, and no sign-up to start."}</p>
         <div className="space-y-3">
           {FIRST_JOBS.map((j) => (
             <button key={j.id} onClick={() => pick(j.id)} className="w-full flex items-center gap-4 rounded-3xl bg-white p-4 text-left shadow-md active:scale-[0.99] transition-transform">
@@ -59,6 +73,7 @@ export function FirstJob() {
         {!signedIn && <p className="text-center text-xs text-slate-500">Already playing? <Link href="/?login=true" className="font-black text-emerald-700 underline">Log in</Link></p>}
       </div>
 
+      {tripJob && <FirstJobTrip job={tripJob} look={citizen?.look} onArrived={arrived} onCancel={() => setTrip(null)} />}
       {job === "karak" && <KarakRush demo={{ day: 1 }} onResult={done} onClose={close} />}
       {(job === "kfc" || job === "mcd") && <KitchenRush kitchen={job} demo={{ level: 1 }} onResult={done} onClose={close} />}
 

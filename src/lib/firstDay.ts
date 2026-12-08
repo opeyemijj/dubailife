@@ -9,10 +9,14 @@ import { useSyncExternalStore } from "react";
 import type { Citizen } from "@/lib/citizenStore";
 
 /** The first jobs: each is a food game where a shift is a day's work, paid by how well you do. */
+/** `place` is the building on the map you travel to (components/firstjob/FirstJobTrip); `boss` greets you at the door. */
 export const FIRST_JOBS = [
-  { id: "karak", name: "Karak House", icon: "☕", blurb: "Brew karak and serve luqaimat at Karak House", href: "/cafe?play=1" },
-  { id: "kfc", name: "KFC", icon: "🍗", blurb: "Fry chicken and serve buckets on Sheikh Zayed Road", href: "/kitchen/kfc" },
-  { id: "mcd", name: "McDonald's", icon: "🍔", blurb: "Grill burgers and serve meals", href: "/kitchen/mcd" },
+  { id: "karak", name: "Karak House", icon: "☕", blurb: "Brew karak and serve luqaimat at Karak House", href: "/cafe?play=1", place: "yalla-karak-cafeteria",
+    boss: { name: "Uncle Omar", role: "the manager", line: "You made it! Wash your hands, apron on. The karak won't brew itself." } },
+  { id: "kfc", name: "KFC", icon: "🍗", blurb: "Fry chicken and serve buckets on Sheikh Zayed Road", href: "/kitchen/kfc", place: "kfc-szr",
+    boss: { name: "Priya", role: "the shift manager", line: "Welcome to the team! Cap on, the lunch rush starts now." } },
+  { id: "mcd", name: "McDonald's", icon: "🍔", blurb: "Grill burgers and serve meals", href: "/kitchen/mcd", place: "mcdonalds-szr",
+    boss: { name: "Hassan", role: "the crew trainer", line: "Good timing! Grab a cap, I'll put you on the grill." } },
 ] as const;
 export type FirstJob = (typeof FIRST_JOBS)[number]["id"];
 
