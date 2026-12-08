@@ -122,7 +122,7 @@
   },
   "interview": [
     {
-      "q": "A client wants their small studio to feel bigger. You…",
+      "q": "A client wants their small studio to feel bigger. What do you do?",
       "options": [
         "Fill it with dark, heavy furniture",
         "Use light colours, mirrors and fewer, well-placed pieces",
@@ -131,7 +131,7 @@
       "answer": 1
     },
     {
-      "q": "A client's budget is AED 10,000 but they love a AED 38,000 piano. You…",
+      "q": "A client's budget is AED 10,000 but they love a AED 38,000 piano. What do you do?",
       "options": [
         "Show options that fit the budget and explain the trade-offs",
         "Order the piano anyway",
@@ -140,7 +140,7 @@
       "answer": 0
     },
     {
-      "q": "You're handed the client's key. You…",
+      "q": "You're handed the client's key. What do you do?",
       "options": [
         "Lend it to a friend",
         "Keep it for a spare",

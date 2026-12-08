@@ -3,7 +3,7 @@
 import { FIRST_JOBS, guestShift } from "@/lib/firstDay";
 import { isInviteCode, pendingInvite, rememberInvite } from "@/lib/invites";
 import { requestPasswordReset } from "@/lib/email";
-import { InstallBonus } from "@/components/pwa/InstallApp";
+import { InstallApp } from "@/components/pwa/InstallApp";
 import { compact, useSiteStats } from "@/lib/siteStats";
 import { PLACES } from "@/lib/city/places";
 import React, { useEffect, useState } from "react";
@@ -87,6 +87,7 @@ export function LandingOverlay({
   const awaitingEmail = authTab === "signup" && searchParams.get("confirm") === "email";
   const [authError, setAuthError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [moreLinks, setMoreLinks] = useState(false);
   const [resent, setResent] = useState(false);
 
   // Login form state
@@ -235,20 +236,6 @@ export function LandingOverlay({
       <div className="absolute bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] sm:bottom-8 left-0 w-full z-40 pointer-events-none px-4">
         <div className="max-w-md mx-auto bg-white/95 backdrop-blur-2xl border border-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] rounded-3xl p-4 sm:p-5 pointer-events-auto text-center space-y-3.5">
           
-          {/* Citizens Playing Header */}
-          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
-            {/* 4 Overlapping Avatar Circles */}
-            <div className="flex items-center -space-x-2">
-              <div className="w-6 h-6 rounded-full border-2 border-white bg-amber-400 flex items-center justify-center text-xs">🧔🏾</div>
-              <div className="w-6 h-6 rounded-full border-2 border-white bg-pink-400 flex items-center justify-center text-xs">👩🏻</div>
-              <div className="w-6 h-6 rounded-full border-2 border-white bg-blue-400 flex items-center justify-center text-xs">👨🏽</div>
-              <div className="w-6 h-6 rounded-full border-2 border-white bg-emerald-400 flex items-center justify-center text-xs">🧕🏼</div>
-            </div>
-            <span>
-              <strong className="font-black text-slate-900">Real players</strong> · free to play
-            </span>
-          </div>
-
           {/* Action Buttons */}
           {isLoggedIn ? (
             <div className="flex flex-row gap-2">
@@ -275,50 +262,51 @@ export function LandingOverlay({
               >
                 💼 Get your first job · free
               </button>
-              <button
-                onClick={handleOpenLogIn}
-                className="w-full py-2.5 px-6 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-98 text-slate-800 border border-slate-200 font-bold text-sm transition-all"
-              >
-                I already have an Emirates ID · Log in
-              </button>
-
-              {/* 1-Tap Google Sign-In */}
-              <div className="flex items-center justify-center pt-0.5">
+              {/* Already playing: log in, or Google, side by side */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={handleOpenLogIn}
+                  className="py-2.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm active:scale-[0.98] transition-all"
+                >
+                  Log in
+                </button>
                 <button
                   type="button"
                   onClick={() => handleOAuthSignIn("google")}
-                  className="w-full py-2.5 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-slate-300 text-slate-800 font-bold text-xs sm:text-sm shadow-sm hover:shadow transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2.5"
+                  aria-label="Continue with Google"
+                  className="py-2.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                 >
-                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden>
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
                     <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
                     <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
                   </svg>
-                  <span>Continue with Google</span>
+                  <span>Google</span>
                 </button>
               </div>
             </div>
           )}
 
-          <div className="flex justify-center"><InstallBonus /></div>
-
-          {/* What Dubai Life is, and the social accounts */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs font-bold text-slate-500">
-            <Link href="/wiki" className="px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-black flex items-center gap-1 transition-colors">
-              <span aria-hidden="true">📖</span>
-              <span>How to play · Wiki</span>
-            </Link>
-            <Link href="/about" className="hover:text-slate-800 transition-colors">About</Link>
-            <Link href="/privacy" className="hover:text-slate-800 transition-colors">Privacy</Link>
-            <Link href="/terms" className="hover:text-slate-800 transition-colors">Terms</Link>
-            <Link href="/cookies" className="hover:text-slate-800 transition-colors">Cookies</Link>
-            <Link href="/investors" className="hover:text-slate-800 transition-colors">Investors</Link>
-            <Link href="/legal" className="hover:text-slate-800 transition-colors">Legal</Link>
-            {SOCIALS.map((n) => n.href
-              ? <a key={n.label} href={n.href} target="_blank" rel="noopener noreferrer" className="hover:text-slate-800 transition-colors">{n.label}</a>
-              : <span key={n.label} className="hover:text-slate-800 cursor-pointer transition-colors">{n.label}</span>)}
+          {/* Everything else, small and out of the way: how to play, the app, and the site's links behind "More". */}
+          <div className="flex items-center justify-center gap-4 text-xs font-bold text-slate-500">
+            <Link href="/wiki" className="hover:text-slate-800">How to play</Link>
+            <InstallApp />
+            <button type="button" onClick={() => setMoreLinks((m) => !m)} aria-expanded={moreLinks} className="hover:text-slate-800">More {moreLinks ? "▴" : "▾"}</button>
           </div>
+          {moreLinks && (
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-bold text-slate-400">
+              <Link href="/about" className="hover:text-slate-700">About</Link>
+              <Link href="/privacy" className="hover:text-slate-700">Privacy</Link>
+              <Link href="/terms" className="hover:text-slate-700">Terms</Link>
+              <Link href="/cookies" className="hover:text-slate-700">Cookies</Link>
+              <Link href="/investors" className="hover:text-slate-700">Investors</Link>
+              <Link href="/legal" className="hover:text-slate-700">Legal</Link>
+              {SOCIALS.map((n) => n.href
+                ? <a key={n.label} href={n.href} target="_blank" rel="noopener noreferrer" className="hover:text-slate-700">{n.label}</a>
+                : <span key={n.label}>{n.label}</span>)}
+            </div>
+          )}
 
         </div>
       </div>

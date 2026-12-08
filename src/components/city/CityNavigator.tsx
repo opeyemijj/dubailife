@@ -20,6 +20,8 @@ import { buyFlat, flatRoute, flatTitle, listFlats, rentFlat, type FlatView } fro
 import { adjustBalance, refreshCitizen, updateCitizen, useCitizen } from "@/lib/citizenStore";
 import { gameAudio } from "@/utils/gameAudio";
 import { VenueDressCodeModal } from "./VenueDressCodeModal";
+import { getVenueDressCode } from "@/lib/city/dressCodes";
+import { accountDay } from "@/lib/firstDay";
 import { TaxiJourney } from "@/components/transit/TaxiJourney";
 import { MetroJourney } from "@/components/transit/MetroJourney";
 import { instantFare, metroPlan, stationPoint, taxiQuote } from "@/lib/transit";
@@ -33,6 +35,7 @@ import { myStay, type Stay } from "@/lib/hotels";
 import { CITIES, cityOfPlace, type CityId } from "@/lib/city/cities";
 
 export type TravelMode = "walk" | "taxi" | "metro" | "direct" | "drive";
+const TRAVEL_PREF = "dl-travel-mode";
 
 export interface Destination {
   place: Place;
@@ -81,6 +84,10 @@ export function CityNavigator({ place, journeyVenueId, playerPos, onTravel, onCl
     router.replace(place.route);
   }, [isAirport, place.id, place.route, router]);
   const [dressCodeVenue, setDressCodeVenue] = useState<Venue | null>(null);
+  // Picking a venue goes straight to the trip (the retention review, 2026-12-08: outfits are a choice, not a gate);
+  // its dress code and "change outfit first" sit on the trip sheet.
+  const [pickedVenue, setPickedVenue] = useState<Venue | null>(null);
+  const pickVenue = (v: Venue) => { setPickedVenue(v); setDestination({ place, label: v.name, route: `/place/${place.id}/${v.id}` }); };
   // The last few metres in 3D before going in (venues; homes open straight away).
   const [arriving, setArriving] = useState<{ taxi: boolean; own?: ParkedCar } | null>(null);
   const enter = (taxi: boolean, own?: ParkedCar) => {
@@ -233,19 +240,26 @@ export function CityNavigator({ place, journeyVenueId, playerPos, onTravel, onCl
         onClose={travelling ? undefined : onClose}
       >
         {destination ? (
+          <>
+          {pickedVenue && !travelling && destination.route === `/place/${place.id}/${pickedVenue.id}` && (
+            <button onClick={() => setDressCodeVenue(pickedVenue)} className="w-full mb-2 flex items-center gap-2 px-3 py-2 rounded-xl bg-violet-50 border border-violet-100 text-left text-xs font-bold text-violet-800">
+              <span className="text-base">👗</span><span className="flex-1">Dress code: {getVenueDressCode(pickedVenue).title}</span><span className="font-black">Change outfit first ›</span>
+            </button>
+          )}
           <Journey destination={destination} playerPos={playerPos} travelling={travelling} onGo={go} gold={metroGold} onGold={setMetroGold} cars={myCars} licensed={licensed} city={cityOfPlace(place.id)} />
+          </>
         ) : (
           <>
-            <PlaceIntro place={place} onPick={(v) => setDressCodeVenue(v)} />
+            <PlaceIntro place={place} onPick={pickVenue} />
             {place.kind === "residential" || place.kind === "home" ? (
               <FlatsDirectory place={place} onPick={(f) => setDestination({ place, label: flatTitle(f), route: flatRoute(f) })} />
             ) : place.route ? (
               // Its own 3D page (a car showroom): straight to the journey, no dress code.
               <button onClick={() => setDestination({ place, label: place.name, route: place.route! })} className="w-full py-3 rounded-xl bg-emerald-500 text-white font-black flex items-center justify-center gap-2"><DoorOpen className="w-4 h-4" /> Go to {place.name}</button>
             ) : place.venues.length === 1 ? (
-              <SingleVenue venue={place.venues[0]} showBlurb={place.venues[0].blurb !== place.blurb} onGo={() => setDressCodeVenue(place.venues[0])} />
+              <SingleVenue venue={place.venues[0]} showBlurb={place.venues[0].blurb !== place.blurb} onGo={() => pickVenue(place.venues[0])} />
             ) : (
-              <Directory place={place} onPick={(v) => setDressCodeVenue(v)} />
+              <Directory place={place} onPick={pickVenue} />
             )}
           </>
         )}
@@ -584,6 +598,16 @@ function Journey({ destination, playerPos, travelling, onGo, gold, onGold, cars:
   const dist = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 10) * 10} m`);
   const metroMinutes = plan ? Math.round(walkMinutes(plan.walkTo) + plan.stops * 2.5 + 4 + walkMinutes(plan.walkFrom)) : 0;
   const km = metres >= 1000 ? `${(metres / 1000).toFixed(1)} km` : `${Math.round(metres / 10) * 10} m`;
+  // The way you went last time is highlighted; in your first week, "Go directly" leads (the retention review).
+  const [pref] = useState<TravelMode | null>(() => {
+    try { const m = localStorage.getItem(TRAVEL_PREF); if (m) return m as TravelMode; } catch { /* storage blocked */ }
+    return accountDay(citizen) < 7 ? "direct" : null;
+  });
+  const choose = (m: TravelMode) => { try { localStorage.setItem(TRAVEL_PREF, m); } catch { /* storage blocked */ } onGo(m); };
+  const lead = (m: TravelMode, fallback: boolean) => (pref ? pref === m : fallback);
+  const directOption = !here && (
+    <Option icon={<Zap className="w-5 h-5" />} title="Go directly" note={`Arrive instantly · ${aed(instant)} premium`} onClick={() => choose("direct")} disabled={(citizen?.balance ?? 0) < instant} primary={pref === "direct"} />
+  );
 
   if (travelling) {
     return (
@@ -596,19 +620,20 @@ function Journey({ destination, playerPos, travelling, onGo, gold, onGold, cars:
   }
   return (
     <>
+      {pref === "direct" && directOption}
       <p className="text-sm text-slate-600">{here ? `You're right outside ${destination.place.name}.` : `${destination.place.name} is ${km} away.`}</p>
       {here ? (
-        <Option icon={<DoorOpen className="w-5 h-5" />} title="Walk in" note="You're at the entrance" onClick={() => onGo("walk")} primary />
+        <Option icon={<DoorOpen className="w-5 h-5" />} title="Walk in" note="You're at the entrance" onClick={() => choose("walk")} primary />
       ) : (
         <>
-          <Option icon={<Footprints className="w-5 h-5" />} title="Walk" note={`≈ ${walkMinutes(metres)} min · free`} onClick={() => onGo("walk")} primary={metres < 1200 && !cars.length} />
+          <Option icon={<Footprints className="w-5 h-5" />} title="Walk" note={`≈ ${walkMinutes(metres)} min · free`} onClick={() => choose("walk")} primary={lead("walk", metres < 1200 && !cars.length)} />
           {cars.length > 0 && (
             <Option
               icon={<span className="text-lg">🚗</span>}
               title={cars.length === 1 ? `Drive your ${cars[0].car.make} ${cars[0].car.model}` : "Drive your car"}
               note={`≈ ${taxiMinutes(metres)} min · you drive · ${cars[0].car.electric ? "⚡ battery" : "⛽ fuel"} ${Math.round(cars[0].fuel)}%${cars[0].fuel < fuelFor(cars[0].car, metres) + 1 ? ` (${cars[0].car.electric ? "charge" : "fill up"} on the way)` : ""}`}
-              onClick={() => onGo("drive")}
-              primary
+              onClick={() => choose("drive")}
+              primary={lead("drive", true)}
             />
           )}
           {licensed === false && !away && (
@@ -622,14 +647,15 @@ function Journey({ destination, playerPos, travelling, onGo, gold, onGold, cars:
               <button onClick={() => router.push("/driving")} className="w-full h-11 rounded-full bg-amber-500 text-white font-black text-sm">🪪 Go to driving school &amp; get your license</button>
             </div>
           )}
-          <Option icon={<Car className="w-5 h-5" />} title={`${CITIES[city].name} Taxi`} note={`≈ ${taxiMinutes(metres)} min · ${aed(fare)} (12 minimum)`} onClick={() => onGo("taxi")} disabled={(citizen?.balance ?? 0) < fare} primary={metres >= 1200 && !cars.length} />
+          <Option icon={<Car className="w-5 h-5" />} title={`${CITIES[city].name} Taxi`} note={`≈ ${taxiMinutes(metres)} min · ${aed(fare)} (12 minimum)`} onClick={() => choose("taxi")} disabled={(citizen?.balance ?? 0) < fare} primary={lead("taxi", metres >= 1200 && !cars.length)} />
           {plan ? (
             <>
               <Option
                 icon={<TrainFront className="w-5 h-5" />}
                 title="Walk to the nearest metro + ride"
                 note={`≈ ${metroMinutes} min · walk ${dist(plan.walkTo)} to ${plan.from.en} → ${plan.stops} stop${plan.stops > 1 ? "s" : ""} to ${plan.to.en} → walk ${dist(plan.walkFrom)} · ${aed(metroCost)}`}
-                onClick={() => onGo("metro")}
+                onClick={() => choose("metro")}
+                primary={pref === "metro"}
                 disabled={(citizen?.balance ?? 0) < metroCost}
               />
               <div className="flex gap-1.5 pl-14">
@@ -643,9 +669,7 @@ function Journey({ destination, playerPos, travelling, onGo, gold, onGold, cars:
           ) : null}
         </>
       )}
-      {!here && (
-        <Option icon={<Zap className="w-5 h-5" />} title="Go directly" note={`Arrive instantly · ${aed(instant)} premium`} onClick={() => onGo("direct")} disabled={(citizen?.balance ?? 0) < instant} />
-      )}
+      {pref !== "direct" && directOption}
     </>
   );
 }

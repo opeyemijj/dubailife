@@ -92,6 +92,9 @@ type Panel =
   | null;
 
 /** Something a Local offers without being asked: a gift, or to come along to another venue. */
+/** Invitations to go somewhere else wait this long after you arrive: don't pull players out of where they just went. */
+const INVITE_AFTER_MS = 5 * 60_000;
+
 type Offer = { local: Local; kind: "welcome" | "daily" } | { local: Local; kind: "invite"; to: Gathering; here: boolean };
 
 const ANCHORS: StationKind[] = ["till", "reception", "menu", "counter", "bar", "tickets"];
@@ -819,25 +822,34 @@ export function VenueExperience({ place, venue: baseVenue }: { place: Place; ven
   const live = useRef({ locals: localsHere.locals, gifts, offer, panel, now: localsHere.now, username: citizen?.username ?? "" });
   useEffect(() => { live.current = { locals: localsHere.locals, gifts, offer, panel, now: localsHere.now, username: citizen?.username ?? "" }; });
 
-  // On arrival a Local says hello and offers a gift; with nobody here, point to where they are.
+  // On arrival a Local says hello and offers a gift.
   const greetReady = !!gifts && localsHere.now > 0;
   useEffect(() => {
     if (!greetReady) return;
     const t = setTimeout(() => {
-      const { locals, gifts: g, now, username } = live.current;
+      const { locals, gifts: g, username } = live.current;
       const first = locals[0];
       if (first) {
         bubble(first.id, greeting(first, username, venue.name));
         if (!g?.welcome || !g?.daily) setOffer({ local: first, kind: !g?.welcome ? "welcome" : "daily" });
-      } else {
-        const to = elsewhere(place.id, venue.id, now);
-        if (to) setOffer({ local: to.locals[0], kind: "invite", to, here: false });
       }
     }, 4000);
     return () => clearTimeout(t);
-  }, [greetReady, bubble, place.id, venue.id, venue.name]);
+  }, [greetReady, bubble, venue.name]);
 
-  // Locals chat among themselves, and now and then invite you somewhere else.
+  // Nobody here: after a while (not on arrival: the retention review, 2026-12-08), point to where the Locals are.
+  useEffect(() => {
+    if (hasLocals) return;
+    const t = setTimeout(() => {
+      const { offer: o, panel: p, now } = live.current;
+      if (o || p) return;
+      const to = elsewhere(place.id, venue.id, now);
+      if (to) setOffer({ local: to.locals[0], kind: "invite", to, here: false });
+    }, INVITE_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [hasLocals, place.id, venue.id]);
+
+  // Locals chat among themselves, and now and then (after the first few minutes) invite you somewhere else.
   useEffect(() => {
     if (!hasLocals) return;
     let n = 0;
@@ -846,7 +858,7 @@ export function VenueExperience({ place, venue: baseVenue }: { place: Place; ven
       if (!locals.length) return;
       n++;
       const who = locals[n % locals.length];
-      if (n % 4 === 0 && !o && !p && g && g.hops < 5) {
+      if (n % 4 === 0 && n * 18000 >= INVITE_AFTER_MS && !o && !p && g && g.hops < 5) {
         const to = elsewhere(place.id, venue.id, now, who.id);
         if (to) {
           bubble(who.id, inviteLine(who, to.venue.name, n));

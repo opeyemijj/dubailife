@@ -90,7 +90,7 @@ export const SCREEN_CALLOUTS = [
   {
     id: 3,
     title: "Bottom Dock, Live Pulse & Phone",
-    text: "Switch between **Map · Home · Top · Alerts · Wallet · Me**, or tap the **🔥 Hotspot chip** to jump where citizens are gathered. Above the dock, **Live City Pulse** banners let you join open game tables, VIP bottle drops & house parties in 1 tap. The **📱 Phone** button opens Jobs, Rides, Delivery, Clinic, Cars, Decor & Hayati.",
+    text: "Switch between **Map · Home · Top · Alerts · Wallet · Me**, or tap the **🔥 Hotspot chip** to jump where players are gathered. Above the dock, **Live City Pulse** banners let you join open game tables, VIP bottle drops & house parties in 1 tap. The **📱 Phone** button opens Jobs, Rides, Delivery, Clinic, Cars, Decor & Hayati.",
     box: { left: "4%", top: "84%", width: "92%", height: "12%" },
     pin: { top: "calc(90% * 0.98 + 1%)", left: "0" },
   },
@@ -116,7 +116,7 @@ export const WIKI_HUBS: WikiHub[] = [
     icon: "🌅",
     title: "Start here",
     subtitle:
-      "New in Dubai? Your account, your 3D Citizen, reading the screen, and surviving your first day.",
+      "New in Dubai? Your account, your 3D character, reading the screen, and surviving your first day.",
     toneA: "#FFF6DC",
     toneB: "#FDE7A6",
     childLinks: [
@@ -283,7 +283,7 @@ export const WIKI_HUBS: WikiHub[] = [
         title: "The 6 Real-Time Needs & Moods",
         badge: "Sims Core",
         summary:
-          "Your Citizen has six physical and social needs from 0% to 100% that slowly drop every hour you play (capped at 2 hours while offline so returning after a week is never a disaster).",
+          "Your character has six physical and social needs from 0% to 100% that slowly drop every hour you play (capped at 2 hours while offline so returning after a week is never a disaster).",
         bullets: [
           "**🍽️ Hunger** (drops 6/hr) — Eat at restaurants, order **Talabat/Deliveroo** in the Phone, or cook at your home kitchen stove/fridge.",
           "**⚡ Energy** (drops 4/hr) — Sleep in your bed at home or grab karak/espresso at a café.",
@@ -541,7 +541,7 @@ export const WIKI_HUBS: WikiHub[] = [
           "**Knocking on Doors**: Visit a friend's apartment on the map and knock — if they let you in, you'll appear inside their 3D home together!",
           "**👨‍👩‍👧 Family App (`Phone → Family`)**: Ask friends out, go on dates, propose, host a **Dubai Wedding**, have babies and watch them grow week by week, and add your relatives!",
         ],
-        cta: { label: "Meet Citizens", href: "/citizens" },
+        cta: { label: "Meet players", href: "/citizens" },
       },
     ],
   },
@@ -845,6 +845,7 @@ export const WIKI_HUBS: WikiHub[] = [
             ["Host a Space with 5+ listeners", "AED 5,000"],
             ["A friend joins your party or Space from your invite", "AED 5,000 each"],
             ["Someone new signs up with your link and plays", "AED 25,000"],
+            ["That friend is still playing on their Day 3 (you both get it)", "AED 10,000 each"],
             ["Win a game against a friend (first 5 a day)", "AED 2,000"],
             ["Spend 10+ minutes at a party or Space", "AED 2,000 (once a day)"],
             ["Add 5 friends when you join", "AED 5,000 (once)"],

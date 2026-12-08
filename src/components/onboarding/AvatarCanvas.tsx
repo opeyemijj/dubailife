@@ -99,7 +99,7 @@ export function AvatarCanvas({ look }: { look: AvatarLookProps }) {
         </group>
       </Canvas>}
 
-      <SceneLoadingOverlay label="Preparing your citizen" />
+      <SceneLoadingOverlay label="Preparing your character" />
 
       {/* Floating Drag Indicator hint */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-none bg-slate-900/60 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-lg">

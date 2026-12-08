@@ -314,6 +314,12 @@ export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () 
           {!result.stars && result.lives !== undefined && <p className="text-center text-sm font-black text-rose-300">💔 You lost a life · {result.lives}/{result.max} left</p>}
           {result.nextDay && <p className="rounded-2xl bg-emerald-500/20 text-emerald-200 text-center p-2 text-sm font-black">Day {day + 1} unlocked{CFG.menu && unlocked(day + 1).length > unlocked(day).length ? `: new dish, ${NAME[unlocked(day + 1).at(-1)!]}!` : "!"}</p>}
           {result.pack && <p className="text-center text-sm font-bold text-cyan-200">📒 You earned a sticker pack.</p>}
+          {(() => {
+            // What's next (the retention review: give a reason to come back): the next new dish and when.
+            const reached = result.nextDay ? day + 1 : day;
+            const next = DISHES.filter((d) => CFG.menu[d].from > reached).sort((x, y) => CFG.menu[x].from - CFG.menu[y].from)[0];
+            return next ? <p className="text-center text-sm font-bold text-amber-200">🔜 {NAME[next]} unlocks on day {CFG.menu[next].from}{result.paid === false && !demo ? " · tomorrow's shifts are paid again" : ""}</p> : null;
+          })()}
           {result.stars > 0 && <p className="text-center text-xs text-white/60">Your ⭐ unlock the café&apos;s story (Story tab).</p>}
           {error && <p className="text-center text-sm font-bold text-rose-300">{error}</p>}
           <button onClick={() => setPhase("menu")} className="w-full h-14 rounded-2xl bg-amber-400 text-amber-950 text-lg font-black">{result.nextDay ? `On to day ${day + 1} ▶` : "Try again ▶"}</button>

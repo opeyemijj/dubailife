@@ -39,6 +39,10 @@ export interface LifeTick {
   livingCost?: number;
   fines?: number;
   overstayDays?: number;
+  /** Welcome-back gift after 2+ days away (engagement.welcomeBack). */
+  gift?: number;
+  /** A visit or student visa that would have lapsed while away got a free grace. */
+  visaGrace?: boolean;
   paid?: number;
   yield?: number;
   visaExpired?: VisaTier | null;
@@ -83,7 +87,7 @@ export function syncLife(): Promise<LifeTick | null> {
       const r = data as LifeStatus & LifeTick;
       set(r);
       lastTick = r.ticks > 0 ? r : null;
-      if ((r.paid ?? 0) > 0 || (r.yield ?? 0) > 0) refreshCitizen();
+      if ((r.paid ?? 0) > 0 || (r.yield ?? 0) > 0 || (r.gift ?? 0) > 0) refreshCitizen();
       return r;
     } finally {
       syncing = null;

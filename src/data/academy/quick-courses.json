@@ -23,7 +23,7 @@
         { "title": "Respect in public", "points": ["Dress modestly in mosques, government buildings and traditional places.", "In Ramadan, don't eat, drink or smoke openly in public during fasting hours.", "Ask before you photograph people, especially women and families."] }
       ],
       "quiz": [
-        { "q": "You've had enough gahwa. You…", "options": ["Put the cup upside down", "Gently shake the cup as you hand it back", "Leave it full"], "answer": 1 },
+        { "q": "You've had enough gahwa. What do you do?", "options": ["Put the cup upside down", "Gently shake the cup as you hand it back", "Leave it full"], "answer": 1 },
         { "q": "Gahwa is usually served with…", "options": ["Dates", "Cake", "Ice"], "answer": 0 },
         { "q": "When giving or receiving, use…", "options": ["Your left hand", "Either hand", "Your right hand"], "answer": 2 }
       ]

@@ -181,7 +181,7 @@ export function TopUsersList({ start = "week", dark = false, onAdded }: { start?
   );
 }
 
-/** Whether I show up as available to chat (on unless switched off). */
+/** Whether I show up as available to chat (off for new players until they turn it on). */
 function ChatSwitch({ dark }: { dark: boolean }) {
   const [on, setOn] = useState<boolean | null>(null);
   useEffect(() => { void supabase().rpc("my_available_to_chat").then(({ data }) => setOn(data !== false)); }, []);

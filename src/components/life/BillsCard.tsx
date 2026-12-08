@@ -7,10 +7,15 @@ import { myBills, payDailyBills, type BillDay, type BillPart } from "@/lib/bills
 import { refreshCitizen } from "@/lib/citizenStore";
 import { openHelp } from "@/lib/help";
 import { formatAED } from "@/lib/commerce";
+import { dailyBurn, useLifeLoop } from "@/lib/lifeLoop";
 
 export function BillsCard({ me }: { me?: string }) {
   const [data, setData] = useState<{ days: BillDay[]; owed: number; next: { parts: BillPart[]; total: number } } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Home, commute and phone (the Blueprint, charged at 09:00 by life_sync) are part of a day's cost too: one number,
+  // the same one onboarding showed (the retention review, 2026-12-08).
+  const life = useLifeLoop();
+  const home = life ? life.daily || dailyBurn(life.monthly) : 0;
   useEffect(() => {
     if (!me) return;
     let live = true;
@@ -40,8 +45,9 @@ export function BillsCard({ me }: { me?: string }) {
         </div>
       )}
       <div>
-        <p className="text-xs font-black uppercase tracking-widest text-white/40 mb-1">A day costs you {formatAED(data.next.total)}</p>
+        <p className="text-xs font-black uppercase tracking-widest text-white/40 mb-1">A day costs you {formatAED(data.next.total + home)}</p>
         <ul className="space-y-1">
+          {home > 0 && <li className="flex items-center gap-2 text-sm"><span>🏠</span><span className="flex-1 truncate text-white/70">Home, commute &amp; phone</span><span className="font-bold">{formatAED(home)}</span></li>}
           {data.next.parts.map((p) => (
             <li key={p.id} className="flex items-center gap-2 text-sm"><span>{p.icon}</span><span className="flex-1 truncate text-white/70">{p.label}</span><span className="font-bold">{formatAED(p.amount)}</span></li>
           ))}

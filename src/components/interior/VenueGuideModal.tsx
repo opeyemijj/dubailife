@@ -180,7 +180,7 @@ export function VenueGuideModal({ venue, open, onOpenChange }: VenueGuideModalPr
               <div>• <b>Tap Floor / Station</b>: Walk there</div>
               <div>• <b>Drag Screen</b>: Orbit camera 360°</div>
               <div>• <b>Pinch / Scroll</b>: Zoom in & out</div>
-              <div>• <b>Tap Citizens</b>: Chat & treat</div>
+              <div>• <b>Tap People</b>: Chat & treat</div>
             </div>
           </div>
 

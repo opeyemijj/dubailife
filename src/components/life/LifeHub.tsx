@@ -168,9 +168,10 @@ function WelcomeBack({ r, onClose }: { r: LifeStatus & LifeTick; onClose: () => 
       <div className="fixed inset-0 z-[175] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Welcome back">
         <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden />
         <div className="relative w-full sm:max-w-sm bg-white text-slate-900 rounded-t-[2rem] sm:rounded-[2rem] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3 shadow-2xl animate-in slide-in-from-bottom-8 duration-300">
-          <div className="text-center"><div className="text-4xl">👋</div><h3 className="font-black text-xl">Welcome back to Dubai</h3>
+          <div className="text-center"><div className="text-4xl">{(r.gift ?? 0) > 0 ? "🎁" : "👋"}</div><h3 className="font-black text-xl">Welcome back to Dubai</h3>
             <p className="text-xs text-slate-500">You were away {r.ticks} days. Only {r.charged} {r.charged === 1 ? "day was" : "days were"} charged.</p></div>
           <div className="rounded-2xl bg-slate-50 px-3">
+            {(r.gift ?? 0) > 0 && row("Welcome back gift", `+AED ${r.gift!.toLocaleString()}`, "text-emerald-600")}
             {row("Living costs", `−AED ${(r.livingCost ?? 0).toLocaleString()}`, "text-rose-600")}
             {(r.fines ?? 0) > 0 && row("Overstay fines", `−AED ${r.fines!.toLocaleString()}`, "text-rose-600")}
             {(r.yield ?? 0) > 0 && row("Discipline Yield", `+AED ${r.yield!.toLocaleString()}`, "text-emerald-600")}
@@ -178,6 +179,7 @@ function WelcomeBack({ r, onClose }: { r: LifeStatus & LifeTick; onClose: () => 
             {row("Wallet", `AED ${r.balance.toLocaleString()}`)}
             {row("Runway", Number.isFinite(runway) ? `${runway} days` : "∞")}
             {r.visaTier !== "GOLDEN" && row(visa.label, `${r.visaDaysLeft} days left`, r.visaDaysLeft <= 5 ? "text-rose-600" : "")}
+            {r.visaGrace && row("Visa grace", "Renewed free while you were away", "text-emerald-600")}
             {r.visaExpired && row("Visa ended", `${visaInfo(r.visaExpired).label} → Visit`, "text-amber-600")}
           </div>
           <p className="text-sm font-bold text-center">{next.text}</p>

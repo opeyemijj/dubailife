@@ -56,7 +56,7 @@ export function FirstJob() {
             </button>
           ))}
         </div>
-        {!signedIn && <p className="text-center text-xs text-slate-500">Already a citizen? <Link href="/?login=true" className="font-black text-emerald-700 underline">Log in</Link></p>}
+        {!signedIn && <p className="text-center text-xs text-slate-500">Already playing? <Link href="/?login=true" className="font-black text-emerald-700 underline">Log in</Link></p>}
       </div>
 
       {job === "karak" && <KarakRush demo={{ day: 1 }} onResult={done} onClose={close} />}

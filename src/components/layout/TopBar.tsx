@@ -18,6 +18,7 @@ import { openDiscover } from "@/lib/discover";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import { openSheet } from "@/components/layout/HudSheets";
 import { gameAudio } from "@/utils/gameAudio";
+import { daysUntil, myEconomy, type MyJob } from "@/lib/economy";
 import { useServices } from "@/lib/cityServices";
 import { useEmbedded } from "@/components/layout/Embed";
 import { CitySwitcher } from "@/components/city/CitySwitcher";
@@ -70,7 +71,7 @@ export function TopBar({ walletBalance: walletOverride, cities = false }: TopBar
               <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-white ${visaUrgent ? "bg-rose-500 animate-pulse" : "bg-emerald-500"}`} />
             </div>
             {life ? (
-              <span className="hidden xs:flex flex-col items-start leading-none">
+              <span className="flex flex-col items-start leading-none">
                 <span className="text-[10px] font-black text-slate-900 flex items-center gap-0.5">
                   🔥{life.streak}d
                 </span>
@@ -164,6 +165,7 @@ function StatusPanel({ onClose, mood, balance }: { onClose: () => void; mood: Mo
 
         <Row icon={<Gift className="w-5 h-5" />} title={goal ? `${goal.icon} ${goal.label}` : citizen?.job ? "Pick a goal" : "Get a job"} sub={goal ? `Your next goal · AED ${goal.reward.toLocaleString()}` : "Your next goal"}
           href={goal?.href ?? (citizen?.job ? undefined : "/jobs")} onClick={goal?.href || !citizen?.job ? onClose : act(() => openLife("goals"))} />
+        <PaydayRow onOpen={act(() => openPhone("jobs"))} />
         <Row icon={<Flame className="w-5 h-5 text-orange-500" />} title={life ? `${life.streak}-day streak` : "Streak"} sub={visa && life ? `${visa.label} · ${life.visaDaysLeft} days left` : "Streak & visa"} onClick={act(() => openLife(visa ? "visa" : "season"))} />
         <Row icon={<MoodFace mood={mood} />} title={mood.label} sub={mood.face === "sick" ? "See a doctor on Dubai Health" : "See what you need"} onClick={act(() => (mood.face === "sick" ? openPhone("clinic") : openLife("needs")))} />
         <Row icon={<Wallet className="w-5 h-5" />} title={`AED ${balance.toLocaleString()}`} sub="Your wallet" href="/wallet" onClick={onClose}
@@ -184,6 +186,19 @@ function StatusPanel({ onClose, mood, balance }: { onClose: () => void; mood: Mo
       </div>
     </>
   );
+}
+
+/** Your job and when it next pays (the retention review: a visible payday). Nothing until you have a job. */
+function PaydayRow({ onOpen }: { onOpen: () => void }) {
+  const [job, setJob] = useState<MyJob | null>(null);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void myEconomy().then((r) => { if (live) { setJob(r.data?.job ?? null); setNow(Date.now()); } });
+    return () => { live = false; };
+  }, []);
+  if (!job) return null;
+  return <Row icon={<span className="text-lg">💼</span>} title={`Payday in ${daysUntil(job.nextPayroll, now)}`} sub={`${job.title} at ${job.venture}${job.owed > 0 ? ` · AED ${job.owed.toLocaleString()} owed to you` : ""}`} onClick={onOpen} />;
 }
 
 function Row({ icon, title, sub, href, onClick, trailing }: { icon: React.ReactNode; title: React.ReactNode; sub: string; href?: string; onClick?: () => void; trailing?: React.ReactNode }) {

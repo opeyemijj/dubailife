@@ -55,6 +55,7 @@ const STORE_ERRORS: Record<string, string> = {
   they_own_it: "They already have that one.",
   invalid_recipient: "You can't send a gift to them.",
 };
+const isNetworkError = (m: string) => /fetch|network|load failed|timeout|offline/i.test(m);
 export const storeError = (m: string) => STORE_ERRORS[Object.keys(STORE_ERRORS).find((k) => m.includes(k)) ?? ""] ?? "Something went wrong. Try again.";
 
 /** Buy an item; returns an error message or null. */
@@ -180,8 +181,13 @@ export async function loadDailyLogin(): Promise<DailyLogin | null> {
   return (data as DailyLogin) ?? null;
 }
 export async function claimDailyLogin(): Promise<{ day: number; gems: number; aed: number; items: string[]; xp: number; milestone: boolean } | { error: string }> {
-  const { data, error } = await supabase().rpc("claim_daily_login");
-  if (error) return { error: storeError(error.message) };
+  // A dropped connection (switching networks) gets two more tries before it's an error (the retention review).
+  let { data, error } = await supabase().rpc("claim_daily_login");
+  for (let i = 0; error && isNetworkError(error.message) && i < 2; i++) {
+    await new Promise((r) => setTimeout(r, 1200 * (i + 1)));
+    ({ data, error } = await supabase().rpc("claim_daily_login"));
+  }
+  if (error) return { error: isNetworkError(error.message) ? "No connection. Check your internet and tap Collect again." : storeError(error.message) };
   refreshCitizen();
   emitGems();
   return data as { day: number; gems: number; aed: number; items: string[]; xp: number; milestone: boolean };

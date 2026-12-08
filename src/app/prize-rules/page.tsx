@@ -25,7 +25,7 @@ const sections: Section[] = [
         <ul>
           <li><strong>Learning</strong>: courses and lessons at Academic City;</li>
           <li><strong>Safety</strong>: spotting and reporting scams;</li>
-          <li><strong>Wellbeing</strong>: looking after your citizen&apos;s needs;</li>
+          <li><strong>Wellbeing</strong>: looking after your character&apos;s needs;</li>
           <li><strong>Career</strong>: work shifts and progress.</li>
         </ul>
         <p>Each area counts up to 2,500 points a month (10,000 in all). Only actions the game records on its servers count; your balance, purchases and gifts never do. The month closes at 23:59:59 GST on its last day, and the standings are frozen then.</p>

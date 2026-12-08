@@ -7,5 +7,6 @@
   "signup": { "aed": 25000, "playMinutes": 10 },
   "gameWin": { "aed": 2000, "perDay": 5 },
   "attend": { "aed": 2000, "perDay": 1 },
-  "followTop": { "aed": 5000, "follows": 5 }
+  "followTop": { "aed": 5000, "follows": 5 },
+  "friendDay3": { "aed": 10000, "day": 3 }
 }

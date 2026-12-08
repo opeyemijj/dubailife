@@ -109,7 +109,9 @@ export function JobsApp({ onBack, onClose }: { onBack: () => void; onClose?: () 
         />
       )}
 
-      {jobs === null ? <p className="text-slate-500 text-center py-8">Loading jobs…</p> : jobs.filter((j) => !j.mine).map((j) => {
+      {jobs === null ? <p className="text-slate-500 text-center py-8">Loading jobs…</p> : jobs.filter((j) => !j.mine)
+        // City-run companies first: they hire on the spot; player businesses review applications (the retention review).
+        .sort((a, b) => Number(!!b.system) - Number(!!a.system)).map((j) => {
         const st = statusOf(j.id);
         const locked = !!eco?.job || !!custody;
         return (
