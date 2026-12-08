@@ -11,6 +11,7 @@
 // order for café tournaments, races and events. Upgrades are bought with AED. Pause any time; a shift left mid-way can
 // be continued for 24 hours.
 
+import { noteShiftDone } from "@/lib/firstDay";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCitizen } from "@/lib/citizenStore";
 import { supabase } from "@/lib/supabase/client";
@@ -94,7 +95,9 @@ const TONE: Tone = { panel: "from-amber-900 to-stone-950", accent: "bg-amber-400
 const PER = CFG.aedPerCoin;
 const stockFor = (target: number) => Math.ceil(target * CFG.money.stockPct / 100) * PER;
 
-export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; reno?: Record<string, number>;
+export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () => void; reno?: Record<string, number>;
+  /** The shift has ended (the guest's first shift uses it): AED paid and stars. */
+  onResult?: (r: { aed: number; stars: number }) => void;
   /** Development only (/dev/karak): play without the server, starting on this day. Nothing is saved or paid. */
   demo?: { day: number } }) {
   const { citizen } = useCitizen();
@@ -193,6 +196,9 @@ export function KarakRush({ onClose, reno = {}, demo }: { onClose: () => void; r
       const r = (data as Result) ?? { served: s.served, coins: s.coins, stars: 0, aed: 0, nextDay: false, pack: false, paidOut: false };
       setResult(r);
       setPhase("done");
+      // A shift counts as work (lib/firstDay): the first one unlocks the rest of day 1.
+      noteShiftDone(r.stars);
+      onResult?.({ aed: r.aed, stars: r.stars });
       emitGems();
       if ((r.net ?? 0) < 0 || !r.stars) gameAudio.sfx("lose"); else { gameAudio.playCoinSound(); gameAudio.sfx("win"); }
       void load();

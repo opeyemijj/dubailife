@@ -4,6 +4,7 @@
 // costs, what it pays, boosters), "keep going?" when you run out, out of lives, and the money at the end. The game
 // itself only plays the level: it's given the run and reports back when you're stuck, win or quit.
 
+import { noteShiftDone } from "@/lib/firstDay";
 import { useCallback, useEffect, useState } from "react";
 import { useMoney } from "@/lib/money";
 import { LG, boostersOf, continuePrice, errorText, lgContinue, lgFinish, lgRefill, lgStart, lgState, type LevelState, type PuzzleGame, type RunResult, type RunStart } from "@/lib/levelGames";
@@ -29,7 +30,7 @@ export interface PlayProps {
 /** What a game saves to be continued: the run, and the continues bought on it. */
 export interface SavedRun { run: RunStart; continues: number }
 
-export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, describe, rules, Play, demo, onClose }: {
+export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, describe, rules, Play, demo, onClose, onResult }: {
   game: PuzzleGame; title: string; icon: string; tone: Tone; areas: string[]; areaEvery?: number;
   /** A line or two about a level (how big, how many moves, timed). */
   describe: (level: number) => string;
@@ -38,6 +39,8 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
   Play: React.ComponentType<PlayProps>;
   demo?: { level: number };
   onClose: () => void;
+  /** A level has ended (the guest's first shift uses it): AED paid and stars. */
+  onResult?: (r: { aed: number; stars: number; won: boolean }) => void;
 }) {
   const money = useMoney();
   const g = LG.games[game];
@@ -80,6 +83,9 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
       const r = await lgFinish(game, run.run, won, stars, mistakes, !!demo);
       clearShift(saveKey);
       setResult(r); setStuckAt(null);
+      // A shift at a food job counts as work (lib/firstDay): the first one unlocks the rest of day 1.
+      if (game === "kfc" || game === "mcd") noteShiftDone(won ? stars : 0);
+      onResult?.({ aed: Number(r.reward ?? 0), stars: won ? stars : 0, won });
       if (won) { gameAudio.sfx("win"); if (r.reward) gameAudio.playCoinSound(); } else gameAudio.sfx("lose");
     } catch (e) { setError(errorText(e as { message?: string })); }
     setBusy(false);

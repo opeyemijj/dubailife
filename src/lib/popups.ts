@@ -8,6 +8,8 @@
 // the next a short pause, so they don't land on top of each other's closing.
 
 import { useEffect, useId, useSyncExternalStore } from "react";
+import { getCitizenState } from "@/lib/citizenStore";
+import { isFirstDay } from "@/lib/firstDay";
 
 /** Which goes first (lower first). */
 export const POPUP = {
@@ -62,11 +64,26 @@ function pump() {
     return;
   }
   let next: Ask | null = null;
-  for (const a of queue.values()) if (!next || a.priority < next.priority || (a.priority === next.priority && a.at < next.at)) next = a;
+  for (const a of queue.values()) {
+    if (held(a)) continue;
+    if (!next || a.priority < next.priority || (a.priority === next.priority && a.at < next.at)) next = a;
+  }
   if (!next) return;
+  if (next.priority === POPUP.promo) { try { sessionStorage.setItem(PROMO, "1"); } catch { /* storage blocked */ } }
   queue.delete(next.id);
   current = next.id;
   notify();
+}
+
+// News and asks (the retention review, 2026-12-08): none on a player's first day (it's for their first job and
+// fun), and at most one a visit after that. Asked for, they wait in line; they show at a later visit.
+const PROMO = "dl_promo_shown";
+/** Asks that are news or asks even though they aren't marked promo. */
+const ASKS = new Set(["app-setup", "invite-draw"]);
+function held(a: Ask): boolean {
+  if (a.priority !== POPUP.promo && !ASKS.has(a.id)) return false;
+  if (isFirstDay(getCitizenState().citizen)) return true;
+  try { return a.priority === POPUP.promo && sessionStorage.getItem(PROMO) === "1"; } catch { return false; }
 }
 
 function request(id: string, priority: number) {

@@ -40,7 +40,7 @@ export function errorText(e: { message?: string } | null | undefined): string {
 
 const demoState: Record<string, LevelState & { open: (RunStart & { at: number; game: PuzzleGame; continues: number }) | null }> = {};
 const demoOf = (game: LevelGame, level = 1) => (demoState[game] ??= {
-  level, stars: {}, boosters: {}, chests: 0, balance: 5_000_000, paidToday: 0, dailyPaid: game === "karak" ? ENG.karakRush.dailyPaidShifts : LG.games[game].dailyPaid,
+  level, stars: {}, boosters: {}, chests: 0, balance: 50_000, paidToday: 0, dailyPaid: game === "karak" ? ENG.karakRush.dailyPaidShifts : LG.games[game].dailyPaid,
   lives: LG.lives.max, max: LG.lives.max, nextAt: null, open: null,
 });
 const loseLife = (s: LevelState) => { if (s.lives >= s.max) s.nextAt = new Date(Date.now() + LG.lives.regenMinutes * 60_000).toISOString(); s.lives = Math.max(0, s.lives - 1); };

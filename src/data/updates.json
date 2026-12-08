@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-08-first-job",
+      "date": "2026-12-08",
+      "title": "💼 New in Dubai? Start with a job",
+      "body": "Your friends can now try a shift at the Karak café, KFC or McDonald's before they sign up, then get their Emirates ID with just an email and a username. Send them your invite link!",
+      "url": "/first-job"
+    },
+    {
       "id": "2026-12-08-economy",
       "date": "2026-12-08",
       "title": "💼 Your job now pays properly",

@@ -7,12 +7,12 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { ArrowDown, ArrowUp, Check, Lock, X } from "lucide-react";
-import { isNewCitizen, useCitizen } from "@/lib/citizenStore";
+import { useCitizen } from "@/lib/citizenStore";
 import { DEFAULT_ORDER, goalClaimed, goalDone, goalOf, GOALS, orderProblem, setGoals, useGoals, type GoalId } from "@/lib/goals";
 import { gameAudio } from "@/utils/gameAudio";
-import { POPUP, usePopupTurn, useScreenBusy } from "@/lib/popups";
+import { useScreenBusy } from "@/lib/popups";
 
 const PlanScene = dynamic(() => import("./PlanScene").then((m) => m.PlanScene), { ssr: false });
 
@@ -22,35 +22,32 @@ export const openGoalSetup = () => window.dispatchEvent(new CustomEvent("dubai:g
 // Not over signup, the landing page or the account screens.
 const QUIET = /^\/($|onboarding|auth|reset-password|verify-email|s\/|admin)/;
 
+/** Players whose goals this tab has put in order (once). */
+const autoSet = new Set<string>();
+
 export function GoalSetup() {
   const { citizen } = useCitizen();
   const path = usePathname() ?? "/";
-  const router = useRouter();
   const { status } = useGoals(citizen?.id);
   const [editing, setEditing] = useState(false);
   const [order, setOrder] = useState<GoalId[] | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    const open = () => { setEditing(true); setOrder(null); setNote(null); setDismissed(false); };
+    const open = () => { setEditing(true); setOrder(null); setNote(null); };
     window.addEventListener("dubai:goal-setup", open);
     return () => window.removeEventListener("dubai:goal-setup", open);
   }, []);
 
   const firstTime = !!status && !status.order;
-  // Shown by itself the first time (it waits its turn, lib/popups); opened by the player to edit, straight away
-  // (and nothing else opens over it meanwhile).
-  const autoShow = !editing && !dismissed && firstTime && !!citizen?.id && !QUIET.test(path)
-    && !(citizen?.decorFirst && isNewCitizen(citizen));
-  const popupTurn = usePopupTurn("goal-setup", autoShow, POPUP.daily);
+  // Nobody is asked to order their goals any more (the retention review, 2026-12-08): the game orders them (a home
+  // and a job first) and they can change it from the Goals page. Only opened by the player.
+  useEffect(() => {
+    if (firstTime && citizen?.id && !autoSet.has(citizen.id)) { autoSet.add(citizen.id); void setGoals(DEFAULT_ORDER); }
+  }, [firstTime, citizen?.id]);
   useScreenBusy(editing);
-  // A new player decorates first (src/components/home/MoveInGuide.tsx); the goals follow.
-  if (citizen?.decorFirst && isNewCitizen(citizen) && firstTime && !editing) return null;
-  if (!citizen?.id || !status || QUIET.test(path) || !(firstTime || editing)) return null;
-  if (dismissed && !editing) return null;
-  if (!editing && !popupTurn) return null;
+  if (!citizen?.id || !status || QUIET.test(path) || !editing) return null;
   const list = order ?? status.order ?? DEFAULT_ORDER;
   const pinned = (id: string) => (GOALS.pinned as string[]).includes(id);
 
@@ -75,7 +72,6 @@ export function GoalSetup() {
   const close = () => {
     setEditing(false);
     setOrder(null);
-    setDismissed(true);
     if (typeof window !== "undefined") {
       try { localStorage.setItem("dubai_goals_configured", "true"); } catch {}
       window.dispatchEvent(new CustomEvent("dubai:goal-setup-completed"));

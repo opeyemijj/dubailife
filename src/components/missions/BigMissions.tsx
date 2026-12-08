@@ -4,6 +4,7 @@
 // them, 3 of them each bringing a friend), each with its reward, progress and one big button to do it. It opens by
 // itself every time you open the app (on the map or at home) until all three are paid, and from the 💰 button on the map's rail.
 
+import { POPUP, usePopupTurn } from "@/lib/popups";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
@@ -29,6 +30,9 @@ export function BigMissionsHost() {
   const data = useBigMissions(me);
   const path = usePathname() ?? "";
   const [open, setOpen] = useState(false);
+  // Opened by itself: a promo, so it waits its turn (lib/popups: not on day 1, one news-or-ask a visit).
+  const [auto, setAuto] = useState(false);
+  const turn = usePopupTurn("big-missions", auto && !open, POPUP.promo);
   useEffect(() => {
     const f = () => setOpen(true);
     window.addEventListener(BIG_MISSIONS_EVENT, f);
@@ -45,13 +49,13 @@ export function BigMissionsHost() {
     // The invite draw has this visit's popup (it shows on its own): Big Missions waits for the next visit.
     try { if (sessionStorage.getItem(DRAW_SESSION_KEY)) return; } catch { /* storage blocked */ }
     const t = setTimeout(() => {
-      setOpen(true);
+      setAuto(true);
       try { sessionStorage.setItem(SHOWN_KEY, me); } catch { /* storage blocked */ }
     }, 2000);
     return () => clearTimeout(t);
   }, [me, !!data, left, path]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!open || !citizen) return null;
-  return <BigMissionsSheet data={data} username={citizen.username} onClose={() => setOpen(false)} />;
+  if (!(open || (auto && turn)) || !citizen) return null;
+  return <BigMissionsSheet data={data} username={citizen.username} onClose={() => { setOpen(false); setAuto(false); }} />;
 }
 
 function BigMissionsSheet({ data, username, onClose }: { data: MyBigMissions | null; username: string; onClose: () => void }) {

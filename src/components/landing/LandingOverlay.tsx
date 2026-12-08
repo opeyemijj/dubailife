@@ -1,5 +1,6 @@
 "use client";
 
+import { FIRST_JOBS, guestShift } from "@/lib/firstDay";
 import { isInviteCode, pendingInvite, rememberInvite } from "@/lib/invites";
 import { requestPasswordReset } from "@/lib/email";
 import { InstallBonus } from "@/components/pwa/InstallApp";
@@ -17,7 +18,6 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOnlineCount, formatOnline } from "@/lib/presence";
 import { getCitizenState, isUsernameTaken, logIn, resendConfirmation, signInWithOAuthProvider, type OAuthProvider, signUpWithEmail, type Citizen } from "@/lib/citizenStore";
 import { useSignupDraft, updateSignupDraft, type SignupForm } from "@/lib/signupDraft";
-import { ageFrom, dobIso, MIN_AGE } from "@/lib/age";
 
 interface LandingOverlayProps {
   isLoggedIn?: boolean;
@@ -55,7 +55,7 @@ export function LandingOverlay({
   const draft = useSignupDraft();
 
   // Modals follow the URL so a refresh keeps the user where they were:
-  // /?signup=true (form) · /?signup=true&confirm=age (age check) · /?login=true (log in)
+  // /?signup=true (form) · /?login=true (log in)
   const authTab: "signup" | "login" | null =
     searchParams.get("login") === "true" ? "login"
     : searchParams.get("signup") === "true" || searchParams.get("auth") === "true" ? "signup"
@@ -69,25 +69,21 @@ export function LandingOverlay({
   const setField = <K extends keyof SignupForm>(key: K) => (value: SignupForm[K]) =>
     updateSignupDraft((d) => ({ form: { ...d.form, [key]: value } }));
   const name = form.name ?? "";
-  const setName = setField("name");
   const username = form.username ?? "";
   const setUsername = setField("username");
   const email = form.email ?? "";
   const setEmail = setField("email");
-  const dobDay = form.dobDay ?? "4";
-  const setDobDay = setField("dobDay");
-  const dobMonth = form.dobMonth ?? "Jul";
-  const setDobMonth = setField("dobMonth");
-  const dobYear = form.dobYear ?? "1997";
-  const setDobYear = setField("dobYear");
   const agree18 = form.agree18 ?? false;
   const setAgree18 = setField("agree18");
   const [password, setPassword] = useState("");
+  // Worked a first shift before signing up (/first-job): its pay waits for their Emirates ID.
+  const [hiredAt, setHiredAt] = useState<string | null>(null);
+  useEffect(() => {
+    const s = guestShift();
+    const t = setTimeout(() => setHiredAt(s ? FIRST_JOBS.find((j) => j.id === s.job)?.name ?? null : null), 0);
+    return () => clearTimeout(t);
+  }, [authTab]);
   const [showPassword, setShowPassword] = useState(false);
-
-  // The age check only makes sense once the form has a name.
-  const ageModalOpen = authTab === "signup" && searchParams.get("confirm") === "age" && !!name.trim();
-  const setAgeModalOpen = (open: boolean) => router.replace(open ? "/?signup=true&confirm=age" : "/?signup=true", { scroll: false });
 
   // /?signup=true&confirm=email — account created, waiting for the confirmation link.
   const awaitingEmail = authTab === "signup" && searchParams.get("confirm") === "email";
@@ -133,50 +129,22 @@ export function LandingOverlay({
 
   const cleanUsername = (username.trim().replace(/^@/, "") || name.trim().replace(/\s+/g, "_")).toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24);
 
-  const handleSignUpSubmit = (e: React.FormEvent) => {
+  // Sign-up asks only what's needed to play (the retention review, 2026-12-08): email, username, password and
+  // that they're 21+. Their name and date of birth are asked later, in the game ("Complete your Emirates ID").
+  const handleSignUpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    if (!name.trim() || !agree18) return;
-    if (cleanUsername.length < 3) return setAuthError("Username needs at least 3 letters, numbers or underscores.");
+    if (!agree18) return;
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setAuthError("Enter a valid email — you'll use it to log in.");
+    if (cleanUsername.length < 3) return setAuthError("Username needs at least 3 letters, numbers or underscores.");
     if (password.length < 8) return setAuthError("Password must be at least 8 characters.");
-    const dob = dobIso({ day: dobDay, month: dobMonth, year: dobYear });
-    if (!dob) return setAuthError("That date of birth isn't a real date — please check it.");
-    if (ageFrom(dob) < MIN_AGE) return setAuthError("Dubai Life is for players aged 21 and over.");
-    router.push("/?signup=true&confirm=age", { scroll: false });
-  };
-
-  const handleConfirmAge = async () => {
-    setAuthError(null);
-    if (password.length < 8) {
-      // The password isn't kept across refreshes; send them back to retype it.
-      router.replace("/?signup=true", { scroll: false });
-      setAuthError("Please re-enter your password to finish creating your account.");
-      return;
-    }
     setBusy(true);
     try {
-      if (await isUsernameTaken(cleanUsername)) {
-        router.replace("/?signup=true", { scroll: false });
-        setAuthError(`@${cleanUsername} is taken — pick another username.`);
-        return;
-      }
-      const dob = dobIso({ day: dobDay, month: dobMonth, year: dobYear });
-      if (!dob || ageFrom(dob) < MIN_AGE) {
-        router.replace("/?signup=true", { scroll: false });
-        setAuthError("Dubai Life is for players aged 21 and over.");
-        return;
-      }
-      const result = await signUpWithEmail(email.trim(), password, { username: cleanUsername, display_name: name.trim(), dob });
-      if (!result.ok) {
-        router.replace("/?signup=true", { scroll: false });
-        setAuthError(result.error);
-        return;
-      }
-      // Only a sign-up Supabase accepted becomes the account onboarding uses.
-      updateSignupDraft({
-        account: { name: name.trim(), username: cleanUsername, email: email.trim(), dob: { day: dobDay, month: dobMonth, year: dobYear } },
-      });
+      if (await isUsernameTaken(cleanUsername)) return setAuthError(`@${cleanUsername} is taken — pick another username.`);
+      const result = await signUpWithEmail(email.trim(), password, { username: cleanUsername });
+      if (!result.ok) return setAuthError(result.error);
+      // Only a sign-up the server accepted becomes the account onboarding uses.
+      updateSignupDraft({ account: { name: cleanUsername, username: cleanUsername, email: email.trim() } });
       setPassword("");
       if (result.needsConfirmation) router.replace("/?signup=true&confirm=email", { scroll: false });
       else router.push("/onboarding/look");
@@ -204,9 +172,6 @@ export function LandingOverlay({
     router.push(getCitizenState().needsOnboarding ? "/onboarding/look" : pending ? `/i/${pending}` : "/home");
   };
 
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const days = Array.from({ length: 31 }, (_, i) => String(i + 1));
-  const years = Array.from({ length: 80 }, (_, i) => String(new Date().getFullYear() - MIN_AGE - i));
 
   return (
     <>
@@ -309,20 +274,20 @@ export function LandingOverlay({
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="flex flex-row gap-2">
-                <button
-                  onClick={handleOpenSignUp}
-                  className="flex-1 py-3 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-black text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition-all"
-                >
-                  Sign up free
-                </button>
-                <button
-                  onClick={handleOpenLogIn}
-                  className="flex-1 py-3 px-6 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-98 text-slate-800 border border-slate-200 font-bold text-sm sm:text-base transition-all"
-                >
-                  Log in
-                </button>
-              </div>
+              {/* The way in is a first job (the retention review, 2026-12-08): a shift at the Karak café, KFC or
+                  McDonald's, no account needed; the Emirates ID (sign-up) comes after it. */}
+              <button
+                onClick={() => router.push("/first-job")}
+                className="w-full py-3.5 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-black text-base shadow-lg shadow-emerald-500/25 transition-all"
+              >
+                💼 Get your first job · free
+              </button>
+              <button
+                onClick={handleOpenLogIn}
+                className="w-full py-2.5 px-6 rounded-2xl bg-slate-50 hover:bg-slate-100 active:scale-98 text-slate-800 border border-slate-200 font-bold text-sm transition-all"
+              >
+                I already have an Emirates ID · Log in
+              </button>
 
               {/* 1-Tap Google Sign-In */}
               <div className="flex items-center justify-center pt-0.5">
@@ -376,8 +341,10 @@ export function LandingOverlay({
           
           {/* Friendly Map-locked banner */}
           <div className="flex items-center gap-2.5 bg-emerald-50/90 border border-emerald-200/90 rounded-2xl p-3 mb-4 text-xs font-bold text-emerald-900">
-            <span className="text-lg">🏙️</span>
-            <span>Sign up to unlock interactive map exploration, claim starter apartments, and visit venues!</span>
+            <span className="text-lg">{hiredAt ? "🪪" : "🏙️"}</span>
+            <span>{hiredAt
+              ? `You got the job at ${hiredAt}! Your first pay is waiting: get your Emirates ID to collect it and move into Dubai.`
+              : "Get your Emirates ID to explore the city, claim a starter apartment and visit venues."}</span>
           </div>
           
           {/* Segmented Tab Pill: Create account | Log in */}
@@ -462,22 +429,18 @@ export function LandingOverlay({
           ) : authTab === "signup" ? (
             /* CREATE ACCOUNT FORM */
             <form onSubmit={handleSignUpSubmit} className="space-y-4 text-left">
-              {/* Your name */}
+              {/* Email: how they log in, and how we reach them */}
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">Your name</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1.5">Email</label>
                 <input
-                  type="text"
+                  type="email"
                   required
-                  placeholder="e.g. Rashid Al Mansoori"
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    if (!username) {
-                      setUsername("@" + e.target.value.toLowerCase().replace(/\s+/g, "_"));
-                    }
-                  }}
+                  placeholder="you@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full h-11 px-4 bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all"
                 />
+                <p className="text-xs text-slate-400 mt-1">You&apos;ll log in with it. Your name and the rest come later, in the game.</p>
               </div>
 
               {/* Username */}
@@ -518,48 +481,6 @@ export function LandingOverlay({
                 <p className="text-xs text-slate-400 mt-1">At least 8 characters. Not 123456 😅</p>
               </div>
 
-              {/* Email (optional) */}
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">Email</label>
-                <input
-                  type="email"
-                  required
-                  placeholder="you@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-11 px-4 bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all"
-                />
-                <p className="text-xs text-slate-400 mt-1">You&apos;ll log in with it.</p>
-              </div>
-
-              {/* Date of birth */}
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">Date of birth</label>
-                <div className="grid grid-cols-3 gap-2">
-                  <select
-                    value={dobDay}
-                    onChange={(e) => setDobDay(e.target.value)}
-                    className="h-11 px-3 bg-slate-100/80 border border-slate-200 rounded-2xl text-xs sm:text-sm font-bold text-slate-900 outline-none"
-                  >
-                    {days.map(d => <option key={d} value={d}>{d}</option>)}
-                  </select>
-                  <select
-                    value={dobMonth}
-                    onChange={(e) => setDobMonth(e.target.value)}
-                    className="h-11 px-3 bg-slate-100/80 border border-slate-200 rounded-2xl text-xs sm:text-sm font-bold text-slate-900 outline-none"
-                  >
-                    {months.map(m => <option key={m} value={m}>{m}</option>)}
-                  </select>
-                  <select
-                    value={dobYear}
-                    onChange={(e) => setDobYear(e.target.value)}
-                    className="h-11 px-3 bg-slate-100/80 border border-slate-200 rounded-2xl text-xs sm:text-sm font-bold text-slate-900 outline-none"
-                  >
-                    {years.map(y => <option key={y} value={y}>{y}</option>)}
-                  </select>
-                </div>
-              </div>
-
               {/* 21+ Checkbox */}
               <div className="pt-2">
                 <label className="flex items-start gap-2.5 cursor-pointer bg-slate-50 p-3 rounded-2xl border border-slate-100">
@@ -570,7 +491,7 @@ export function LandingOverlay({
                     className="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
                   />
                   <span className="text-xs text-slate-600 leading-snug">
-                    I'm <strong>21+</strong> and I agree to the <span className="text-blue-600 underline">Terms</span>, <span className="text-blue-600 underline">Privacy Policy</span> and <span className="text-blue-600 underline">Disclaimer</span>.
+                    I&apos;m <strong>21 or over</strong> and I agree to the <span className="text-blue-600 underline">Terms</span>, <span className="text-blue-600 underline">Privacy Policy</span> and <span className="text-blue-600 underline">Disclaimer</span>.
                   </span>
                 </label>
               </div>
@@ -582,7 +503,7 @@ export function LandingOverlay({
                 disabled={!agree18 || busy}
                 className="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-black text-sm sm:text-base rounded-2xl shadow-lg shadow-emerald-500/25 transition-all mt-2 active:scale-98"
               >
-                Sign up · it's free
+                Get my Emirates ID · it&apos;s free
               </button>
 
               <p className="text-xs text-center text-slate-400 pt-1">
@@ -662,37 +583,6 @@ export function LandingOverlay({
         </DialogContent>
       </Dialog>
 
-      {/* 4. AGE CONFIRMATION MODAL (Screenshot 3) */}
-      <Dialog open={ageModalOpen} onOpenChange={setAgeModalOpen}>
-        <DialogContent className="bg-white text-slate-900 border-none shadow-2xl w-[90vw] max-w-sm z-[60] rounded-3xl p-6 text-center space-y-4">
-          <div className="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center mx-auto text-3xl shadow-sm border border-amber-100">
-            🗓️
-          </div>
-
-          <div>
-            <h3 className="text-xl font-black text-slate-900 tracking-tight">Are you sure?</h3>
-            <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-              You're confirming you were born on <strong className="text-slate-900">{dobDay} {dobMonth} {dobYear}</strong> and are 21 or older.
-            </p>
-          </div>
-
-          <div className="space-y-2 pt-2">
-            <button
-              onClick={handleConfirmAge}
-              disabled={busy}
-              className="w-full py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm shadow-md shadow-emerald-500/25 transition-all active:scale-98"
-            >
-              {busy ? "Creating your account…" : "Yes, that's right"}
-            </button>
-            <button
-              onClick={() => setAgeModalOpen(false)}
-              className="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all active:scale-98"
-            >
-              Go back
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

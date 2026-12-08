@@ -95,10 +95,10 @@ function KfcPlay(p: PlayProps) { return <KitchenPlay kid="kfc" {...p} />; }
 function McdPlay(p: PlayProps) { return <KitchenPlay kid="mcd" {...p} />; }
 const PLAY: Record<KitchenId, React.ComponentType<PlayProps>> = { kfc: KfcPlay, mcd: McdPlay };
 
-export function KitchenRush({ kitchen, onClose, demo }: { kitchen: KitchenId; onClose: () => void; demo?: { level: number } }) {
+export function KitchenRush({ kitchen, onClose, demo, onResult }: { kitchen: KitchenId; onClose: () => void; demo?: { level: number }; onResult?: (r: { aed: number; stars: number; won: boolean }) => void }) {
   const k = KITCHEN[kitchen];
   return (
-    <LevelShell game={k.game as PuzzleGame} title={`${k.name} Kitchen`} icon={k.icon} tone={TONES[kitchen]} areas={k.areas} areaEvery={10} demo={demo} onClose={onClose} Play={PLAY[kitchen]}
+    <LevelShell game={k.game as PuzzleGame} title={`${k.name} Kitchen`} icon={k.icon} tone={TONES[kitchen]} areas={k.areas} areaEvery={10} demo={demo} onResult={onResult} onClose={onClose} Play={PLAY[kitchen]}
       describe={(n) => { const L = levelOf(k, n); const fresh = L.menu.filter((d) => (k.items[d]).from === n); return `${Math.round(L.seconds)} s shift · target ${L.target} coins · ${L.menu.length} dishes${fresh.length ? ` · NEW: ${fresh.map((d) => k.items[d].name).join(", ")}` : ""}`; }}
       rules={[
         "👆 No walking: drag the food. Raw food from its box onto a free slot of the cooker; when it's ready, onto a plate or straight to the customer. Or just tap: it goes to the obvious next place.",

@@ -21,7 +21,7 @@ export interface SignupDraft {
   /** What's typed into the sign-up form so far. */
   form?: Partial<SignupForm>;
   /** Set once the age check is confirmed; onboarding needs it. */
-  account?: { name: string; username: string; email?: string; dob: { day: string; month: string; year: string } };
+  account?: { name: string; username: string; email?: string; dob?: { day: string; month: string; year: string } };
   look?: AvatarLookProps;
   traits?: string[];
   dream?: string;

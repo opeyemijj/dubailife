@@ -60,8 +60,8 @@ export function HomeContent() {
               </div>
               <p className="text-slate-600">{guestPlace.billboard
                 ? "Join Dubai Life to advertise on this billboard and reach real players exploring the city."
-                : `Join Dubai Life to hang out at ${guestPlace.name}, meet real players and chat.`}</p>
-              <button onClick={() => { setGuestPlace(null); router.push("/?signup=true", { scroll: false }); }} className="w-full h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg shadow-lg shadow-emerald-500/25">Join Dubai Life · Free</button>
+                : `Everyone in Dubai starts with a job. Work your first shift (2 minutes, free), then you can hang out at ${guestPlace.name} and meet real players.`}</p>
+              <button onClick={() => { setGuestPlace(null); router.push(guestPlace.billboard ? "/?signup=true" : "/first-job", { scroll: false }); }} className="w-full h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-lg shadow-lg shadow-emerald-500/25">{guestPlace.billboard ? "Join Dubai Life · Free" : "💼 Get your first job · free"}</button>
               <button onClick={() => { setGuestPlace(null); router.push("/?login=true", { scroll: false }); }} className="w-full h-12 rounded-2xl border border-slate-200 font-bold">I have an account · Log in</button>
             </div>
           </div>

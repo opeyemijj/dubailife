@@ -239,11 +239,14 @@ export async function isUsernameTaken(username: string) {
  * then we log straight in. Without the server key, falls back to Supabase sign-up, which emails a
  * confirmation link and only gives a session once it's clicked.
  */
-export async function signUpWithEmail(email: string, password: string, meta: { username: string; display_name: string; dob: string }): Promise<AuthResult> {
+/** Sign-up asks only email, username and password (and a 21+ tick): the name starts as the username, and the name and
+ *  date of birth are asked later in the game (AgeGate, "Complete your Emirates ID"). */
+export async function signUpWithEmail(email: string, password: string, meta: { username: string; display_name?: string; dob?: string }): Promise<AuthResult> {
+  const display_name = meta.display_name?.trim() || meta.username;
   const res = await fetch("/api/auth/signup", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password, ...meta }),
+    body: JSON.stringify({ email, password, username: meta.username, display_name, dob: meta.dob, adult: true }),
   }).catch(() => null);
   if (res && res.status !== 501) {
     const body = await res.json().catch(() => ({}));
@@ -251,7 +254,9 @@ export async function signUpWithEmail(email: string, password: string, meta: { u
     return logIn(email, password);
   }
   // Instant sign-up: the account is created already confirmed, then signed in — no email step.
-  const { error } = await supabase().rpc("register_account", { p_email: email, p_password: password, p_username: meta.username, p_display_name: meta.display_name, p_dob: meta.dob });
+  const { error } = await supabase().rpc("register_account", meta.dob
+    ? { p_email: email, p_password: password, p_username: meta.username, p_display_name: display_name, p_dob: meta.dob }
+    : { p_email: email, p_password: password, p_username: meta.username, p_display_name: display_name });
   if (error) {
     const m = error.message;
     return {

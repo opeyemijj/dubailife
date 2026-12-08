@@ -50,15 +50,15 @@
         },
         {
           "id": "hired",
-          "title": "Get hired from the Job Board",
+          "title": "Get your first job: Karak café, KFC or McDonald's",
           "done": "job",
-          "href": "/jobs"
+          "href": "/first-job"
         },
         {
           "id": "shift",
           "title": "Work your first shift",
           "done": "shift",
-          "href": "/jobs"
+          "href": "/first-job"
         }
       ]
     },

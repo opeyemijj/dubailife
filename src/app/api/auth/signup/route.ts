@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!serviceKey || !url) return Response.json({ error: "not_configured" }, { status: 501 });
 
-  let body: { email?: string; password?: string; username?: string; display_name?: string; dob?: string };
+  let body: { email?: string; password?: string; username?: string; display_name?: string; dob?: string; adult?: boolean };
   try {
     body = await request.json();
   } catch {
@@ -41,14 +41,14 @@ export async function POST(request: Request) {
   const email = body.email?.trim().toLowerCase() ?? "";
   const password = body.password ?? "";
   const username = body.username?.trim().toLowerCase() ?? "";
-  const displayName = body.display_name?.trim() ?? "";
+  const displayName = body.display_name?.trim() || username;
   if (!/^\S+@\S+\.\S+$/.test(email)) return Response.json({ error: "Enter a valid email." }, { status: 400 });
   if (password.length < 8) return Response.json({ error: "Password must be at least 8 characters." }, { status: 400 });
   if (!USERNAME.test(username)) return Response.json({ error: "Username needs 3–24 letters, numbers or underscores." }, { status: 400 });
   if (!displayName || displayName.length > 60) return Response.json({ error: "Enter your name." }, { status: 400 });
-  // Dubai Life is 21+.
+  // Dubai Life is 21+. Sign-up asks them to confirm it; the date of birth itself is asked later in the game (AgeGate).
   const dob = body.dob ?? "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || Number.isNaN(Date.parse(dob)) || dob < "1900-01-01" || ageFrom(dob) < MIN_AGE)
+  if (dob ? (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || Number.isNaN(Date.parse(dob)) || dob < "1900-01-01" || ageFrom(dob) < MIN_AGE) : body.adult !== true)
     return Response.json({ error: "Dubai Life is for players aged 21 and over." }, { status: 403 });
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     email,
     password,
     email_confirm: true,
-    user_metadata: { username, display_name: displayName, date_of_birth: dob },
+    user_metadata: dob ? { username, display_name: displayName, date_of_birth: dob } : { username, display_name: displayName, adult_confirmed: true },
   });
   if (error) {
     const exists = /already.*(registered|exists)/i.test(error.message);

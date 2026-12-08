@@ -1,0 +1,83 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { useCitizen } from "@/lib/citizenStore";
+import { FIRST_JOBS, saveGuestShift, type FirstJob as JobId } from "@/lib/firstDay";
+import { KarakRush } from "@/components/counter/KarakRush";
+import { KitchenRush } from "@/components/counter/KitchenRush";
+import { gameAudio } from "@/utils/gameAudio";
+import { ModalPortal } from "@/components/ui/modal-portal";
+
+/** Pick a first job; signed in, it opens the real shift; not signed in, the shift is played here, then sign-up. */
+export function FirstJob() {
+  const router = useRouter();
+  const { citizen, hydrated } = useCitizen();
+  const [job, setJob] = useState<JobId | null>(null);
+  const [hired, setHired] = useState<{ stars: number; aed: number } | null>(null);
+  const signedIn = hydrated && !!citizen?.id;
+
+  const pick = (id: JobId) => {
+    gameAudio.playClickSound();
+    const j = FIRST_JOBS.find((x) => x.id === id)!;
+    if (signedIn) router.push(j.href);
+    else setJob(id);
+  };
+  // The shift is over: keep it for when they sign up, and offer the Emirates ID once they've seen their result.
+  const done = (r: { aed: number; stars: number }) => {
+    if (!job) return;
+    saveGuestShift({ job, stars: r.stars, aed: r.aed, at: Date.now() });
+    setTimeout(() => setHired({ stars: r.stars, aed: r.aed }), 1800);
+  };
+  const close = () => { setJob(null); if (hired) router.push("/?signup=true"); };
+
+  return (
+    <main className="min-h-[100dvh] bg-gradient-to-b from-amber-50 to-orange-100 text-slate-900 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-10">
+      <div className="max-w-md mx-auto space-y-4">
+        <header className="flex items-center gap-3">
+          <Link href={signedIn ? "/home" : "/"} className="w-10 h-10 rounded-full bg-white shadow flex items-center justify-center" aria-label="Back"><ArrowLeft className="w-4 h-4" /></Link>
+          <div>
+            <p className="text-xs font-black uppercase tracking-widest text-amber-700">Welcome to Dubai</p>
+            <h1 className="text-2xl font-black leading-tight">Get your first job</h1>
+          </div>
+        </header>
+        <p className="text-sm text-slate-600">Pick where you&apos;ll work. A shift takes about 2 minutes and you&apos;re paid by how well you serve.{signedIn ? "" : " Free, and no sign-up to start."}</p>
+        <div className="space-y-3">
+          {FIRST_JOBS.map((j) => (
+            <button key={j.id} onClick={() => pick(j.id)} className="w-full flex items-center gap-4 rounded-3xl bg-white p-4 text-left shadow-md active:scale-[0.99] transition-transform">
+              <span className="w-14 h-14 rounded-2xl bg-amber-100 flex items-center justify-center text-3xl shrink-0">{j.icon}</span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-black text-lg leading-tight">{j.name}</span>
+                <span className="block text-xs text-slate-500">{j.blurb}</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-emerald-600 text-white text-xs font-black px-3 py-2">Work a shift</span>
+            </button>
+          ))}
+        </div>
+        {!signedIn && <p className="text-center text-xs text-slate-500">Already a citizen? <Link href="/?login=true" className="font-black text-emerald-700 underline">Log in</Link></p>}
+      </div>
+
+      {job === "karak" && <KarakRush demo={{ day: 1 }} onResult={done} onClose={close} />}
+      {(job === "kfc" || job === "mcd") && <KitchenRush kitchen={job} demo={{ level: 1 }} onResult={done} onClose={close} />}
+
+      {hired && (
+        <ModalPortal>
+          <div className="fixed inset-0 z-[400] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Get your Emirates ID">
+            <div className="w-full sm:max-w-sm rounded-[2rem] bg-white p-6 text-center space-y-3 shadow-2xl">
+              <p className="text-5xl">🪪</p>
+              <h2 className="text-2xl font-black">{hired.stars > 0 ? "You're hired!" : "Good first try!"}</h2>
+              <p className="text-sm text-slate-600">
+                {hired.stars > 0 ? `Your pay for this shift is waiting for you. ` : "Your job is waiting for you. "}
+                To carry on living in Dubai, get your Emirates ID: just your email and a username.
+              </p>
+              <button onClick={() => { gameAudio.playConfirmSound(); router.push("/?signup=true"); }} className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-black">Get my Emirates ID</button>
+              <button onClick={() => { setHired(null); setJob(null); }} className="text-xs font-bold text-slate-400">Work another shift first</button>
+            </div>
+          </div>
+        </ModalPortal>
+      )}
+    </main>
+  );
+}

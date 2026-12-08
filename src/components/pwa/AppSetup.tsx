@@ -5,6 +5,7 @@
 // app. It opens by itself on the map (ExploreAppSetup): on a player's first visit there, so their first time at home
 // is only decorating and their goals, then every few days while it's still not done. "Later" hides it for this visit.
 
+import { useGoodMomentToAsk } from "@/lib/firstDay";
 import { useEffect, useState } from "react";
 import { Bell, Check, Plus, Share, X } from "lucide-react";
 import SETUP from "@/data/guide/app-setup.json";
@@ -217,7 +218,9 @@ export function ExploreAppSetup() {
     }, 1200);
     return () => clearTimeout(t);
   }, [id]);
-  const turn = usePopupTurn("app-setup", open && !!id, POPUP.daily);
+  // From day 2, just after a good shift (the retention review, 2026-12-08), with a small bonus.
+  const good = useGoodMomentToAsk(citizen);
+  const turn = usePopupTurn("app-setup", open && good && !!id, POPUP.daily);
   // Asked once it's actually on screen, not while it waits.
   useEffect(() => {
     if (!turn || !id) return;
