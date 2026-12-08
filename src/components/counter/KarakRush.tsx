@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/immutability -- the game's live state is moved outside React, as in every game here */
 
 // Karak Rush: the café game (a time-management cooking game, Dubai Life's own), on the counter kitchen every cooking
-// game shares (src/components/counter: engine + CounterBoard). You run Uncle Omar's counter, no walking: drag the food.
+// game shares (src/components/counter: engine + CounterBoard). You run the Karak House counter, no walking: drag the food.
 //   kettle → karak · drag a karak onto the saffron jar → saffron karak · sweets pan → luqaimat ·
 //   oven → manakish, or drag cheese from the fridge into the oven for kunafa · bin: drag anything in to throw it away.
 // A combo goes on one plate and the plate goes to the customer. Food left too long burns. Quick service earns tips and
@@ -235,7 +235,7 @@ export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () 
   return (
     <main className="fixed inset-0 z-[70] bg-gradient-to-b from-amber-900 to-stone-950 select-none touch-none text-white">
       {(phase === "play" || phase === "continue") && shift && (
-        <CounterBoard key={shift.id} me={citizen?.look} def={CAFE} rules={rules} live={live} theme={theme} title={`☕ Uncle Omar's · Day ${day}`} target={target} hints={day <= 2}
+        <CounterBoard key={shift.id} me={citizen?.look} def={CAFE} rules={rules} live={live} theme={theme} title={`☕ Karak House · Day ${day}`} target={target} hints={day <= 2}
           paused={phase !== "play" || ending} onSave={save} onOver={over} onLeave={() => { save(); setPhase("menu"); void load(); }}
           onGiveUp={() => { live.current.over = true; }} giveUpLabel="End the shift now"
           vipOf={(id) => CAST[id]}

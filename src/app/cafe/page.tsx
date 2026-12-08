@@ -2,7 +2,7 @@
 
 // The karak café (engagement Phase 3, GH-1…GH-10): a merge-2 board. Tap a generator (one energy) for an item, tap two of
 // the same to merge them into the next one, serve customers' orders for AED, stars and season XP. Stars unlock the story
-// (Uncle Omar's café and the Marina's gossip) and renovate the café. Energy, orders and rewards are the server's; the board
+// (Karak House, its manager Uncle Omar and the Marina's gossip) and renovate the café. Energy, orders and rewards are the server's; the board
 // is saved as you play.
 
 import { useMoney } from "@/lib/money";
@@ -231,7 +231,7 @@ function CafePage() {
     <Shell>
       <header className="flex items-center gap-2">
         <Link href="/explore" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back to the map"><ArrowLeft className="w-4 h-4" /></Link>
-        <h1 className="text-xl font-black flex-1">Karak Café</h1>
+        <h1 className="text-xl font-black flex-1">Karak House</h1>
         <span className="h-9 px-3 rounded-full bg-amber-400/20 text-amber-200 font-black text-sm flex items-center gap-1"><Star className="w-4 h-4" />{cafe.stars}</span>
         <span className="h-9 px-3 rounded-full bg-sky-400/20 text-sky-200 font-black text-sm flex items-center gap-1" title={energyLeft !== null ? `+1 in ${Math.ceil(energyLeft / 1000)}s` : "Full"}>
           <Zap className="w-4 h-4" />{energy}<span className="text-[10px] text-sky-300/70">/{ENERGY.cap}</span>
@@ -422,7 +422,7 @@ function RenovateTab({ cafe, onPick }: { cafe: MyCafe; onPick: (step: string, op
     <div className="space-y-2">
       <div className="rounded-3xl bg-gradient-to-br from-amber-200 to-orange-300 text-amber-950 p-4">
         <p className="text-xs font-black uppercase tracking-wider opacity-70">Your café</p>
-        <p className="font-black text-lg">Uncle Omar&apos;s Karak</p>
+        <p className="font-black text-lg">Karak House</p>
         <ul className="mt-1 text-sm space-y-0.5">
           {CAFE.renovation.map((st) => <li key={st.id}><b>{st.name}:</b> {cafe.reno[st.id] !== undefined ? st.options[cafe.reno[st.id]] : <span className="opacity-60">not done yet</span>}</li>)}
         </ul>

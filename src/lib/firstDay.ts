@@ -1,7 +1,7 @@
 "use client";
 
 // A new player's first session (the retention review, 2026-12-08): about 2 minutes from sign-up to fun. Their first
-// action is a shift at one of the food jobs (the Karak café, KFC or McDonald's), which is also their first job and
+// action is a shift at one of the food jobs (Karak House, KFC or McDonald's), which is also their first job and
 // first pay; nothing else opens by itself before it (lib/popups). After it, everything comes as before: the tours,
 // the decorate guide, goals, Top users, notifications and the app. Nothing is removed, only put after the job.
 
@@ -10,7 +10,7 @@ import type { Citizen } from "@/lib/citizenStore";
 
 /** The first jobs: each is a food game where a shift is a day's work, paid by how well you do. */
 export const FIRST_JOBS = [
-  { id: "karak", name: "Karak café", icon: "☕", blurb: "Brew karak and serve luqaimat at Uncle Omar's café", href: "/cafe?play=1" },
+  { id: "karak", name: "Karak House", icon: "☕", blurb: "Brew karak and serve luqaimat at Karak House", href: "/cafe?play=1" },
   { id: "kfc", name: "KFC", icon: "🍗", blurb: "Fry chicken and serve buckets on Sheikh Zayed Road", href: "/kitchen/kfc" },
   { id: "mcd", name: "McDonald's", icon: "🍔", blurb: "Grill burgers and serve meals", href: "/kitchen/mcd" },
 ] as const;

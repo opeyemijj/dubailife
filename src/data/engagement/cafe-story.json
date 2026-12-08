@@ -5,7 +5,7 @@
     "noor": { "name": "Noor", "icon": "🧕", "about": "Runs the flower stall next door. Knows everything first." },
     "karim": { "name": "Karim", "icon": "🧔", "about": "Supercar dealer. Always in a hurry, always on the phone." },
     "lina": { "name": "Lina", "icon": "👩‍🦱", "about": "Wedding planner. Her clients' secrets are her business." },
-    "omar": { "name": "Uncle Omar", "icon": "👴", "about": "Owned the café for 30 years. Gave you the keys." },
+    "omar": { "name": "Uncle Omar", "icon": "👴", "about": "Has run this Karak House for 30 years. Gave you the keys." },
     "zara": { "name": "Zara", "icon": "💃", "about": "Influencer. 2 million followers, no idea how to make karak." },
     "maya": { "name": "Maya", "icon": "👰", "about": "The bride. Quiet, clever, and done being lied to." },
     "faisal": { "name": "Faisal", "icon": "🕶️", "about": "Owns half the supercars on Sheikh Zayed Road, including Karim's gold one." },
