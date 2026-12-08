@@ -1,7 +1,7 @@
 "use client";
 
 // Dubai Life is 21+ (design spec section 4). Sign-up only asks players to confirm they're 21 or over; from their
-// second day (never during the first session) "Complete your Emirates ID" asks their name and date of birth, once.
+// second day (never during the first session) "Complete your profile" asks their name and date of birth, once.
 // Anyone under 21 sees a closed door with only a log-out button. Admin pages are left alone.
 
 import { askLogout } from "@/components/layout/LogoutConfirm";
@@ -27,7 +27,7 @@ function stateFor(meta: Record<string, unknown> | undefined, createdAt?: string)
 
 export function AgeGate() {
   const path = usePathname();
-  // "Complete your Emirates ID" is for players who've got a job (worked a shift); an under-21 date still closes the door.
+  // "Complete your profile" is for players who've got a job (worked a shift); an under-21 date still closes the door.
   const { citizen } = useCitizen();
   const { status } = useGoals(citizen?.id);
   const hasJob = !!status?.checks.job;
@@ -87,7 +87,7 @@ export function AgeGate() {
           ) : (
             <>
               <div className="text-4xl">🪪</div>
-              <h2 className="text-xl font-black">Complete your Emirates ID</h2>
+              <h2 className="text-xl font-black">Complete your profile</h2>
               <p className="text-sm text-slate-600">Your name and date of birth, to keep playing (Dubai Life is 21+). The date can only be set once.</p>
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name" maxLength={60}
                 className="w-full h-11 px-4 rounded-2xl bg-slate-100 border border-slate-200 font-bold text-sm text-left" />

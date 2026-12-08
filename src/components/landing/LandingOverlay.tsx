@@ -74,7 +74,7 @@ export function LandingOverlay({
   const agree18 = form.agree18 ?? false;
   const setAgree18 = setField("agree18");
   const [password, setPassword] = useState("");
-  // Worked a first shift before signing up (/first-job): its pay waits for their Emirates ID.
+  // Worked a first shift before signing up (/first-job): its pay waits for their account.
   const [hiredAt, setHiredAt] = useState<string | null>(null);
   useEffect(() => {
     const s = guestShift();
@@ -129,7 +129,7 @@ export function LandingOverlay({
   const cleanUsername = (username.trim().replace(/^@/, "") || name.trim().replace(/\s+/g, "_")).toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24);
 
   // Sign-up asks only what's needed to play (the retention review, 2026-12-08): email, username, password and
-  // that they're 21+. Their name and date of birth are asked later, in the game ("Complete your Emirates ID").
+  // that they're 21+. Their name and date of birth are asked later, in the game ("Complete your profile").
   const handleSignUpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
@@ -255,7 +255,7 @@ export function LandingOverlay({
           ) : (
             <div className="space-y-2">
               {/* The way in is a first job (the retention review, 2026-12-08): a shift at the Karak café, KFC or
-                  McDonald's, no account needed; the Emirates ID (sign-up) comes after it. */}
+                  McDonald's, no account needed; the sign-up comes after it. */}
               <button
                 onClick={() => router.push("/first-job")}
                 className="w-full py-3.5 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-black text-base shadow-lg shadow-emerald-500/25 transition-all"
@@ -324,8 +324,8 @@ export function LandingOverlay({
           <div className="flex items-center gap-2.5 bg-emerald-50/90 border border-emerald-200/90 rounded-2xl p-3 mb-4 text-xs font-bold text-emerald-900">
             <span className="text-lg">{hiredAt ? "🪪" : "🏙️"}</span>
             <span>{hiredAt
-              ? `You got the job at ${hiredAt}! Your first pay is waiting: get your Emirates ID to collect it and move into Dubai.`
-              : "Get your Emirates ID to explore the city, claim a starter apartment and visit venues."}</span>
+              ? `You got the job at ${hiredAt}! Your first pay is waiting: create your free account to collect it and move in.`
+              : "Create your free account to explore the city, claim a starter apartment and visit venues."}</span>
           </div>
           
           {/* Segmented Tab Pill: Create account | Log in */}
@@ -484,7 +484,7 @@ export function LandingOverlay({
                 disabled={!agree18 || busy}
                 className="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-black text-sm sm:text-base rounded-2xl shadow-lg shadow-emerald-500/25 transition-all mt-2 active:scale-98"
               >
-                Get my Emirates ID · it&apos;s free
+                Create my account · it&apos;s free
               </button>
 
               <p className="text-xs text-center text-slate-400 pt-1">

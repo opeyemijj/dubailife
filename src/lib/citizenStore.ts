@@ -240,7 +240,7 @@ export async function isUsernameTaken(username: string) {
  * confirmation link and only gives a session once it's clicked.
  */
 /** Sign-up asks only email, username and password (and a 21+ tick): the name starts as the username, and the name and
- *  date of birth are asked later in the game (AgeGate, "Complete your Emirates ID"). */
+ *  date of birth are asked later in the game (AgeGate, "Complete your profile"). */
 export async function signUpWithEmail(email: string, password: string, meta: { username: string; display_name?: string; dob?: string }): Promise<AuthResult> {
   const display_name = meta.display_name?.trim() || meta.username;
   const res = await fetch("/api/auth/signup", {

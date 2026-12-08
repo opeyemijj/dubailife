@@ -25,7 +25,7 @@ export function FirstJob() {
     if (signedIn) router.push(j.href);
     else setJob(id);
   };
-  // The shift is over: keep it for when they sign up, and offer the Emirates ID once they've seen their result.
+  // The shift is over: keep it for when they sign up, and offer the free account once they've seen their result.
   const done = (r: { aed: number; stars: number }) => {
     if (!job) return;
     saveGuestShift({ job, stars: r.stars, aed: r.aed, at: Date.now() });
@@ -64,15 +64,15 @@ export function FirstJob() {
 
       {hired && (
         <ModalPortal>
-          <div className="fixed inset-0 z-[400] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Get your Emirates ID">
+          <div className="fixed inset-0 z-[400] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Create your free account">
             <div className="w-full sm:max-w-sm rounded-[2rem] bg-white p-6 text-center space-y-3 shadow-2xl">
               <p className="text-5xl">🪪</p>
               <h2 className="text-2xl font-black">{hired.stars > 0 ? "You're hired!" : "Good first try!"}</h2>
               <p className="text-sm text-slate-600">
                 {hired.stars > 0 ? `Your pay for this shift is waiting for you. ` : "Your job is waiting for you. "}
-                To carry on living in Dubai, get your Emirates ID: just your email and a username.
+                To keep your pay and carry on in Dubai, create your free account: just your email and a username.
               </p>
-              <button onClick={() => { gameAudio.playConfirmSound(); router.push("/?signup=true"); }} className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-black">Get my Emirates ID</button>
+              <button onClick={() => { gameAudio.playConfirmSound(); router.push("/?signup=true"); }} className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-black">Create my free account</button>
               <button onClick={() => { setHired(null); setJob(null); }} className="text-xs font-bold text-slate-400">Work another shift first</button>
             </div>
           </div>
