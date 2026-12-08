@@ -1,5 +1,7 @@
 "use client";
 
+import { cityNight, startsIn } from "@/lib/cityNight";
+import { useNow } from "@/lib/dubaiClock";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Camera, Gamepad2, Home, Map, Smartphone, X } from "lucide-react";
@@ -156,6 +158,9 @@ function MapRail() {
   const alert = useServiceAlert();
   const pulse = useCityPulse();
   const [pulseOpen, setPulseOpen] = useState(false);
+  const router = useRouter();
+  const clock = useNow() ?? 0;
+  const night = clock ? cityNight(clock) : null;
   const visa = life && life.visaTier !== "GOLDEN" ? visaInfo(life.visaTier) : null;
   const items: { key: string; icon: string; badge: string; label: string; tone?: string; alert?: boolean; go: () => void }[] = [];
   // Big Missions first: invite friends on WhatsApp for the biggest rewards in the game.
@@ -172,6 +177,8 @@ function MapRail() {
   if (visa && life && life.visaDaysLeft <= 10) {
     items.push({ key: "visa", icon: "🛂", badge: `${life.visaDaysLeft}d`, label: `${visa.label}: ${life.visaDaysLeft} days left`, tone: life.visaDaysLeft <= 5 ? "bg-rose-500 text-white" : undefined, alert: life.visaDaysLeft <= 5, go: () => openLife("visa") });
   }
+  // City Night: every night at 9pm, one venue where everyone goes (lib/cityNight).
+  if (citizen && night) items.push({ key: "night", icon: night.icon, badge: night.live ? "LIVE" : "9PM", label: night.live ? `${night.theme} at ${night.name}: on now, go!` : `${night.theme} at ${night.name} ${startsIn(night, clock)}`, tone: "bg-gradient-to-br from-fuchsia-500 to-violet-700 text-white", alert: night.live, go: () => router.push(night.href) });
   if (alert) items.push({ key: "alert", icon: alert.icon, badge: "!", label: `${alert.title}: ${alert.text}`, go: () => openPhone(alert.app) });
   if (pulse) items.push({ key: "pulse", icon: pulse.icon, badge: "LIVE", label: pulse.title, alert: true, go: () => setPulseOpen((o) => !o) });
   const pulseAt = items.findIndex((it) => it.key === "pulse");

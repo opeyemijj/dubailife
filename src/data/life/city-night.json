@@ -1,0 +1,15 @@
+{
+  "_note": "City Night (the retention review, 2026-12-08: one live event a day at a fixed time, so real players meet in one place): every night at 21:00 Dubai time for an hour, at one venue that changes with the weekday (0 = Sunday). The map's rail shows it from announceMinutes before; Locals gather there while it's on (lib/locals). Read by src/lib/cityNight.ts.",
+  "hour": 21,
+  "minutes": 60,
+  "announceMinutes": 180,
+  "nights": [
+    { "place": "ting-irie", "venue": "ting-irie", "name": "Ting Irie", "theme": "Afrobeats Sunday", "icon": "🥁" },
+    { "place": "address-skyview", "venue": "ce-la-vi", "name": "CÉ LA VI", "theme": "Rooftop Monday", "icon": "🌃" },
+    { "place": "timeout-market", "venue": "bb-social-dining", "name": "Time Out Market", "theme": "Food Night Tuesday", "icon": "🍜" },
+    { "place": "kiza-difc", "venue": "kiza-dubai", "name": "KIZA Dubai", "theme": "Afro House Wednesday", "icon": "🎶" },
+    { "place": "blu-dubai", "venue": "blu-dubai", "name": "BLU Dubai", "theme": "Club Thursday", "icon": "🪩" },
+    { "place": "atlantis-the-palm", "venue": "white-beach", "name": "White Beach", "theme": "Beach Party Friday", "icon": "🏖️" },
+    { "place": "one-oak", "venue": "1oak-dubai", "name": "1OAK Dubai", "theme": "Saturday Night", "icon": "🍾" }
+  ]
+}

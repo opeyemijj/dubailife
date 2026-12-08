@@ -147,6 +147,8 @@ export function DiscoverHost() {
   const [intro, setIntro] = useState(false);
   const [tab, setTab] = useState<"do" | "places">("do");
   const [todoCat, setTodoCat] = useState<string | null>(null);
+  // To do leads with 3 things for today; the full list is one tap away (the retention review: 3 items, not 79).
+  const [allTodo, setAllTodo] = useState(false);
   const [placeCat, setPlaceCat] = useState<string | null>(null);
   const [placeQuery, setPlaceQuery] = useState("");
   const [now] = useState(() => Date.now());
@@ -217,7 +219,7 @@ export function DiscoverHost() {
   };
   const spots = allSpots.filter((sp) => (!placeCat || sp.category === placeCat) && (!q || q.split(/\s+/).every((w) => spotText(sp).includes(w))));
   const todoShown = todo.filter((a) => !todoCat || a.item.cat === todoCat);
-  const openAll = (t: "do" | "places") => { setIntro(false); setTab(t); setSheet(true); };
+  const openAll = (t: "do" | "places") => { setIntro(false); setTab(t); if (t === "do") setAllTodo(true); setSheet(true); };
   const showIntro = intro && !sheet;
 
   return (
@@ -253,7 +255,7 @@ export function DiscoverHost() {
                     {goalStep && <span className="block text-xs mt-0.5 text-white/85">{goalStep.title}</span>}
                   </button>
                 )}
-                {(welcome ? PICKS.todo.flatMap((id) => todo.filter((a) => a.item.id === id)) : todo).slice(0, 4).map((a) => <TodoRow key={a.item.id} a={a} now={now} onGo={close} />)}
+                {(welcome ? PICKS.todo.flatMap((id) => todo.filter((a) => a.item.id === id)) : todo).slice(0, 3).map((a) => <TodoRow key={a.item.id} a={a} now={now} onGo={close} />)}
                 <p className="text-xs font-black uppercase tracking-wider text-slate-400 pt-2">Places to visit</p>
                 {(welcome ? PICKS.places.flatMap((id) => allSpots.filter((sp) => sp.id === id)) : allSpots).filter((sp) => !visited(sp.id)).slice(0, 3).map((sp) => <PlaceRow key={sp.id} spot={sp} visited={false} onGo={close} />)}
                 <div className="grid grid-cols-2 gap-2 pt-1">
@@ -270,6 +272,14 @@ export function DiscoverHost() {
                 {[...spots.filter((sp) => !visited(sp.id)), ...spots.filter((sp) => visited(sp.id))].map((sp) => <PlaceRow key={sp.id} spot={sp} visited={visited(sp.id)} onGo={close} />)}
               </>
             ) : (
+              !allTodo && !todoCat ? (
+              <>
+                <p className="text-xs font-black uppercase tracking-wider text-slate-400 pt-1">Today: 3 things to do</p>
+                {todo.slice(0, 3).map((a) => <TodoRow key={a.item.id} a={a} now={now} onGo={close} onHide={() => setHidden(a.item.id, true)} />)}
+                {todo.length === 0 && <p className="text-sm text-slate-500 text-center py-4">You&apos;ve done everything. Impressive!</p>}
+                <button onClick={() => setAllTodo(true)} className="w-full h-12 rounded-2xl bg-slate-900 text-white font-black text-sm">All things to do ({todo.length}){done.length ? ` · ${done.length} done` : ""}</button>
+              </>
+              ) : (
               <>
                 <Chips items={guide.todo.categories} value={todoCat} onChange={setTodoCat} tone="bg-emerald-600" />
                 {todoShown.map((a) => <TodoRow key={a.item.id} a={a} now={now} onGo={close} onHide={() => setHidden(a.item.id, true)} />)}
@@ -287,6 +297,7 @@ export function DiscoverHost() {
                   </div>
                 )}
               </>
+              )
             )}
           </div>
         </div>

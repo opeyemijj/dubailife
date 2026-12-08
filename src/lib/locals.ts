@@ -6,6 +6,7 @@
 // each one stands, sits or dances. What they give away is real virtual AED, paid out of their purses
 // on the server (claim_local_gift) with fixed amounts and per-citizen limits.
 
+import { cityNight } from "@/lib/cityNight";
 import { supabase } from "@/lib/supabase/client";
 import { refreshCitizen } from "@/lib/citizenStore";
 import { PLACES } from "@/lib/city/places";
@@ -102,6 +103,10 @@ export function gatherings(slot: number): Gathering[] {
     .sort((a, b) => a.k - b.k)
     .slice(0, Math.floor(LOCALS.length / PER_VENUE))
     .map((x) => x.o);
+  // City Night (lib/cityNight): while it's on, Locals are always at its venue, first in line.
+  const night = cityNight(slot * SLOT_MS + SLOT_MS / 2);
+  const host = night?.live ? OPEN.find((o) => o.place.id === night.place && o.venue.id === night.venue) : undefined;
+  if (host) { const at = picked.indexOf(host); if (at >= 0) picked.splice(at, 1); else picked.pop(); picked.unshift(host); }
   const order = LOCALS.slice().sort((a, b) => rand(`${slot}:${a.id}`) - rand(`${slot}:${b.id}`));
   const list = picked.map((o, i) => ({ ...o, key: `${o.place.id}/${o.venue.id}`, locals: order.slice(i * PER_VENUE, (i + 1) * PER_VENUE) }));
   cache.clear();
