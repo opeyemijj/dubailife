@@ -61,7 +61,7 @@ function StorePage() {
         </header>
 
         <nav className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-white/5" aria-label="Store sections">
-          {([["shop", "Shop"], ["gems", "Buy AED"], ["quests", "Quests"]] as const).map(([id, label]) => (
+          {([["shop", "Shop"], ["gems", "Wallet"], ["quests", "Quests"]] as const).map(([id, label]) => (
             <button key={id} onClick={() => { gameAudio.playClickSound(); setTab(id); }} aria-pressed={tab === id}
               className={`h-10 rounded-xl text-sm font-black ${tab === id ? "bg-white text-zinc-950" : "text-white/70"}`}>{label}</button>
           ))}
@@ -297,11 +297,12 @@ function BuyAedTab({ s, reload }: { s: StoreState; reload: () => void }) {
         <button onClick={() => setBuying({ kind: "starter" })} className="w-full text-left rounded-3xl p-4 bg-gradient-to-r from-teal-500 to-amber-500 shadow-lg">
           <p className="text-xs font-black uppercase tracking-wider text-white/80">One time only</p>
           <p className="text-xl font-black">{STARTER.name} · real AED {STARTER.priceAed}</p>
-          <p className="text-sm font-bold text-white/90">{money(STARTER.gems)} game money + the {itemById(STARTER.items[0])?.name} + the {itemById(STARTER.items[1])?.name}</p>
+          <p className="text-sm font-bold text-white/90">{STARTER.gems > 0 ? `${money(STARTER.gems)} game money + ` : ""}the {itemById(STARTER.items[0])?.name} + the {itemById(STARTER.items[1])?.name}</p>
         </button>
       )}
 
-      <section className="space-y-2">
+      {/* Game money isn't sold while coin_purchases is off (the economy review, 2026-12-08): earn it instead. */}
+      {settings?.features.coin_purchases !== false && <section className="space-y-2">
         <h2 className="font-black">Buy game money</h2>
         {packs.map((p) => (
           <button key={p.id} onClick={() => setBuying({ kind: "pack", id: p.id })}
@@ -315,7 +316,7 @@ function BuyAedTab({ s, reload }: { s: StoreState; reload: () => void }) {
           </button>
         ))}
         <p className="text-[11px] text-white/40">Paid in real money (AED, including VAT). What you get is shown before you pay: nothing is random. Bought money doesn&apos;t count on the Richest list.</p>
-      </section>
+      </section>}
 
       <CreatorCode />
 

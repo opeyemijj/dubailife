@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-08-economy",
+      "date": "2026-12-08",
+      "title": "💼 Your job now pays properly",
+      "body": "Wages are paid in full, so a job is your main income. Daily rewards, games and the shop now use everyday amounts, so rent, a better flat and a car are real goals again. Inviting friends still pays the most.",
+      "url": "/jobs"
+    },
+    {
       "id": "2026-12-07-notifications",
       "date": "2026-12-07",
       "title": "🔔 Never miss a friend or the Marathon",

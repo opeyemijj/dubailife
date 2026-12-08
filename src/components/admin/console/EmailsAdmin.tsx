@@ -170,7 +170,7 @@ export function EmailsAdmin() {
   const toggleRewards = async () => {
     if (rewardsOn === null) return;
     const next = !rewardsOn;
-    if (next && !window.confirm("Turn on rewards? Players start earning from now: up to AED 10M for a party with 10 friends.")) return;
+    if (next && !window.confirm("Turn on rewards? Players start earning from now: up to AED 50,000 for a party with 10 friends.")) return;
     setSwitching(true);
     const { error } = await db().rpc("admin_set_setting", { p_key: "social_rewards", p_value: next ? { enabled: true, since: new Date().toISOString() } : { enabled: false } });
     setSwitching(false);

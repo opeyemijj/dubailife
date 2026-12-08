@@ -347,13 +347,13 @@ export function SpacesApp({
         <div className="flex-1 overflow-y-auto pr-0.5 space-y-3.5 pb-3">
           {inviting && citizen?.username && (
             <InviteSheet me={citizen.username} kind="space" refId={activeRoom.id} path={`/explore?space=${activeRoom.id}`}
-              title={activeRoom.title} progress={isHostOrCohost ? `${listenerCount} listening now · 20 pays AED 10M` : undefined}
+              title={activeRoom.title} progress={isHostOrCohost ? `${listenerCount} listening now · 20 pays AED 50,000` : undefined}
               onClose={() => setInviting(false)} />
           )}
           {!activeRoom.isPrivate && !activeRoom.partyRoute && (
             <button type="button" onClick={handleShare}
               className="w-full h-11 rounded-2xl bg-[#25D366] text-white font-black text-sm flex items-center justify-center gap-2">
-              <Share2 className="w-4 h-4" /> Invite friends{isHostOrCohost ? " · 20 listeners = AED 10M" : ""}
+              <Share2 className="w-4 h-4" /> Invite friends{isHostOrCohost ? " · 20 listeners = AED 50,000" : ""}
             </button>
           )}
           {/* Title + Share & Flag */}

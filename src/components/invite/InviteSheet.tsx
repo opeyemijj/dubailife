@@ -64,8 +64,8 @@ export function InviteSheet({ code, title, text: shareText, onClose }: { code: s
             <button onClick={() => { void invite(who); setWho(""); }} className="h-11 px-4 rounded-xl bg-fuchsia-600 text-white font-black">Invite</button>
           </div>
           <div className="rounded-2xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
-            <p className="font-black">💰 10 friends at your party pays AED 10M</p>
-            <p>5 friends pays 3M, 3 pays 1M. Each friend who comes from your link pays AED 1M. Friends count after 10 minutes.</p>
+            <p className="font-black">💰 10 friends at your party pays AED 50,000</p>
+            <p>5 friends pays 15,000, 3 pays 5,000. Each friend who comes from your link pays AED 5,000. Friends count after 10 minutes.</p>
             {counted !== null && counted > 0 && <p className="mt-1 font-black text-emerald-700">{counted} of 10 friends counted today</p>}
           </div>
           {note && <p className="text-sm font-bold text-rose-600">{note}</p>}

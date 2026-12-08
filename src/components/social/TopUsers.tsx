@@ -257,7 +257,7 @@ export function TopUsersWelcome() {
   const sub2 = mode === "new"
     ? "Add them as friends and say hi. They know where the best parties are."
     : "The players everyone's talking about. Add them as friends so you don't miss their parties.";
-  const bonus = mode === "new" ? "Add 5 as friends and get AED 1M." : null;
+  const bonus = mode === "new" ? "Add 5 as friends and get AED 5,000." : null;
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[196] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={title}>

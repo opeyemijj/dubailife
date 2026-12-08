@@ -3,7 +3,7 @@
   "starter": {
     "name": "Starter Pack",
     "priceAed": 4.99,
-    "gems": 3000000,
+    "gems": 0,
     "items": [
       "frame:shop:starter",
       "tag:shop:starter"
@@ -46,7 +46,7 @@
     "tag:shop:sand": {
       "name": "Desert Sand tag",
       "rarity": "common",
-      "gems": 800000,
+      "gems": 8000,
       "availability": "always",
       "look": {
         "bg": "#f5e6c8",
@@ -56,7 +56,7 @@
     "tag:shop:marina": {
       "name": "Marina Blue tag",
       "rarity": "common",
-      "gems": 800000,
+      "gems": 8000,
       "availability": "always",
       "look": {
         "bg": "#0ea5e9",
@@ -66,7 +66,7 @@
     "tag:shop:mint": {
       "name": "Palm Mint tag",
       "rarity": "common",
-      "gems": 800000,
+      "gems": 8000,
       "availability": "always",
       "look": {
         "bg": "#10b981",
@@ -76,7 +76,7 @@
     "tag:shop:sunset": {
       "name": "JBR Sunset tag",
       "rarity": "rare",
-      "gems": 2200000,
+      "gems": 22000,
       "availability": "rotation",
       "look": {
         "bg": "linear-gradient(90deg,#f97316,#db2777)",
@@ -86,7 +86,7 @@
     "tag:shop:night": {
       "name": "Desert Night tag",
       "rarity": "rare",
-      "gems": 2200000,
+      "gems": 22000,
       "availability": "rotation",
       "look": {
         "bg": "#1e1b4b",
@@ -96,7 +96,7 @@
     "tag:shop:rose": {
       "name": "Rose Garden tag",
       "rarity": "rare",
-      "gems": 2200000,
+      "gems": 22000,
       "availability": "rotation",
       "look": {
         "bg": "linear-gradient(90deg,#fda4af,#f472b6)",
@@ -106,7 +106,7 @@
     "tag:shop:pearl": {
       "name": "Pearl Diver tag",
       "rarity": "epic",
-      "gems": 4800000,
+      "gems": 48000,
       "availability": "rotation",
       "look": {
         "bg": "linear-gradient(90deg,#f8fafc,#e2e8f0)",
@@ -117,7 +117,7 @@
     "tag:shop:neon": {
       "name": "Neon Nights tag",
       "rarity": "epic",
-      "gems": 4800000,
+      "gems": 48000,
       "availability": "rotation",
       "look": {
         "bg": "linear-gradient(90deg,#22d3ee,#a855f7)",
@@ -127,7 +127,7 @@
     "tag:shop:gold": {
       "name": "24K Gold tag",
       "rarity": "legendary",
-      "gems": 12000000,
+      "gems": 120000,
       "availability": "rotation",
       "look": {
         "bg": "linear-gradient(90deg,#fde68a,#f59e0b,#b45309)",
@@ -138,7 +138,7 @@
     "tag:shop:diamond": {
       "name": "Diamond tag",
       "rarity": "legendary",
-      "gems": 15000000,
+      "gems": 150000,
       "availability": "rotation",
       "look": {
         "bg": "linear-gradient(90deg,#e0f2fe,#a5f3fc,#f0abfc)",
@@ -169,55 +169,55 @@
     "title:shop:karak": {
       "name": "Karak Lover",
       "rarity": "common",
-      "gems": 600000,
+      "gems": 6000,
       "availability": "always"
     },
     "title:shop:mall": {
       "name": "Mall Explorer",
       "rarity": "common",
-      "gems": 600000,
+      "gems": 6000,
       "availability": "always"
     },
     "title:shop:desert": {
       "name": "Desert Wanderer",
       "rarity": "common",
-      "gems": 600000,
+      "gems": 6000,
       "availability": "always"
     },
     "title:shop:brunch": {
       "name": "Brunch Royalty",
       "rarity": "rare",
-      "gems": 2000000,
+      "gems": 20000,
       "availability": "rotation"
     },
     "title:shop:skyline": {
       "name": "Skyline Regular",
       "rarity": "rare",
-      "gems": 2000000,
+      "gems": 20000,
       "availability": "rotation"
     },
     "title:shop:yacht": {
       "name": "Yacht Week Captain",
       "rarity": "epic",
-      "gems": 4500000,
+      "gems": 45000,
       "availability": "rotation"
     },
     "title:shop:supercar": {
       "name": "Supercar Collector",
       "rarity": "epic",
-      "gems": 4500000,
+      "gems": 45000,
       "availability": "rotation"
     },
     "title:shop:burj": {
       "name": "Burj Royalty",
       "rarity": "legendary",
-      "gems": 10000000,
+      "gems": 100000,
       "availability": "rotation"
     },
     "title:shop:goldcard": {
       "name": "Gold Card Holder",
       "rarity": "legendary",
-      "gems": 10000000,
+      "gems": 100000,
       "availability": "rotation"
     },
     "title:shop:devoted": {
@@ -229,7 +229,7 @@
     "frame:shop:sand": {
       "name": "Sandstone frame",
       "rarity": "common",
-      "gems": 900000,
+      "gems": 9000,
       "availability": "always",
       "look": {
         "color": "#e7c98f"
@@ -238,7 +238,7 @@
     "frame:shop:teal": {
       "name": "Creek Teal frame",
       "rarity": "common",
-      "gems": 900000,
+      "gems": 9000,
       "availability": "always",
       "look": {
         "color": "#14b8a6"
@@ -247,7 +247,7 @@
     "frame:shop:coral": {
       "name": "Coral Reef frame",
       "rarity": "rare",
-      "gems": 2400000,
+      "gems": 24000,
       "availability": "rotation",
       "look": {
         "color": "#fb7185"
@@ -256,7 +256,7 @@
     "frame:shop:royal": {
       "name": "Royal Indigo frame",
       "rarity": "rare",
-      "gems": 2400000,
+      "gems": 24000,
       "availability": "rotation",
       "look": {
         "color": "#6366f1"
@@ -265,7 +265,7 @@
     "frame:shop:emerald": {
       "name": "Emerald frame",
       "rarity": "epic",
-      "gems": 5200000,
+      "gems": 52000,
       "availability": "rotation",
       "look": {
         "color": "#059669"
@@ -274,7 +274,7 @@
     "frame:shop:rosegold": {
       "name": "Rose Gold frame",
       "rarity": "epic",
-      "gems": 5200000,
+      "gems": 52000,
       "availability": "rotation",
       "look": {
         "color": "#e8a598"
@@ -283,7 +283,7 @@
     "frame:shop:gold": {
       "name": "Solid Gold frame",
       "rarity": "legendary",
-      "gems": 13000000,
+      "gems": 130000,
       "availability": "rotation",
       "look": {
         "color": "#f59e0b",
@@ -293,7 +293,7 @@
     "frame:shop:platinum": {
       "name": "Platinum frame",
       "rarity": "legendary",
-      "gems": 13000000,
+      "gems": 130000,
       "availability": "rotation",
       "look": {
         "color": "#e5e7eb",
@@ -331,7 +331,7 @@
     "paint:shop:sand": {
       "name": "Desert Sand paint",
       "rarity": "common",
-      "gems": 1000000,
+      "gems": 10000,
       "availability": "always",
       "look": {
         "color": "#c2a878"
@@ -340,7 +340,7 @@
     "paint:shop:pearl": {
       "name": "Pearl White paint",
       "rarity": "rare",
-      "gems": 2600000,
+      "gems": 26000,
       "availability": "rotation",
       "look": {
         "color": "#f5f5f0"
@@ -349,7 +349,7 @@
     "paint:shop:matte": {
       "name": "Matte Black paint",
       "rarity": "rare",
-      "gems": 2600000,
+      "gems": 26000,
       "availability": "rotation",
       "look": {
         "color": "#111111"
@@ -358,7 +358,7 @@
     "paint:shop:lime": {
       "name": "Electric Lime paint",
       "rarity": "rare",
-      "gems": 2600000,
+      "gems": 26000,
       "availability": "rotation",
       "look": {
         "color": "#a3e635"
@@ -367,7 +367,7 @@
     "paint:shop:candy": {
       "name": "Candy Red paint",
       "rarity": "rare",
-      "gems": 2600000,
+      "gems": 26000,
       "availability": "rotation",
       "look": {
         "color": "#c1121f"
@@ -376,7 +376,7 @@
     "paint:shop:chrome": {
       "name": "Chrome Silver paint",
       "rarity": "epic",
-      "gems": 5600000,
+      "gems": 56000,
       "availability": "rotation",
       "look": {
         "color": "#c0c7cf"
@@ -385,7 +385,7 @@
     "paint:shop:rosegold": {
       "name": "Rose Gold paint",
       "rarity": "epic",
-      "gems": 5600000,
+      "gems": 56000,
       "availability": "rotation",
       "look": {
         "color": "#b76e79"
@@ -394,7 +394,7 @@
     "paint:shop:gold": {
       "name": "Liquid Gold paint",
       "rarity": "legendary",
-      "gems": 14000000,
+      "gems": 140000,
       "availability": "rotation",
       "look": {
         "color": "#d4af37"
@@ -403,7 +403,7 @@
     "emote:shop:applause": {
       "name": "Applause",
       "rarity": "common",
-      "gems": 800000,
+      "gems": 8000,
       "availability": "always",
       "look": {
         "clip": "clap",
@@ -413,7 +413,7 @@
     "emote:shop:salute": {
       "name": "Salute",
       "rarity": "common",
-      "gems": 800000,
+      "gems": 8000,
       "availability": "always",
       "look": {
         "clip": "wave",
@@ -423,7 +423,7 @@
     "emote:shop:hearts": {
       "name": "Hearts",
       "rarity": "rare",
-      "gems": 2500000,
+      "gems": 25000,
       "availability": "rotation",
       "look": {
         "clip": "wave",
@@ -433,7 +433,7 @@
     "emote:shop:dabke": {
       "name": "Dabke",
       "rarity": "rare",
-      "gems": 2500000,
+      "gems": 25000,
       "availability": "rotation",
       "look": {
         "clip": "dance",
@@ -443,7 +443,7 @@
     "emote:shop:toast": {
       "name": "Mocktail toast",
       "rarity": "rare",
-      "gems": 2500000,
+      "gems": 25000,
       "availability": "rotation",
       "look": {
         "clip": "wave",
@@ -453,7 +453,7 @@
     "emote:shop:khaleeji": {
       "name": "Khaleeji hair dance",
       "rarity": "epic",
-      "gems": 5000000,
+      "gems": 50000,
       "availability": "rotation",
       "look": {
         "clip": "dance",
@@ -463,7 +463,7 @@
     "emote:shop:fireworks": {
       "name": "Fireworks",
       "rarity": "epic",
-      "gems": 5000000,
+      "gems": 50000,
       "availability": "rotation",
       "look": {
         "clip": "clap",
@@ -473,7 +473,7 @@
     "emote:shop:moneyrain": {
       "name": "Make it rain",
       "rarity": "legendary",
-      "gems": 12000000,
+      "gems": 120000,
       "availability": "rotation",
       "look": {
         "clip": "clap",
@@ -641,7 +641,7 @@
     "frame:ltd:falcon": {
       "name": "Golden Falcon frame",
       "rarity": "legendary",
-      "gems": 20000000,
+      "gems": 200000,
       "availability": "limited",
       "supply": 100,
       "look": {
@@ -652,7 +652,7 @@
     "tag:ltd:founder": {
       "name": "Founders tag",
       "rarity": "legendary",
-      "gems": 15000000,
+      "gems": 150000,
       "availability": "limited",
       "supply": 250,
       "look": {
@@ -664,7 +664,7 @@
     "paint:ltd:goldchrome": {
       "name": "Gold Chrome paint",
       "rarity": "legendary",
-      "gems": 30000000,
+      "gems": 300000,
       "availability": "limited",
       "supply": 50,
       "look": {
@@ -674,7 +674,7 @@
     "emote:ltd:yacht": {
       "name": "Yacht wave",
       "rarity": "legendary",
-      "gems": 18000000,
+      "gems": 180000,
       "availability": "limited",
       "supply": 150,
       "look": {
@@ -742,31 +742,31 @@
   "dailyLogin": {
     "cycle": [
       {
-        "aed": 1050000,
+        "aed": 2500,
         "xp": 15
       },
       {
-        "aed": 1500000,
+        "aed": 3000,
         "xp": 15
       },
       {
-        "aed": 2100000,
+        "aed": 3500,
         "xp": 15
       },
       {
-        "aed": 2500000,
+        "aed": 4000,
         "xp": 15
       },
       {
-        "aed": 3150000,
+        "aed": 4500,
         "xp": 15
       },
       {
-        "aed": 4000000,
+        "aed": 5000,
         "xp": 15
       },
       {
-        "aed": 5400000,
+        "aed": 7500,
         "xp": 40,
         "item": "frame:shop:weekly-star"
       }
@@ -774,15 +774,15 @@
     "milestones": {
       "30": {
         "item": "tag:shop:streak-30",
-        "aed": 1000000
+        "aed": 25000
       },
       "60": {
         "item": "title:shop:devoted",
-        "aed": 2000000
+        "aed": 50000
       },
       "100": {
         "item": "frame:shop:century",
-        "aed": 5000000
+        "aed": 100000
       }
     },
     "saversPerMonth": 1
@@ -795,7 +795,7 @@
         "label": "Play 10 arcade games",
         "icon": "🎮",
         "target": 10,
-        "gems": 150000,
+        "gems": 1500,
         "xp": 60
       },
       {
@@ -803,7 +803,7 @@
         "label": "Throw a party",
         "icon": "🎉",
         "target": 1,
-        "gems": 200000,
+        "gems": 2000,
         "xp": 60
       },
       {
@@ -811,7 +811,7 @@
         "label": "Go to 2 parties",
         "icon": "🪩",
         "target": 2,
-        "gems": 150000,
+        "gems": 1500,
         "xp": 60
       },
       {
@@ -819,7 +819,7 @@
         "label": "Take a flight",
         "icon": "✈️",
         "target": 1,
-        "gems": 200000,
+        "gems": 2000,
         "xp": 60
       },
       {
@@ -827,7 +827,7 @@
         "label": "Send 20 messages",
         "icon": "💬",
         "target": 20,
-        "gems": 100000,
+        "gems": 1000,
         "xp": 60
       },
       {
@@ -835,7 +835,7 @@
         "label": "Add 2 friends",
         "icon": "🤝",
         "target": 2,
-        "gems": 150000,
+        "gems": 1500,
         "xp": 60
       },
       {
@@ -843,7 +843,7 @@
         "label": "Follow 3 players",
         "icon": "➕",
         "target": 3,
-        "gems": 100000,
+        "gems": 1000,
         "xp": 60
       },
       {
@@ -851,7 +851,7 @@
         "label": "Send money to 3 friends",
         "icon": "🎁",
         "target": 3,
-        "gems": 150000,
+        "gems": 1500,
         "xp": 60
       },
       {
@@ -859,7 +859,7 @@
         "label": "Park your car 3 times",
         "icon": "🚗",
         "target": 3,
-        "gems": 100000,
+        "gems": 1000,
         "xp": 60
       },
       {
@@ -867,7 +867,7 @@
         "label": "Finish 3 lessons",
         "icon": "📚",
         "target": 3,
-        "gems": 150000,
+        "gems": 1500,
         "xp": 60
       },
       {
@@ -875,7 +875,7 @@
         "label": "Log in on 5 days",
         "icon": "🔥",
         "target": 5,
-        "gems": 200000,
+        "gems": 2000,
         "xp": 60
       },
       {
@@ -883,7 +883,7 @@
         "label": "Post a photo",
         "icon": "📸",
         "target": 1,
-        "gems": 100000,
+        "gems": 1000,
         "xp": 60
       },
       {
@@ -891,7 +891,7 @@
         "label": "Open the daily mystery box on 4 days",
         "icon": "🎁",
         "target": 4,
-        "gems": 200000,
+        "gems": 2000,
         "xp": 60
       },
       {
@@ -899,7 +899,7 @@
         "label": "Play 3 Karak Rush shifts",
         "icon": "☕",
         "target": 3,
-        "gems": 250000,
+        "gems": 2500,
         "xp": 60,
         "game": true,
         "href": "/cafe?play=1"
@@ -909,7 +909,7 @@
         "label": "Build 25 floors in Build the Burj",
         "icon": "🏗️",
         "target": 25,
-        "gems": 250000,
+        "gems": 2500,
         "xp": 60,
         "game": true,
         "href": "/landmarks"
@@ -919,7 +919,7 @@
         "label": "Strike a deal with a Souk merchant",
         "icon": "🕌",
         "target": 1,
-        "gems": 200000,
+        "gems": 2000,
         "xp": 60,
         "game": true,
         "href": "/souk"
@@ -929,7 +929,7 @@
         "label": "Find 5 lamps in the Souk",
         "icon": "🪔",
         "target": 5,
-        "gems": 200000,
+        "gems": 2000,
         "xp": 60,
         "game": true,
         "href": "/souk"
@@ -942,25 +942,25 @@
     "s2": {
       "tiers": 100,
       "xpPerTier": 60,
-      "passGems": 9500000,
-      "skipGems": 1500000,
+      "passGems": 95000,
+      "skipGems": 15000,
       "maxSkips": 25,
       "free": [
         {
           "tier": 3,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 6,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 9,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 12,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 15,
@@ -968,19 +968,19 @@
         },
         {
           "tier": 18,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 21,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 24,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 27,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 30,
@@ -988,19 +988,19 @@
         },
         {
           "tier": 33,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 36,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 39,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 42,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 45,
@@ -1008,19 +1008,19 @@
         },
         {
           "tier": 48,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 51,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 54,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 57,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 60,
@@ -1028,19 +1028,19 @@
         },
         {
           "tier": 63,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 66,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 69,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 72,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 75,
@@ -1048,19 +1048,19 @@
         },
         {
           "tier": 78,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 81,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 84,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 87,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 90,
@@ -1068,53 +1068,53 @@
         },
         {
           "tier": 93,
-          "gems": 50000
+          "gems": 500
         },
         {
           "tier": 96,
-          "aed": 100000
+          "aed": 1000
         },
         {
           "tier": 99,
-          "gems": 50000
+          "gems": 500
         }
       ],
       "premium": [
         {
           "tier": 1,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 2,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 3,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 4,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 5,
-          "gems": 500000
+          "gems": 5000
         },
         {
           "tier": 6,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 7,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 8,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 9,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 10,
@@ -1122,39 +1122,39 @@
         },
         {
           "tier": 11,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 12,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 13,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 14,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 15,
-          "gems": 500000
+          "gems": 5000
         },
         {
           "tier": 16,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 17,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 18,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 19,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 20,
@@ -1162,39 +1162,39 @@
         },
         {
           "tier": 21,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 22,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 23,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 24,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 25,
-          "gems": 500000
+          "gems": 5000
         },
         {
           "tier": 26,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 27,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 28,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 29,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 30,
@@ -1202,39 +1202,39 @@
         },
         {
           "tier": 31,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 32,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 33,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 34,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 35,
-          "gems": 500000
+          "gems": 5000
         },
         {
           "tier": 36,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 37,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 38,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 39,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 40,
@@ -1242,39 +1242,39 @@
         },
         {
           "tier": 41,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 42,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 43,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 44,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 45,
-          "gems": 500000
+          "gems": 5000
         },
         {
           "tier": 46,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 47,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 48,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 49,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 50,
@@ -1282,39 +1282,39 @@
         },
         {
           "tier": 51,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 52,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 53,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 54,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 55,
-          "gems": 500000
+          "gems": 5000
         },
         {
           "tier": 56,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 57,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 58,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 59,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 60,
@@ -1322,39 +1322,39 @@
         },
         {
           "tier": 61,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 62,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 63,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 64,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 65,
-          "gems": 500000
+          "gems": 5000
         },
         {
           "tier": 66,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 67,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 68,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 69,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 70,
@@ -1362,39 +1362,39 @@
         },
         {
           "tier": 71,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 72,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 73,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 74,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 75,
-          "gems": 500000
+          "gems": 5000
         },
         {
           "tier": 76,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 77,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 78,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 79,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 80,
@@ -1402,39 +1402,39 @@
         },
         {
           "tier": 81,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 82,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 83,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 84,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 85,
-          "gems": 500000
+          "gems": 5000
         },
         {
           "tier": 86,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 87,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 88,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 89,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 90,
@@ -1442,39 +1442,39 @@
         },
         {
           "tier": 91,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 92,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 93,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 94,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 95,
-          "gems": 500000
+          "gems": 5000
         },
         {
           "tier": 96,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 97,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 98,
-          "aed": 150000
+          "aed": 1500
         },
         {
           "tier": 99,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "tier": 100,
@@ -1488,7 +1488,7 @@
     "noteMax": 80
   },
   "energy": {
-    "cap": 50,
+    "cap": 1,
     "overfillCap": 200,
     "regenMinutes": 6,
     "start": 50
@@ -1524,11 +1524,11 @@
       "firstHelpOfDay": 1
     },
     "setReward": {
-      "gems": 150000,
+      "gems": 1500,
       "aed": 0
     },
     "albumReward": {
-      "gems": 2000000,
+      "gems": 20000,
       "item": "frame:album:a1"
     },
     "sets": [
@@ -2578,7 +2578,7 @@
     "energyPerHelp": 5,
     "helpsPerRequest": 3,
     "requestEveryHours": 8,
-    "helperGems": 20000,
+    "helperGems": 200,
     "helperDailyCap": 5
   },
   "cafe": {
@@ -2662,11 +2662,11 @@
     },
     "generatorCharges": 12,
     "rechargeMinutes": 30,
-    "skipGemsPer10Min": 10000,
+    "skipGemsPer10Min": 100,
     "freeSlots": 6,
     "maxSlots": 12,
-    "slotGems": 300000,
-    "orderAedPerTap": 20000,
+    "slotGems": 3000,
+    "orderAedPerTap": 200,
     "orderStarsByLevel": [
       1,
       1,
@@ -2679,13 +2679,13 @@
     ],
     "energyCheckPct": 80,
     "piggy": {
-      "gemsPerOrder": 20000,
-      "cap": 3000000,
+      "gemsPerOrder": 200,
+      "cap": 30000,
       "priceAed": 9.99,
-      "minToBreak": 600000
+      "minToBreak": 6000
     },
     "bubble": {
-      "gemsPerLevel": 50000,
+      "gemsPerLevel": 500,
       "fromLevel": 4
     },
     "scenes": [
@@ -2824,13 +2824,13 @@
     ]
   },
   "vip": {
-    "monthlyGems": 3000000,
+    "monthlyGems": 30000,
     "storeDiscountPct": 10
   },
   "crews": {
     "maxMembers": 30,
     "nameMax": 24,
-    "createAed": 100000,
+    "createAed": 1000,
     "chatMax": 300,
     "badges": [
       "🦅",
@@ -2847,9 +2847,9 @@
       "🛥️"
     ],
     "warPrizes": [
-      1000000,
-      600000,
-      400000
+      10000,
+      6000,
+      4000
     ],
     "build": {
       "names": [
@@ -2861,19 +2861,19 @@
       "milestones": [
         {
           "energy": 100,
-          "gems": 100000
+          "gems": 1000
         },
         {
           "energy": 300,
-          "gems": 200000
+          "gems": 2000
         },
         {
           "energy": 600,
-          "gems": 300000
+          "gems": 3000
         },
         {
           "energy": 1000,
-          "gems": 500000
+          "gems": 5000
         }
       ]
     }
@@ -2888,16 +2888,16 @@
       "ends": "2026-12-06T05:00:00Z",
       "bracket": 50,
       "prizes": [
-        1000000,
-        600000,
-        400000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000
+        10000,
+        6000,
+        4000,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500
       ]
     },
     {
@@ -2909,16 +2909,16 @@
       "ends": "2026-12-13T05:00:00Z",
       "bracket": 50,
       "prizes": [
-        1000000,
-        600000,
-        400000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000
+        10000,
+        6000,
+        4000,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500
       ]
     },
     {
@@ -2930,16 +2930,16 @@
       "ends": "2026-12-20T05:00:00Z",
       "bracket": 50,
       "prizes": [
-        1000000,
-        600000,
-        400000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000
+        10000,
+        6000,
+        4000,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500
       ]
     },
     {
@@ -2951,16 +2951,16 @@
       "ends": "2026-12-27T05:00:00Z",
       "bracket": 50,
       "prizes": [
-        1000000,
-        600000,
-        400000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000
+        10000,
+        6000,
+        4000,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500
       ]
     },
     {
@@ -2972,16 +2972,16 @@
       "ends": "2027-01-03T05:00:00Z",
       "bracket": 50,
       "prizes": [
-        1000000,
-        600000,
-        400000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000
+        10000,
+        6000,
+        4000,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500
       ]
     },
     {
@@ -2993,16 +2993,16 @@
       "ends": "2027-01-10T05:00:00Z",
       "bracket": 50,
       "prizes": [
-        1000000,
-        600000,
-        400000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000
+        10000,
+        6000,
+        4000,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500
       ]
     },
     {
@@ -3014,16 +3014,16 @@
       "ends": "2027-01-17T05:00:00Z",
       "bracket": 50,
       "prizes": [
-        1000000,
-        600000,
-        400000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000
+        10000,
+        6000,
+        4000,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500
       ]
     },
     {
@@ -3035,16 +3035,16 @@
       "ends": "2027-01-24T05:00:00Z",
       "bracket": 50,
       "prizes": [
-        1000000,
-        600000,
-        400000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000
+        10000,
+        6000,
+        4000,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500
       ]
     },
     {
@@ -3056,16 +3056,16 @@
       "ends": "2027-01-31T05:00:00Z",
       "bracket": 50,
       "prizes": [
-        1000000,
-        600000,
-        400000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000
+        10000,
+        6000,
+        4000,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500
       ]
     },
     {
@@ -3077,16 +3077,16 @@
       "ends": "2027-02-07T05:00:00Z",
       "bracket": 50,
       "prizes": [
-        1000000,
-        600000,
-        400000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000,
-        150000
+        10000,
+        6000,
+        4000,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500,
+        1500
       ]
     }
   ],
@@ -3112,7 +3112,7 @@
       "fx": "🇦🇪",
       "starts": "2026-12-02T14:00:00Z",
       "ends": "2026-12-02T17:00:00Z",
-      "gems": 250000,
+      "gems": 2500,
       "item": "badge:live:nd-2026"
     },
     {
@@ -3121,15 +3121,15 @@
       "fx": "🎆",
       "starts": "2026-12-31T19:30:00Z",
       "ends": "2026-12-31T21:30:00Z",
-      "gems": 500000,
+      "gems": 5000,
       "item": "badge:live:ny-2027"
     }
   ],
   "market": {
     "feePct": 30,
     "holdHours": 24,
-    "minPrice": 100000,
-    "maxPrice": 1000000000,
+    "minPrice": 1000,
+    "maxPrice": 10000000,
     "tradeable": [
       "always",
       "rotation",
@@ -3141,7 +3141,7 @@
     "sharePct": 5
   },
   "ugc": {
-    "tagPriceGems": 3000000,
+    "tagPriceGems": 30000,
     "creatorPct": 10,
     "maxPending": 3,
     "nameMax": 24
@@ -3150,23 +3150,23 @@
     "stages": [
       {
         "floors": 8,
-        "gems": 100000
+        "gems": 1000
       },
       {
         "floors": 12,
-        "gems": 150000
+        "gems": 1500
       },
       {
         "floors": 16,
-        "gems": 200000
+        "gems": 2000
       },
       {
         "floors": 20,
-        "gems": 300000
+        "gems": 3000
       },
       {
         "floors": 25,
-        "gems": 500000
+        "gems": 5000
       }
     ],
     "cities": [
@@ -3264,41 +3264,41 @@
     ],
     "_note": "Build the Burj (src/components/tower3d/BuildTower.tsx): each landmark is built in stages; a stage is passed by stacking at least `floors` floors in one run, and pays `gems` (game AED). Runs are checked on the server (secondsPerFloor bounds how many floors a run's length allows). Every floor also counts toward your crew's weekly build.",
     "secondsPerFloor": 0.55,
-    "perfectAed": 5000
+    "perfectAed": 50
   },
   "homeLikes": {
     "perOwnerPerWeek": 1
   },
   "comeback": {
     "awayDays": 7,
-    "gems": 500000
+    "gems": 5000
   },
   "referralLadder": [
     {
       "n": 1,
-      "gems": 200000,
+      "gems": 5000,
       "item": "badge:ref:1"
     },
     {
       "n": 3,
-      "gems": 500000,
+      "gems": 12500,
       "item": "frame:ref:3"
     },
     {
       "n": 10,
-      "gems": 1500000,
+      "gems": 40000,
       "item": "title:ref:10"
     },
     {
       "n": 25,
-      "gems": 4000000,
+      "gems": 100000,
       "item": "tag:ref:25"
     }
   ],
   "outfits": {
     "freeSlots": 5,
     "maxSlots": 10,
-    "slotGems": 400000,
+    "slotGems": 4000,
     "nameMax": 20
   },
   "cafeRace": {
@@ -3307,9 +3307,9 @@
     "hours": 24,
     "fillMinutes": 60,
     "prizes": [
-      600000,
-      300000,
-      150000
+      6000,
+      3000,
+      1500
     ]
   },
   "cafeEvents": [
@@ -3322,15 +3322,15 @@
       "milestones": [
         {
           "orders": 5,
-          "gems": 100000
+          "gems": 1000
         },
         {
           "orders": 15,
-          "gems": 250000
+          "gems": 2500
         },
         {
           "orders": 30,
-          "gems": 400000
+          "gems": 4000
         },
         {
           "orders": 50,
@@ -3347,19 +3347,19 @@
       "milestones": [
         {
           "orders": 5,
-          "gems": 100000
+          "gems": 1000
         },
         {
           "orders": 15,
-          "gems": 250000
+          "gems": 2500
         },
         {
           "orders": 30,
-          "gems": 400000
+          "gems": 4000
         },
         {
           "orders": 50,
-          "gems": 800000
+          "gems": 8000
         }
       ]
     }
@@ -3370,16 +3370,16 @@
     "quietTo": 8
   },
   "privateParty": {
-    "gems": 500000
+    "gems": 5000
   },
   "karakRush": {
     "_note": "The 3D café game (src/components/cafe3d/KarakRush.tsx). Coins are earned in a shift and paid out as game AED (aedPerCoin); the server checks a shift's length and how many orders could fit in it.",
     "shiftSeconds": 150,
     "minSeconds": 40,
     "secondsPerServe": 5,
-    "aedPerCoin": 1000,
+    "aedPerCoin": 3,
     "maxCoinsPerOrder": 90,
-    "dailyPaidShifts": 20,
+    "dailyPaidShifts": 3,
     "menu": {
       "karak": {
         "name": "Karak",
@@ -3439,9 +3439,9 @@
         "icon": "🔥",
         "about": "Everything cooks 15% faster a level.",
         "costs": [
-          2000000,
-          6000000,
-          15000000
+          20000,
+          60000,
+          150000
         ]
       },
       {
@@ -3450,9 +3450,9 @@
         "icon": "🛋️",
         "about": "Customers wait 15% longer a level.",
         "costs": [
-          1500000,
-          5000000,
-          12000000
+          15000,
+          50000,
+          120000
         ]
       },
       {
@@ -3461,7 +3461,7 @@
         "icon": "🍽️",
         "about": "Carry 3 things instead of 2.",
         "costs": [
-          4000000
+          40000
         ]
       },
       {
@@ -3470,9 +3470,9 @@
         "icon": "🪴",
         "about": "Tips 20% bigger a level.",
         "costs": [
-          2500000,
-          8000000,
-          20000000
+          25000,
+          80000,
+          200000
         ]
       }
     ],
@@ -3491,21 +3491,21 @@
         "name": "Pre-brewed",
         "icon": "🫖",
         "about": "Start with a karak ready on the kettle and luqaimat on the stand.",
-        "aed": 30000
+        "aed": 300
       },
       {
         "id": "calm",
         "name": "Calm crowd",
         "icon": "😌",
         "about": "Customers wait 30% longer this shift.",
-        "aed": 40000
+        "aed": 400
       },
       {
         "id": "overtime",
         "name": "Overtime",
         "icon": "⏱️",
         "about": "20 more seconds on the clock.",
-        "aed": 50000,
+        "aed": 500,
         "seconds": 20
       }
     ]
@@ -3522,7 +3522,7 @@
     "minSeconds": 20,
     "paidShowsPerDay": 5,
     "aedPerPoint": 40,
-    "maxAedPerShow": 150000,
+    "maxAedPerShow": 1500,
     "pointsPerSecond": 300,
     "burstsPerSecond": 3.5,
     "points": {
@@ -3536,19 +3536,19 @@
     "tiers": [
       {
         "bursts": 5000,
-        "aed": 250000
+        "aed": 2500
       },
       {
         "bursts": 15000,
-        "aed": 500000
+        "aed": 5000
       },
       {
         "bursts": 30000,
-        "aed": 1000000
+        "aed": 10000
       },
       {
         "bursts": 60000,
-        "aed": 2000000,
+        "aed": 20000,
         "item": "badge:ny:sky-2027"
       }
     ],
@@ -3648,7 +3648,7 @@
     ],
     "lamps": {
       "count": 3,
-      "aed": 25000
+      "aed": 250
     },
     "names": {
       "dubai": "Gold Souk",
@@ -3661,37 +3661,37 @@
     "lives": {
       "max": 5,
       "regenMinutes": 30,
-      "refillAed": 60000
+      "refillAed": 600
     },
     "continues": {
       "aed": [
-        20000,
-        50000,
-        100000
+        200,
+        500,
+        1000
       ],
       "moves": 5
     },
     "chest": {
       "every": 10,
-      "aed": 200000
+      "aed": 2000
     },
     "games": {
       "jam": {
         "name": "Traffic Jam",
         "icon": "🚗",
         "minSeconds": 6,
-        "dailyPaid": 40,
+        "dailyPaid": 5,
         "entry": {
-          "base": 8000,
-          "perLevel": 800
+          "base": 80,
+          "perLevel": 8
         },
         "reward": {
-          "base": 40000,
-          "perLevel": 4000
+          "base": 400,
+          "perLevel": 40
         },
         "mistake": {
-          "base": 5000,
-          "perLevel": 300
+          "base": 50,
+          "perLevel": 3
         },
         "starsX": [
           1,
@@ -3705,21 +3705,21 @@
             "name": "Tow truck",
             "icon": "🛻",
             "about": "Lift any one car out of the jam.",
-            "aed": 25000
+            "aed": 250
           },
           {
             "id": "moves5",
             "name": "+5 moves",
             "icon": "➕",
             "about": "Start with 5 extra moves.",
-            "aed": 20000
+            "aed": 200
           },
           {
             "id": "insurance",
             "name": "Insurance",
             "icon": "🛡️",
             "about": "Crashes cost nothing this level.",
-            "aed": 30000
+            "aed": 300
           }
         ]
       },
@@ -3727,18 +3727,18 @@
         "name": "Gold Souk Match",
         "icon": "💎",
         "minSeconds": 12,
-        "dailyPaid": 40,
+        "dailyPaid": 5,
         "entry": {
-          "base": 10000,
-          "perLevel": 1000
+          "base": 100,
+          "perLevel": 10
         },
         "reward": {
-          "base": 50000,
-          "perLevel": 5000
+          "base": 500,
+          "perLevel": 50
         },
         "mistake": {
-          "base": 2000,
-          "perLevel": 100
+          "base": 20,
+          "perLevel": 1
         },
         "starsX": [
           1,
@@ -3752,21 +3752,21 @@
             "name": "Hammer",
             "icon": "🔨",
             "about": "Smash any one tile.",
-            "aed": 25000
+            "aed": 250
           },
           {
             "id": "moves5",
             "name": "+5 moves",
             "icon": "➕",
             "about": "Start with 5 extra moves.",
-            "aed": 20000
+            "aed": 200
           },
           {
             "id": "bomb",
             "name": "Colour bombs",
             "icon": "💣",
             "about": "Start with 2 colour bombs on the board.",
-            "aed": 35000
+            "aed": 350
           }
         ]
       },
@@ -3774,18 +3774,18 @@
         "name": "Dune Bash",
         "icon": "🏜️",
         "minSeconds": 12,
-        "dailyPaid": 40,
+        "dailyPaid": 5,
         "entry": {
-          "base": 10000,
-          "perLevel": 1000
+          "base": 100,
+          "perLevel": 10
         },
         "reward": {
-          "base": 50000,
-          "perLevel": 5000
+          "base": 500,
+          "perLevel": 50
         },
         "mistake": {
-          "base": 6000,
-          "perLevel": 400
+          "base": 60,
+          "perLevel": 4
         },
         "starsX": [
           1,
@@ -3799,21 +3799,21 @@
             "name": "Nitro",
             "icon": "🔥",
             "about": "3 bursts of speed: tap the flame.",
-            "aed": 25000
+            "aed": 250
           },
           {
             "id": "bigtank",
             "name": "Big tank",
             "icon": "⛽",
             "about": "Start with 50% more fuel.",
-            "aed": 20000
+            "aed": 200
           },
           {
             "id": "rollcage",
             "name": "Roll cage",
             "icon": "🛡️",
             "about": "Hard landings cost nothing this level.",
-            "aed": 30000
+            "aed": 300
           }
         ]
       },
@@ -3821,18 +3821,18 @@
         "name": "KFC Kitchen",
         "icon": "🍗",
         "minSeconds": 30,
-        "dailyPaid": 40,
+        "dailyPaid": 3,
         "entry": {
-          "base": 10000,
-          "perLevel": 1000
+          "base": 100,
+          "perLevel": 10
         },
         "reward": {
-          "base": 50000,
-          "perLevel": 5000
+          "base": 500,
+          "perLevel": 50
         },
         "mistake": {
-          "base": 3000,
-          "perLevel": 200
+          "base": 30,
+          "perLevel": 2
         },
         "starsX": [
           1,
@@ -3846,21 +3846,21 @@
             "name": "Calm crowd",
             "icon": "😌",
             "about": "Customers wait 30% longer.",
-            "aed": 20000
+            "aed": 200
           },
           {
             "id": "tray",
             "name": "Big tray",
             "icon": "🍽️",
             "about": "Carry 3 things instead of 2.",
-            "aed": 25000
+            "aed": 250
           },
           {
             "id": "insurance",
             "name": "Food insurance",
             "icon": "🛡️",
             "about": "Burnt food and walk-outs cost nothing this level.",
-            "aed": 30000
+            "aed": 300
           }
         ]
       },
@@ -3868,18 +3868,18 @@
         "name": "McDonald's Kitchen",
         "icon": "🍔",
         "minSeconds": 30,
-        "dailyPaid": 40,
+        "dailyPaid": 3,
         "entry": {
-          "base": 10000,
-          "perLevel": 1000
+          "base": 100,
+          "perLevel": 10
         },
         "reward": {
-          "base": 50000,
-          "perLevel": 5000
+          "base": 500,
+          "perLevel": 50
         },
         "mistake": {
-          "base": 3000,
-          "perLevel": 200
+          "base": 30,
+          "perLevel": 2
         },
         "starsX": [
           1,
@@ -3893,21 +3893,21 @@
             "name": "Calm crowd",
             "icon": "😌",
             "about": "Customers wait 30% longer.",
-            "aed": 20000
+            "aed": 200
           },
           {
             "id": "tray",
             "name": "Big tray",
             "icon": "🍽️",
             "about": "Carry 3 things instead of 2.",
-            "aed": 25000
+            "aed": 250
           },
           {
             "id": "insurance",
             "name": "Food insurance",
             "icon": "🛡️",
             "about": "Burnt food and walk-outs cost nothing this level.",
-            "aed": 30000
+            "aed": 300
           }
         ]
       }
@@ -3924,18 +3924,18 @@
       {
         "id": "r20",
         "rolls": 20,
-        "aed": 60000
+        "aed": 600
       },
       {
         "id": "r60",
         "rolls": 60,
-        "aed": 150000,
+        "aed": 1500,
         "tag": "Popular"
       },
       {
         "id": "r200",
         "rolls": 200,
-        "aed": 450000,
+        "aed": 4500,
         "tag": "Best value"
       }
     ],
@@ -4085,8 +4085,8 @@
       3.2
     ],
     "costGrowth": 1.6,
-    "stageAed": 6000,
-    "boardAed": 120000,
+    "stageAed": 60,
+    "boardAed": 1200,
     "growth": 0.25,
     "boards": [
       {

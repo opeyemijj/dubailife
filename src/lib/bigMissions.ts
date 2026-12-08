@@ -14,10 +14,10 @@ export const BIG_MISSIONS = CONFIG.missions;
 export type BigMissionId = "invite5" | "party10" | "chain3";
 export const BIG_TOTAL = BIG_MISSIONS.reduce((s, m) => s + m.aed, 0);
 export interface MyBigMissions { progress: Record<BigMissionId, number>; paid: BigMissionId[]; inviteEarned?: number; eligible: boolean; verified: boolean }
-/** Invite 5 friends: paid per friend as each joins (the signup reward, src/data/social/rewards.json), five make the 10M. */
+/** Invite 5 friends: paid per friend as each joins (the signup reward, src/data/social/rewards.json), five make the AED 125,000. */
 export const PER_FRIEND = REWARDS.signup.aed;
 
-/** "AED 10M". */
+/** "AED 125k". */
 export const millions = (n: number) => `AED ${n >= 1e6 ? `${Math.round(n / 1e5) / 10}M` : n.toLocaleString()}`;
 
 /** Your sign-up link: whoever joins with it counts as your friend. */

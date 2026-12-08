@@ -16,13 +16,13 @@ import { ModalPortal } from "@/components/ui/modal-portal";
 interface Paid { id: number; kind: string; amount: number; why: string }
 
 const NEXT: Record<string, { text: string; href: string }> = {
-  party: { text: "Bring more friends next time: 10 friends pays AED 10M.", href: "/wiki/top-users#rewards" },
-  space: { text: "20 listeners pays AED 10M. Share your Space link on WhatsApp.", href: "/wiki/top-users#rewards" },
-  invite_join: { text: "Every friend who joins from your invite pays AED 1M.", href: "/wiki/top-users#rewards" },
-  signup: { text: "Every new player who joins with your link pays AED 2M.", href: "/wiki/top-users#rewards" },
-  game_win: { text: "Your first 5 wins against real players each day pay AED 1M.", href: "/games/ludo" },
-  attend: { text: "Host your own party next: 10 friends pays AED 10M.", href: "/wiki/top-users#rewards" },
-  follow_top: { text: "Now host a party: 10 friends pays AED 10M.", href: "/wiki/top-users#rewards" },
+  party: { text: "Bring more friends next time: 10 friends pays AED 50,000.", href: "/wiki/top-users#rewards" },
+  space: { text: "20 listeners pays AED 50,000. Share your Space link on WhatsApp.", href: "/wiki/top-users#rewards" },
+  invite_join: { text: "Every friend who joins from your invite pays AED 5,000.", href: "/wiki/top-users#rewards" },
+  signup: { text: "Every new player who joins with your link pays AED 25,000.", href: "/wiki/top-users#rewards" },
+  game_win: { text: "Your first 5 wins against real players each day pay AED 2,000.", href: "/games/ludo" },
+  attend: { text: "Host your own party next: 10 friends pays AED 50,000.", href: "/wiki/top-users#rewards" },
+  follow_top: { text: "Now host a party: 10 friends pays AED 50,000.", href: "/wiki/top-users#rewards" },
 };
 
 /** Ask the database for rewards not yet celebrated, now (also after following the top users). */

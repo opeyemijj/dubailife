@@ -19,50 +19,50 @@
       "id": "reward-party-10",
       "cat": "Rewards",
       "icon": "🎉",
-      "title": "Host a party and get 10 friends to come: AED 10M",
+      "title": "Host a party and get 10 friends to come: AED 50,000",
       "where": "At home or any venue: tap Host a party, then Invite friends and send the link on WhatsApp",
-      "why": "Paid as soon as 10 friends have been there 10 minutes. 5 friends pays 3M, 3 friends pays 1M, and each friend who comes from your link pays another 1M.",
+      "why": "Paid as soon as 10 friends have been there 10 minutes. 5 friends pays 15,000, 3 friends pays 5,000, and each friend who comes from your link pays another 5,000.",
       "done": "seen",
       "go": "Host a party",
       "href": "/home",
-      "points": "Up to AED 10M a day",
+      "points": "Up to AED 50,000 a day",
       "core": true
     },
     {
       "id": "reward-space-20",
       "cat": "Rewards",
       "icon": "🎙️",
-      "title": "Host a Space with 20 listeners: AED 10M",
+      "title": "Host a Space with 20 listeners: AED 50,000",
       "where": "Phone → Spaces → Start a Space, then Invite friends on WhatsApp",
-      "why": "20 listeners who stay 10 minutes pays 10M. 10 listeners pays 5M, 5 pays 1M.",
+      "why": "20 listeners who stay 10 minutes pays 50,000. 10 listeners pays 25,000, 5 pays 5,000.",
       "done": "seen",
       "go": "Start a Space",
       "href": "phone:spaces",
-      "points": "Up to AED 10M a day"
+      "points": "Up to AED 50,000 a day"
     },
     {
       "id": "reward-invite",
       "cat": "Rewards",
       "icon": "💌",
-      "title": "Bring a friend to Dubai Life: AED 2M",
+      "title": "Bring a friend to Dubai Life: AED 25,000",
       "where": "Your photo (top left) → Invite friends, or the Invite button at your party",
-      "why": "Every new player who signs up with your link and plays for 10 minutes pays you 2M.",
+      "why": "Every new player who signs up with your link and plays for 10 minutes pays you 25,000.",
       "done": "invite",
       "go": "Invite a friend",
       "href": "phone:invite",
-      "points": "AED 2M each"
+      "points": "AED 25,000 each"
     },
     {
       "id": "reward-win",
       "cat": "Rewards",
       "icon": "🏆",
-      "title": "Beat a real player: AED 1M a win",
+      "title": "Beat a real player: AED 2,000 a win",
       "where": "Games: Ludo, chess, pool and more, against other players",
-      "why": "Your first 5 wins against real players each day pay 1M each.",
+      "why": "Your first 5 wins against real players each day pay 2,000 each.",
       "done": "seen",
       "go": "Play now",
       "href": "/games/ludo",
-      "points": "Up to AED 5M a day"
+      "points": "Up to AED 10,000 a day"
     },
     {
       "id": "reward-top",

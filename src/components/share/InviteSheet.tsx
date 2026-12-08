@@ -59,7 +59,7 @@ export function InviteSheet({ me, kind, refId, path, title, onClose, progress }:
           <div className="pr-8">
             <h2 className="text-xl font-black">Invite friends</h2>
             <p className="text-sm text-slate-600">
-              {kind === "race" ? "Send the link to friends with cars. They join your race in one tap." : <>{kind === "party" ? "10 friends at your party pays AED 10M." : "20 listeners pays AED 10M."} Each friend who comes from your link pays AED 1M.</>}
+              {kind === "race" ? "Send the link to friends with cars. They join your race in one tap." : <>{kind === "party" ? "10 friends at your party pays AED 50,000." : "20 listeners pays AED 50,000."} Each friend who comes from your link pays AED 5,000.</>}
             </p>
             {progress && <p className="mt-1 inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">{progress}</p>}
           </div>
