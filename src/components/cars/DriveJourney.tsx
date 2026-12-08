@@ -748,8 +748,9 @@ export function DriveJourney({ drivables, metres, destination, look, balance, ha
       return () => clearTimeout(t);
     }
 
-    // Check 2: Driving without a valid driving licence triggers RTA checkpoint arrest
-    if (!hasLicence) {
+    // Check 2: Driving your own car without a valid driving licence triggers RTA checkpoint arrest (a rented car
+    // needs no licence).
+    if (!hasLicence && d.kind !== "rental") {
       const t = setTimeout(async () => {
         setMsg({ text: "🚨 RTA CHECKPOINT: UNLICENSED DRIVER DETECTED!", tone: "bad" });
         stopLoops();

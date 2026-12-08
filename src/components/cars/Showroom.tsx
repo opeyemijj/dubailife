@@ -4,7 +4,7 @@
 // colours, and every car on its own lit turntable. Pick a car to bring it centre stage; take it for a
 // test drive on Sheikh Zayed Road; then rent it (day, week or month) or buy it (insured and registered) in the
 // colour you choose (the car on the turntable shows it).
-// Both need the driving license from the Driving Academy.
+// Buying needs the driving license from the Driving Academy; renting needs only an account.
 
 import { Suspense, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -16,7 +16,7 @@ import { CitizenAvatar } from "@/components/avatar/CitizenAvatar";
 import { StudioEnvironment } from "@/components/avatar/CitizenAvatar";
 import { canvasQuality } from "@/lib/device";
 import { useCitizen } from "@/lib/citizenStore";
-import { aed, buyCar, buyTotal, CARS, insuranceFor, painted, paintName, rentCar, rentCarFake, rentCost, returnCar, useGarage, type Car, type Shop } from "@/lib/cars";
+import { aed, buyCar, buyTotal, CARS, insuranceFor, painted, paintName, rentCar, rentCost, returnCar, useGarage, type Car, type Shop } from "@/lib/cars";
 import { PaintPicker } from "./PaintPicker";
 import { DriveSheet } from "@/components/home/DriveSheet";
 import { reloadServices } from "@/lib/cityServices";
@@ -98,19 +98,6 @@ export function Showroom({ shop }: { shop: Shop }) {
   if (driving) return <TestDrive car={shop.rent ? car : painted(car, paint)} look={citizen?.look} onDone={() => setDriving(false)} />;
   if (arrested) return <ArrestScene look={citizen?.look} onDone={() => { setArrested(false); void reloadServices(); queueHelp("custody"); openPhone("court"); }} />;
 
-  // No license, at a rental counter: the risky option. Usually the agent spots it and calls the police.
-  const tryFake = async () => {
-    if (!confirm("Show a fake driving license? If they spot it, Dubai Police will arrest you: hours in custody, a lawyer, and a big fine.")) return;
-    setBusy(true);
-    const r = await rentCarFake(shop.id, car.id, days);
-    setBusy(false);
-    if (r.error) return setNote({ ok: false, text: r.error });
-    if (r.data?.caught) { setArrested(true); return; }
-    gameAudio.playCoinSound();
-    void reload();
-    setGot(car);
-    setNote({ ok: true, text: `😅 The agent didn't look closely. The ${car.make} ${car.model} is yours for ${days} day${days > 1 ? "s" : ""}… for now.` });
-  };
 
   const act = async () => {
     setBusy(true);
@@ -194,11 +181,10 @@ export function Showroom({ shop }: { shop: Shop }) {
               </div>
               <button onClick={() => { setGot(null); setNote(null); }} className="w-full h-9 rounded-full text-sm font-semibold text-slate-500">Keep looking around</button>
             </div>
-          ) : garage && !licensed ? (
+          ) : garage && !licensed && !shop.rent ? (
             <div className="rounded-2xl bg-amber-50 p-3 text-sm space-y-2">
-              <p className="font-semibold text-amber-900">🪪 You need a driving license to {shop.rent ? "rent" : "buy"} a car.</p>
+              <p className="font-semibold text-amber-900">🪪 You need a driving license to buy a car. Renting one needs no license.</p>
               <Link href="/driving" className="block text-center h-11 leading-[2.75rem] rounded-full bg-amber-500 text-white font-black">Go to the Driving Academy</Link>
-              {shop.rent && <button disabled={busy} onClick={tryFake} className="w-full h-10 rounded-full bg-white border border-rose-200 text-rose-700 text-sm font-semibold">🕶️ Show a fake license (risky)</button>}
             </div>
           ) : shop.rent && garage?.rental ? (
             <div className="rounded-2xl bg-slate-50 p-3 text-sm space-y-2">
@@ -213,7 +199,7 @@ export function Showroom({ shop }: { shop: Shop }) {
               </button>
             </div>
           )}
-          {shop.rent && licensed && !garage?.rental && <p className="text-center text-[11px] text-slate-400">Includes a {aed(CARS.deposit)} deposit, returned when you bring the car back.</p>}
+          {shop.rent && !garage?.rental && <p className="text-center text-[11px] text-slate-400">Includes a {aed(CARS.deposit)} deposit, returned when you bring the car back.</p>}
           {garage?.licence && <p className="text-center text-[11px] text-slate-400">🪪 License {garage.licence.number}</p>}
         </div>
       </div>

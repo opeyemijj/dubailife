@@ -40,7 +40,7 @@
     },
     {
       "id": "no-licence", "icon": "🚦", "title": "Caught driving without a licence",
-      "why": "An RTA checkpoint stopped you with no valid driving licence.",
+      "why": "An RTA checkpoint stopped you driving your own car with no valid driving licence. (A rented car needs no licence.)",
       "steps": [
         { "text": "There's a case against you in Dubai Police: the fine is AED 3,000 if you're found guilty. A lawyer can help.", "cta": "Open Dubai Police", "go": "phone:court" },
         { "text": "If it was your car, it's in the impound for {impoundDays} days. Release it in My Car (AED {releaseFee}) or wait.", "cta": "My Car", "go": "phone:cars" },

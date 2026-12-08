@@ -636,12 +636,12 @@ function Journey({ destination, playerPos, travelling, onGo, gold, onGold, cars:
               primary={lead("drive", true)}
             />
           )}
-          {licensed === false && !away && (
-            // No license, no driving: the option is there but off, with the way to get one.
+          {licensed === false && !away && !cars.length && (
+            // No car: rent one (no license needed), or get a license to buy one.
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 space-y-2">
               <div className="flex items-center gap-3 opacity-60">
                 <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-200 text-lg">🚗</span>
-                <div className="flex-1"><div className="font-black text-sm">Drive yourself</div><div className="text-[11px] text-slate-600">You need a UAE driving license to drive in Dubai</div></div>
+                <div className="flex-1"><div className="font-black text-sm">Drive yourself</div><div className="text-[11px] text-slate-600">Rent a car on Sheikh Zayed Road (no license needed), or get your license to buy one</div></div>
                 <span className="text-lg">🔒</span>
               </div>
               <button onClick={() => router.push("/driving")} className="w-full h-11 rounded-full bg-amber-500 text-white font-black text-sm">🪪 Go to driving school &amp; get your license</button>
