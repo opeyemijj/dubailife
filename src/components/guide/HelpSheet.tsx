@@ -108,6 +108,8 @@ function HelpSheet({ topic, onPick, onClose }: { topic: HelpTopic | null; onPick
                 {TOUR_LIST.map((t) => (
                   <button key={t.id} onClick={() => { gameAudio.playClickSound(); onClose(); startTour(t.id); }} className="rounded-2xl bg-emerald-50 px-3 py-2.5 text-left text-sm font-black text-emerald-900 active:scale-[0.98]">{t.steps[0]?.icon} {t.name}</button>
                 ))}
+                {/* The food games' walkthrough runs inside the game: shown again the next time one starts (CounterBoard). */}
+                <button onClick={() => { try { localStorage.removeItem("dl-tour-counter"); } catch { /* storage blocked */ } go("/cafe?play=1"); }} className="rounded-2xl bg-emerald-50 px-3 py-2.5 text-left text-sm font-black text-emerald-900 active:scale-[0.98]">☕ Karak, KFC &amp; McDonald&apos;s</button>
               </div>
               <div className="mt-4 flex items-center justify-between rounded-2xl bg-slate-50 px-3 py-3">
                 <span className="text-sm font-bold">💡 Show tips on each screen</span>

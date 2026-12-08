@@ -75,5 +75,73 @@
         { "map": "dq-hamad-airport", "icon": "✈️", "title": "Going home", "text": "Fly back to Dubai, or on to Abu Dhabi, from Hamad Airport. Your phone works here too. Enjoy Doha!" }
       ]
     }
-  ]
+  ],
+  "games": {
+    "_note": "Walkthroughs inside a game, not tied to a page: the counter board (Karak Rush, KFC, McDonald's) runs this one the first time it's played on a device, with the clock stopped, and again from How to play in the pause menu.",
+    "counter": {
+      "id": "counter",
+      "where": [],
+      "name": "How to play: Karak, KFC & McDonald's",
+      "steps": [
+        {
+          "icon": "☕",
+          "title": "Your first shift",
+          "text": "Customers come to the counter and order. Cook it, put it on a plate and serve it before they run out of patience. Here's how: it takes 30 seconds, and the clock waits."
+        },
+        {
+          "el": "[data-tour='cb-customers']",
+          "icon": "🧍",
+          "title": "Customers order here",
+          "text": "Each bubble is an order. The bar under it is their patience: serve them before it runs out, or they walk out and you're fined."
+        },
+        {
+          "el": "[data-tour='cb-cooker']",
+          "icon": "👆",
+          "title": "Tap to cook",
+          "text": "Tap a food box (or drag it onto an empty slot) to start cooking it."
+        },
+        {
+          "el": "[data-tour='cb-cell']",
+          "icon": "⏳",
+          "title": "Wait till it's ready",
+          "text": "The ring fills while it cooks. Green and 'Ready' means done. Leave it too long and it burns."
+        },
+        {
+          "el": "[data-tour='cb-plate']",
+          "icon": "🍽️",
+          "title": "Drag it onto a plate",
+          "text": "Drag the cooked food onto a plate. Some orders need two or three things on the same plate."
+        },
+        {
+          "el": "[data-tour='cb-box']",
+          "icon": "🥤",
+          "title": "Ready-made things and the bin",
+          "text": "Drinks and sides go straight onto a plate: tap them or drag them. Burnt food goes in the bin."
+        },
+        {
+          "el": "[data-tour='cb-customers']",
+          "icon": "👉",
+          "title": "Drag the plate to the customer",
+          "text": "Drag the full plate onto the customer who ordered it. Quick serves in a row make a combo: extra coins!"
+        },
+        {
+          "el": "[data-tour='cb-score']",
+          "icon": "🪙",
+          "title": "Hit the target",
+          "text": "Your coins fill this bar. Reach the target for ⭐, more for ⭐⭐ and ⭐⭐⭐. Stars unlock the next day and pay more."
+        },
+        {
+          "el": "[aria-label='Pause']",
+          "icon": "⏸",
+          "title": "Pause any time",
+          "text": "The clock and the customers stop. You can leave and finish your shift later. 'How to play' in here shows you this again."
+        },
+        {
+          "icon": "▶️",
+          "title": "Ready? Go!",
+          "text": "The clock starts when you tap Let's go. Good luck on your shift!"
+        }
+      ]
+    }
+  }
 }

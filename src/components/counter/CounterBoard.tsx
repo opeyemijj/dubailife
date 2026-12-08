@@ -7,6 +7,8 @@
 // It's drawn at 844 × 390 (a phone on its side) and scaled to fit; held upright, it's turned to fit sideways.
 // Pause: the button, or leave the app (it pauses itself). The caller saves the shift so it can be continued later.
 
+import TOURS from "@/data/guide/tours.json";
+import { Walkthrough, type Tour } from "@/components/guide/Walkthrough";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { gameAudio } from "@/utils/gameAudio";
@@ -20,6 +22,11 @@ export interface Theme { bg: string; wall: string; stripe: string; counter: stri
 const W = 844, H = 390;
 
 const Scene3D = dynamic(() => import("./CounterScene3D").then((m) => m.CounterScene3D), { ssr: false });
+
+/** How to play, pointing at the real board (src/data/guide/tours.json "games.counter"): the first time on this device. */
+const HOW_TO = TOURS.games.counter as Tour;
+const HOW_TO_SEEN = "dl-tour-counter";
+const howToSeen = () => { try { return localStorage.getItem(HOW_TO_SEEN) === "1"; } catch { return true; } };
 
 export function CounterBoard({ def, rules, live, theme, title, target, hints, status, vipOf, paused, onSave, onOver, onLeave, onGiveUp, giveUpLabel = "Give up", me }: {
   def: CounterDef; rules: Rules; live: { current: Live }; theme: Theme; title: string; target: number;
@@ -36,13 +43,17 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
 }) {
   const [view, setView] = useState<Live>(() => structuredClone(live.current));
   const [held, setHeld] = useState(false);
+  // The walkthrough: the clock waits for it.
+  const [howTo, setHowTo] = useState(() => typeof window !== "undefined" && !howToSeen());
+  // Stable: the board redraws every frame, and a new callback would restart the walkthrough's step.
+  const doneHowTo = useCallback(() => { try { localStorage.setItem(HOW_TO_SEEN, "1"); } catch { /* storage blocked */ } setHowTo(false); }, []);
   const [vp, setVp] = useState({ w: 844, h: 390 });
   const [valid, setValid] = useState<string[]>([]);
   const [hover, setHover] = useState<string | null>(null);
   const board = useRef<HTMLDivElement>(null);
   const ghost = useRef<HTMLDivElement>(null);
   const drag = useRef<{ from: Spot; key: string; x: number; y: number; ox: number; oy: number; moved: boolean; id: number } | null>(null);
-  const stopped = paused || held || view.over;
+  const stopped = paused || held || howTo || view.over;
   const stopRef = useRef(stopped);
   useEffect(() => { stopRef.current = stopped; }, [stopped]);
 
@@ -186,7 +197,7 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
           <button onPointerDown={(e) => e.stopPropagation()} onClick={() => setHeld(true)} aria-label="Pause" className="w-11 h-9 rounded-xl bg-white/15 text-lg font-black">⏸</button>
           <span className="text-sm font-black whitespace-nowrap">{title}</span>
           <span className="ml-1 rounded-lg bg-black/40 px-2 py-0.5 text-sm font-black tabular-nums">⏱ {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>
-          <div className="flex-1 relative h-3.5 rounded-full bg-white/15 overflow-hidden mx-1">
+          <div data-tour="cb-score" className="flex-1 relative h-3.5 rounded-full bg-white/15 overflow-hidden mx-1">
             <div className="h-full bg-gradient-to-r from-amber-400 to-orange-500" style={{ width: `${pct * 100}%` }} />
             {[0.5, 0.75, 1].map((m) => <span key={m} className="absolute top-0 h-full w-0.5 bg-white/70" style={{ left: `${m * 100 - 0.5}%` }} />)}
           </div>
@@ -196,7 +207,7 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
         {status && <div className="absolute left-2 right-2 top-[152px] z-10 text-right pointer-events-none"><span className="inline-block rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-black">{status(v)}</span></div>}
 
         {/* Customers */}
-        <div className="absolute right-0 top-[44px] h-[132px] flex" style={{ left: TILL_PX }}>
+        <div data-tour="cb-customers" className="absolute right-0 top-[44px] h-[132px] flex" style={{ left: TILL_PX }}>
           {Array.from({ length: rules.seats }, (_, seat) => {
             const c = v.customers.find((x) => x.seat === seat);
             const key = c ? `cust:${c.id}` : "";
@@ -231,7 +242,7 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
           {v.plates.map((p, i) => {
             const key = `plate:${i}`;
             return (
-              <div key={i} data-spot={key} data-drop={key} className={`relative mt-1 w-[150px] h-[78px] rounded-[50%] border-4 border-white flex items-center justify-center gap-0.5 px-1 transition-transform ${ring(key)}`}
+              <div key={i} data-tour={i === 0 ? "cb-plate" : undefined} data-spot={key} data-drop={key} className={`relative mt-1 w-[150px] h-[78px] rounded-[50%] border-4 border-white flex items-center justify-center gap-0.5 px-1 transition-transform ${ring(key)}`}
                 style={{ background: "radial-gradient(ellipse at 50% 40%, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%)", boxShadow: "0 8px 10px -4px rgba(0,0,0,0.5), inset 0 -4px 8px rgba(0,0,0,0.12)" }}>
                 {p.length === 0 && <span className="text-[11px] font-black text-slate-400">Plate {i + 1}</span>}
                 {p.map((it, j) => <span key={j} className="w-[34px] h-[52px] flex items-center justify-center text-[32px] leading-none drop-shadow-[0_3px_2px_rgba(0,0,0,0.35)]">{itemOf(def, it).icon}</span>)}
@@ -239,10 +250,10 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
             );
           })}
           <div className="flex-1" />
-          {boxes.map((st) => {
+          {boxes.map((st, bi) => {
             const key = `station:${st.id}`;
             return (
-              <div key={st.id} data-spot={key} data-drop={st.kind === "source" ? undefined : key}
+              <div key={st.id} data-tour={bi === 0 ? "cb-box" : undefined} data-spot={key} data-drop={st.kind === "source" ? undefined : key}
                 className={`relative mt-1 w-[76px] h-[80px] rounded-2xl flex flex-col items-center justify-center shadow-lg transition-transform ${st.kind === "bin" ? "bg-slate-700" : "bg-white/90 text-slate-900"} ${ring(key)}`}>
                 <span className="text-[34px] leading-none">{st.kind === "source" ? itemOf(def, st.makes!).icon : st.icon}</span>
                 <span className="mt-1 text-[10px] font-black leading-tight text-center px-1">{st.label}</span>
@@ -254,9 +265,9 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
 
         {/* The cookers */}
         <div className="absolute inset-x-0 bottom-0 h-[120px] px-2 flex items-center justify-center gap-3.5" style={{ background: "linear-gradient(#94a3b8 0, #cbd5e1 6px, #64748b 7px, #475569 60%, #334155 100%)" }}>
-          {cookers.map((st) => (
+          {cookers.map((st, ci) => (
             <div key={st.id} className="flex items-center gap-1 rounded-2xl p-1" style={{ background: "linear-gradient(#1f2937, #111827)", boxShadow: "0 6px 10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15)" }}>
-              <div data-spot={`station:${st.id}`} className="flex flex-col items-center justify-center rounded-xl bg-amber-100 text-slate-900 shadow" style={{ width: slot * 0.85, height: slot + 18 }}>
+              <div data-tour={ci === 0 ? "cb-cooker" : undefined} data-spot={`station:${st.id}`} className="flex flex-col items-center justify-center rounded-xl bg-amber-100 text-slate-900 shadow" style={{ width: slot * 0.85, height: slot + 18 }}>
                 <span className="leading-none" style={{ fontSize: slot * 0.5 }}>{itemOf(def, st.makes!).icon}</span>
                 <span className="text-[9px] font-black leading-tight text-center mt-0.5">{st.label}</span>
               </div>
@@ -268,7 +279,7 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
                 const color = c.item === "burnt" ? "#1c1917" : !c.item ? "transparent" : prog < 1 ? "#f59e0b" : burn > 0.5 ? "#ef4444" : "#22c55e";
                 const sweep = c.item === "burnt" ? 1 : prog < 1 ? prog : burn > 0 ? 1 - burn : 1;
                 return (
-                  <div key={i} data-spot={key} data-drop={key} className={`relative rounded-full flex items-center justify-center transition-transform ${ring(key)} ${burn > 0.5 ? "animate-pulse" : ""}`}
+                  <div key={i} data-tour={ci === 0 && i === 0 ? "cb-cell" : undefined} data-spot={key} data-drop={key} className={`relative rounded-full flex items-center justify-center transition-transform ${ring(key)} ${burn > 0.5 ? "animate-pulse" : ""}`}
                     style={{ width: slot, height: slot, background: `conic-gradient(${color} ${sweep * 360}deg, rgba(255,255,255,0.12) 0)` }}>
                     <div className="absolute inset-[5px] rounded-full flex items-center justify-center"
                       style={{ background: "radial-gradient(circle at 40% 35%, #52525b 0%, #27272a 55%, #09090b 100%)", boxShadow: `inset 0 3px 6px rgba(255,255,255,0.18), inset 0 -6px 10px rgba(0,0,0,0.6)${isReady && burn < 0.5 ? ", 0 0 14px 3px #fde047" : ""}` }}>
@@ -294,12 +305,14 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
               <p className="text-xl font-black">Paused</p>
               <p className="text-xs text-white/60">The clock, the customers and the cookers have stopped. Leave and your shift is kept for 24 hours.</p>
               <button onClick={() => setHeld(false)} className="w-full h-12 rounded-2xl text-base font-black" style={{ background: theme.accent, color: theme.accentText }}>▶ Resume</button>
+              <button onClick={() => { setHeld(false); setHowTo(true); }} className="w-full h-11 rounded-2xl bg-white/10 text-sm font-black">❓ How to play</button>
               {onLeave && <button onClick={() => { onSave?.(); onLeave(); }} className="w-full h-11 rounded-2xl bg-white/10 text-sm font-black">Leave · continue later</button>}
               <button onClick={() => { setHeld(false); onGiveUp(); }} className="w-full h-9 rounded-2xl text-xs font-black text-rose-300">{giveUpLabel}</button>
             </div>
           </div>
         )}
       </div>
+      {howTo && <div onPointerDown={(e) => e.stopPropagation()}><Walkthrough tour={HOW_TO} onDone={doneHowTo} /></div>}
       <div ref={ghost} className="fixed left-0 top-0 z-[90] pointer-events-none items-center justify-center gap-0.5 drop-shadow-2xl" style={{ display: "none", fontSize: 40, lineHeight: 1 }} />
       <style>{"@keyframes cb-in{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}"}</style>
     </div>

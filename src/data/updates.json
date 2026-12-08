@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-how-to-play",
+      "date": "2026-12-09",
+      "title": "☕ How to play the food games",
+      "body": "Karak Rush, KFC and McDonald's now show you how to play the first time: tap to cook, drag to the plate, serve the customer. The clock waits. See it again from Pause → How to play.",
+      "url": "/first-job"
+    },
+    {
       "id": "2026-12-09-welcome-back",
       "date": "2026-12-09",
       "title": "🎁 Welcome back gifts",
