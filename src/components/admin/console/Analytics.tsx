@@ -20,6 +20,7 @@ import {
   Clock,
 } from "lucide-react";
 import { Page, Card, Stat, aed, coins, db } from "./ui";
+import { Retention } from "./Retention";
 
 interface AdminReport {
   revenue_by_purpose: Record<string, number>;
@@ -196,11 +197,14 @@ export function Analytics() {
             className="h-9 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black inline-flex items-center gap-1.5 transition-all"
           >
             <Users className="w-3.5 h-3.5" />
-            <span>View Citizens</span>
+            <span>View players</span>
           </Link>
         </div>
       }
     >
+      {/* 0. Retention: Day-1 and Day-7 return, the first-day steps, day by day (the retention review) */}
+      <Retention />
+
       {/* 1. Executive Growth Highlights */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Stat
