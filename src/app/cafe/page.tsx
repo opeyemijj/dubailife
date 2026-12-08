@@ -13,7 +13,6 @@ import { ArrowLeft, Star, Zap } from "lucide-react";
 import { useRequireCitizen } from "@/lib/citizenStore";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Checkout } from "@/components/commerce/Checkout";
-import { useSettings } from "@/lib/commerce";
 import { openWhatsApp } from "@/lib/bigMissions";
 import { SITE } from "@/lib/site";
 import {
@@ -48,8 +47,6 @@ function CafePage() {
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [now, setNow] = useState(() => clock());
   const [piggyBuy, setPiggyBuy] = useState(false);
-  // Breaking the piggy bank is paid in real money: off while game money isn't sold (features.coin_purchases).
-  const sellsMoney = useSettings()?.features.coin_purchases === true;
   const [rush, setRush] = useState(params.get("play") === "1");
   const taps = useRef(0);
   const flushT = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -316,15 +313,15 @@ function CafePage() {
           </div>
 
           {/* Energy help and the piggy bank */}
-          <div className={`grid gap-2 ${sellsMoney ? "grid-cols-2" : "grid-cols-1"}`}>
+          <div className="grid grid-cols-2 gap-2">
             <button onClick={() => void ask()} className="rounded-2xl bg-[#25D366] text-white p-3 text-left">
               <p className="font-black text-sm">⚡ Ask friends for energy</p>
               <p className="text-[11px] text-white/85">Each friend who taps your link sends you {HELP.energyPerHelp}.</p>
             </button>
-            {sellsMoney && <button onClick={() => cafe.piggy >= CAFE.piggy.minToBreak && !cafe.piggyPending && setPiggyBuy(true)} className="rounded-2xl bg-pink-500/20 border border-pink-300/30 p-3 text-left">
+            <button onClick={() => cafe.piggy >= CAFE.piggy.minToBreak && !cafe.piggyPending && setPiggyBuy(true)} className="rounded-2xl bg-pink-500/20 border border-pink-300/30 p-3 text-left">
               <p className="font-black text-sm">🐷 Piggy bank · {money(cafe.piggy)}</p>
               <p className="text-[11px] text-white/70">{cafe.piggyPending ? "Waiting for your payment." : cafe.piggy >= CAFE.piggy.minToBreak ? `Break it for AED ${CAFE.piggy.priceAed} and keep them all.` : `Fills ${money(CAFE.piggy.gemsPerOrder)} an order. Break it from ${CAFE.piggy.minToBreak}.`}</p>
-            </button>}
+            </button>
           </div>
 
           <CafeExtras say={say} ordersDone={cafe.ordersDone} />

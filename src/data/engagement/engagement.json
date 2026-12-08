@@ -3,7 +3,7 @@
   "starter": {
     "name": "Starter Pack",
     "priceAed": 4.99,
-    "gems": 0,
+    "gems": 30000,
     "items": [
       "frame:shop:starter",
       "tag:shop:starter"

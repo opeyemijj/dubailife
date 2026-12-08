@@ -30,7 +30,7 @@ export function BigMissionsHost() {
   const data = useBigMissions(me);
   const path = usePathname() ?? "";
   const [open, setOpen] = useState(false);
-  // Opened by itself: a promo, so it waits its turn (lib/popups: not on day 1, one news-or-ask a visit).
+  // Opened by itself: it waits its turn with the other popups (lib/popups; on day 1, after the first shift).
   const [auto, setAuto] = useState(false);
   const turn = usePopupTurn("big-missions", auto && !open, POPUP.promo);
   useEffect(() => {

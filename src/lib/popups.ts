@@ -9,7 +9,7 @@
 
 import { useEffect, useId, useSyncExternalStore } from "react";
 import { getCitizenState } from "@/lib/citizenStore";
-import { isFirstDay } from "@/lib/firstDay";
+import { FIRST_SHIFT_EVENT, firstShiftWorked, isFirstDay } from "@/lib/firstDay";
 
 /** Which goes first (lower first). */
 export const POPUP = {
@@ -69,22 +69,19 @@ function pump() {
     if (!next || a.priority < next.priority || (a.priority === next.priority && a.at < next.at)) next = a;
   }
   if (!next) return;
-  if (next.priority === POPUP.promo) { try { sessionStorage.setItem(PROMO, "1"); } catch { /* storage blocked */ } }
   queue.delete(next.id);
   current = next.id;
   notify();
 }
 
-// News and asks (the retention review, 2026-12-08): none on a player's first day (it's for their first job and
-// fun), and at most one a visit after that. Asked for, they wait in line; they show at a later visit.
-const PROMO = "dl_promo_shown";
-/** Asks that are news or asks even though they aren't marked promo. */
-const ASKS = new Set(["app-setup", "invite-draw"]);
+// A new player's first day (the retention review, 2026-12-08): their first action is their first job, so until
+// they've worked a shift everything that isn't urgent waits in line; then it all comes, in order, as before.
 function held(a: Ask): boolean {
-  if (a.priority !== POPUP.promo && !ASKS.has(a.id)) return false;
-  if (isFirstDay(getCitizenState().citizen)) return true;
-  try { return a.priority === POPUP.promo && sessionStorage.getItem(PROMO) === "1"; } catch { return false; }
+  if (a.priority <= POPUP.urgent) return false;
+  return isFirstDay(getCitizenState().citizen) && !firstShiftWorked();
 }
+// A shift ending lets the held ones through.
+if (typeof window !== "undefined") window.addEventListener(FIRST_SHIFT_EVENT, () => schedule());
 
 function request(id: string, priority: number) {
   if (current === id || queue.has(id)) return;

@@ -84,7 +84,7 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
       clearShift(saveKey);
       setResult(r); setStuckAt(null);
       // A shift at a food job counts as work (lib/firstDay): the first one unlocks the rest of day 1.
-      if (game === "kfc" || game === "mcd") noteShiftDone(won ? stars : 0);
+      if (game === "kfc" || game === "mcd") noteShiftDone();
       onResult?.({ aed: Number(r.reward ?? 0), stars: won ? stars : 0, won });
       if (won) { gameAudio.sfx("win"); if (r.reward) gameAudio.playCoinSound(); } else gameAudio.sfx("lose");
     } catch (e) { setError(errorText(e as { message?: string })); }

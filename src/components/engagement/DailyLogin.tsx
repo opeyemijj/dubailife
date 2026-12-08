@@ -4,7 +4,6 @@
 // collect: game AED, season XP, a frame on day 7, and milestone rewards at 30, 60 and 100 days. One missed day a
 // month is covered by a streak saver. The server decides the reward (claim_daily_login).
 
-import { useFirstShiftDone } from "@/lib/firstDay";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ShoppingBag, X } from "lucide-react";
@@ -38,9 +37,7 @@ export function DailyLoginHost() {
 
   const todayKey = st ? `${id}:${st.nextAt}` : "";
   const skipped = (() => { try { return !!todayKey && localStorage.getItem(SKIPPED) === todayKey; } catch { return false; } })();
-  // On their first day it waits until they've worked their first shift (it's a reward, not a welcome mat).
-  const shiftDone = useFirstShiftDone(citizen);
-  const want = !!st && !closed && (!st.claimedToday || !!got) && !skipped && shiftDone;
+  const want = !!st && !closed && (!st.claimedToday || !!got) && !skipped;
   const turn = usePopupTurn("daily-login", want, POPUP.daily);
   if (!turn || !st) return null;
 

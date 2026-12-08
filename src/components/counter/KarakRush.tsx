@@ -197,7 +197,7 @@ export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () 
       setResult(r);
       setPhase("done");
       // A shift counts as work (lib/firstDay): the first one unlocks the rest of day 1.
-      noteShiftDone(r.stars);
+      noteShiftDone();
       onResult?.({ aed: r.aed, stars: r.stars });
       emitGems();
       if ((r.net ?? 0) < 0 || !r.stars) gameAudio.sfx("lose"); else { gameAudio.playCoinSound(); gameAudio.sfx("win"); }

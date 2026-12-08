@@ -15,22 +15,21 @@ import { BODY_TYPES, defaultBodyType } from "@/components/avatar/bodyShape";
 import { ROSTER, defaultPreset } from "@/components/avatar/roster";
 import { LookPicker } from "@/components/avatar/LookPicker";
 import { createProfile, useCitizen, refreshCitizen } from "@/lib/citizenStore";
+import { clearGuestShift, guestShift } from "@/lib/firstDay";
+import { supabase } from "@/lib/supabase/client";
 import { BLUEPRINT, dailyBurn, saveBlueprint, type Blueprint } from "@/lib/lifeLoop";
 import { cost } from "@/lib/prices";
 import { GuideOverview } from "@/components/guide/HowItWorks";
 import { InvitedBy } from "@/components/onboarding/InvitedBy";
 import { MoveInWalk } from "@/components/onboarding/MoveInWalk";
-import { clearGuestShift, guestShift } from "@/lib/firstDay";
-import { supabase } from "@/lib/supabase/client";
+import { AppSetup, needsAppSetup } from "@/components/pwa/AppSetup";
 import { clearSignupDraft, updateSignupDraft, useSignupDraft } from "@/lib/signupDraft";
-import { ONBOARDING_STEPS, SHOWN_STEPS, type OnboardingStep } from "@/lib/onboardingSteps";
+import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboardingSteps";
 import { clearPendingVenue } from "@/components/city/VenueDressCodeModal";
 
 
 const DEFAULT_LOOK: AvatarLookProps = { gender: "woman", preset: defaultPreset("woman"), bodyType: "Hourglass" };
-const STARTER_HOMES = ["bed_space", "studio", "one_bedroom"];
-// Picked for them (no personality step any more); changeable later.
-const DEFAULT_TRAITS = ["Hustler", "Foodie"];
+const DEFAULT_TRAITS = ["Hustler"];
 const DEFAULT_DREAM = "Corporate Titan";
 const DEFAULT_HOME = "studio";
 /** A metro card and a basic phone plan, added to rent for the runway shown on each home. */
@@ -59,6 +58,8 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   const [finishError, setFinishError] = useState<string | null>(null);
   const [movedInto, setMovedInto] = useState<{ id: string; label: string } | null>(null);
   // After moving in: the "Get the app" step (install and notifications), then into the game.
+  const [setup, setSetup] = useState(false);
+  const userId = session?.userId;
   const goIn = async () => {
     // Came from an invite: straight back to it, now that they're all set up.
     const pending = pendingInvite();
@@ -73,18 +74,11 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
       if (aed > 0) window.dispatchEvent(new CustomEvent("dubai:toast", { detail: `💼 Your first pay: AED ${aed.toLocaleString()}` }));
       return router.push("/home");
     }
-    // Otherwise their first action is their first job.
+    // Otherwise their first stop is their first job.
     router.push("/first-job");
   };
   const currentStep = ONBOARDING_STEPS.indexOf(step) + 1; // 1: Look, 2: Personality, 3: Dream, 4: Your Dubai, 5: Home
-  // Only the shown steps (look, dream, home): a hidden one in between is skipped in either direction.
-  const shownAt = SHOWN_STEPS.indexOf(step);
-  const setCurrentStep = (n: number) => {
-    const back = n < currentStep;
-    let i = n - 1;
-    while (i >= 0 && i < ONBOARDING_STEPS.length && !SHOWN_STEPS.includes(ONBOARDING_STEPS[i])) i += back ? -1 : 1;
-    if (i < 0) router.push("/"); else router.push(`/onboarding/${ONBOARDING_STEPS[Math.min(i, ONBOARDING_STEPS.length - 1)]}`);
-  };
+  const setCurrentStep = (n: number) => router.push(`/onboarding/${ONBOARDING_STEPS[n - 1]}`);
   // From the draft, or — if the confirmation link opened elsewhere or user used Google OAuth — from the account itself.
   const meta = session?.meta as { username?: string; display_name?: string; full_name?: string; name?: string; preferred_username?: string; custom_claims?: { global_name?: string } } | undefined;
   // The draft only counts if it belongs to the account that's actually signed in.
@@ -102,19 +96,18 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   const selectedDream = draft?.dream ?? DEFAULT_DREAM;
   const setSelectedDream = (dream: string) => updateSignupDraft({ dream });
   // The home step is the Blueprint housing choice (src/data/life/blueprint.json).
-  const selectedHome = STARTER_HOMES.includes(draft?.home ?? "") ? draft!.home! : DEFAULT_HOME;
+  const selectedHome = BLUEPRINT.housing.some((h) => h.id === draft?.home) ? draft!.home! : DEFAULT_HOME;
   const setSelectedHome = (home: string) => updateSignupDraft({ home });
 
   // Onboarding needs a signed-in account without a profile yet. Finished citizens go home;
   // unconfirmed sign-ups wait for their email; skipping past an unfinished personality step goes back.
   useEffect(() => {
     // Moving in and the app step finish first (they go home themselves).
-    if (!hydrated || finishing || movedInto) return;
+    if (!hydrated || finishing || movedInto || setup) return;
     if (isLoggedIn) router.replace("/home");
     else if (!session) router.replace(draft?.account ? "/?signup=true&confirm=email" : "/?signup=true");
-    // A hidden step's old URL moves on to the next shown one.
-    else if (!SHOWN_STEPS.includes(step)) router.replace(`/onboarding/${SHOWN_STEPS.find((s) => ONBOARDING_STEPS.indexOf(s) > ONBOARDING_STEPS.indexOf(step)) ?? "home"}`);
-  }, [draft, hydrated, session, isLoggedIn, finishing, movedInto, step, router]);
+    else if (currentStep > 2 && (draft?.traits ?? DEFAULT_TRAITS).length !== 2) router.replace("/onboarding/personality");
+  }, [draft, hydrated, session, isLoggedIn, finishing, movedInto, setup, currentStep, router]);
 
   const chooseGender = (gender: "woman" | "man") =>
     setLook((prev) => prev.gender === gender ? prev : { gender, preset: defaultPreset(gender), bodyType: defaultBodyType(gender) });
@@ -148,7 +141,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
       username: account.username,
       name: account.name,
       balance: 50000,
-      game: { look, traits: selectedTraits, dream: selectedDream, home: `${home.label}, ${home.area.split(" · ")[0]}`, decorFirst: false },
+      game: { look, traits: selectedTraits, dream: selectedDream, home: `${home.label}, ${home.area.split(" · ")[0]}`, decorFirst: true },
     });
     if (!result.ok) {
       setFinishing(false);
@@ -187,13 +180,13 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
             {stepTitles[currentStep - 1]}
           </span>
           <div className="flex items-center gap-1.5 mt-1">
-            {SHOWN_STEPS.map((_, s) => (
+            {[1, 2, 3, 4, 5].map((s) => (
               <div
                 key={s}
                 className={`h-1 rounded-full transition-all duration-300 ${
-                  s === shownAt
+                  s === currentStep
                     ? "w-6 bg-emerald-500"
-                    : s < shownAt
+                    : s < currentStep
                     ? "w-3 bg-emerald-400"
                     : "w-3 bg-slate-200"
                 }`}
@@ -219,10 +212,10 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
               if (currentStep < 5) setCurrentStep(currentStep + 1);
               else void handleFinishOnboarding();
             }}
-            disabled={finishing}
+            disabled={currentStep === 2 && selectedTraits.length !== 2}
             className="px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white font-bold text-xs sm:text-sm transition-all shadow-sm active:scale-95"
           >
-            {currentStep === 5 ? (finishing ? "Moving in…" : "Move in") : "Next"}
+            {currentStep === 5 ? "Move in" : "Next"}
           </button>
         </div>
       </div>
@@ -265,6 +258,16 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                {/* Selfie avatars are coming soon: ready-made citizens only for now */}
+                <div className="flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 opacity-70" aria-disabled="true">
+                  <span className="w-10 h-10 rounded-full bg-slate-300 text-white flex items-center justify-center shrink-0"><Camera className="w-4 h-4" /></span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-black text-sm text-slate-600">Avatar from a selfie</div>
+                    <div className="text-[11px] text-slate-500">Choose a ready-made citizen below for now.</div>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-1 rounded-full">Coming soon</span>
                 </div>
 
                 {/* Ready-made citizens: a face, and any outfit */}
@@ -456,8 +459,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                 </div>
 
                 <div className="space-y-2.5">
-                  {/* Three starter homes; bigger ones are for later (the retention review: fewer choices on day 1). */}
-                  {BLUEPRINT.housing.filter((h) => STARTER_HOMES.includes(h.id)).map((h) => {
+                  {BLUEPRINT.housing.map((h) => {
                     const tag = HOME_TAGS[h.id] ?? { label: "Your choice", cls: "bg-slate-100 text-slate-700" };
                     const monthly = h.monthly + BASE_MONTHLY;
                     const daily = dailyBurn(monthly);
@@ -507,16 +509,24 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
         </div>
       </div>
       {/* Post-Registration App & Push Notification Setup Modal */}
-      {movedInto && (
+      {/* The walk ends on a white fade; it has to close for the app step (which sits below it) to be seen. */}
+      {movedInto && !setup && (
         <MoveInWalk
           look={look}
           homeId={movedInto.id}
           homeLabel={movedInto.label}
           onDone={() => {
-            // Then their first job (or its pay). Installing the app and notifications are asked from day 2.
-            void goIn();
+            // Last step: install the app (and notifications), while they're keenest; then on into the game.
+            if (needsAppSetup() && userId) setSetup(true);
+            else void goIn();
           }}
         />
+      )}
+      {setup && userId && (
+        <>
+          <div className="fixed inset-0 z-[190] bg-stone-200" />
+          <AppSetup userId={userId} afterSignup onClose={() => void goIn()} />
+        </>
       )}
     </div>
   );

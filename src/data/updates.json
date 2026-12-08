@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-08-play-games",
+      "date": "2026-12-08",
+      "title": "🎮 Food jobs first in Play",
+      "body": "Karak Rush, KFC and McDonald's now lead the Play menu, with every other game a tap away under More games. Billboards show what's on: hiring, the Friday marathon and the AED 25,000 friend reward.",
+      "url": "/explore"
+    },
+    {
       "id": "2026-12-08-first-job",
       "date": "2026-12-08",
       "title": "💼 New in Dubai? Start with a job",

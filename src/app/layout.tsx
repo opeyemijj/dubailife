@@ -23,6 +23,7 @@ import { GraphicsChoice } from "@/components/settings/Graphics";
 import { InAppBrowserGate } from "@/components/pwa/InAppBrowserGate";
 import { DeviceNote } from "@/components/pwa/DeviceNote";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
+import { TopUsersWelcome } from "@/components/social/TopUsers";
 import { RewardCelebration } from "@/components/social/RewardCelebration";
 import { PushCoach } from "@/components/pwa/PushCoach";
 import { AgeGate } from "@/components/safety/AgeGate";
@@ -313,6 +314,7 @@ export default function RootLayout({
           <InAppBrowserGate />
           <Suspense fallback={null}><MessageAlerts /></Suspense>
           <NotificationPrompt />
+          <TopUsersWelcome />
           <RewardCelebration />
           <PushCoach />
           <AgeGate />

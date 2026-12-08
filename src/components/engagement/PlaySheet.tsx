@@ -73,9 +73,12 @@ export function PlayCards() {
     if (g.phone) openPhone(g.phone); else if (g.href) router.push(g.href);
   };
   const seenSet = new Set(seen.split(","));
+  // The food jobs lead (a shift is a day's work); the other games are one tap away (the retention review, 2026-12-08).
+  const [all, setAll] = useState(false);
+  const games = LIVE_GAMES.filter((g) => g.id !== "arcade");
   return (
     <div className="space-y-3">
-      {LIVE_GAMES.filter((g) => g.id !== "arcade").map((g) => {
+      {(all ? games : games.slice(0, 3)).map((g) => {
         const q = g.quest ? quests?.find((x) => x.id === g.quest && !x.claimed) : undefined, info = q ? QUEST_INFO[q.id] : null, when = g.when?.();
         return (
           <button key={g.id} onClick={() => go(g)} className={`relative w-full text-left rounded-3xl bg-gradient-to-br ${g.tone} p-4 shadow-lg active:scale-[0.98] transition-transform`}>
@@ -92,6 +95,7 @@ export function PlayCards() {
           </button>
         );
       })}
+      {!all && games.length > 3 && <button onClick={() => setAll(true)} className="w-full h-12 rounded-2xl bg-white/10 font-black text-sm">🎮 More games ({games.length - 3})</button>}
     </div>
   );
 }

@@ -3810,11 +3810,11 @@ export const IsometricBillboard: React.FC<IsometricBillboardProps> = ({
         color1: '#0f172a', color2: '#020617', accent: '#38bdf8', category: 'SPONSORED', location: 'DUBAI LIFE', iconType: 'custom', imageHref: c.creative_url,
       }));
     }
-    // No paid ads: one house slide inviting advertisers (plus any creative set in the map studio).
-    const list: BillboardCampaignItem[] = [{
-      id: `house-${safeId}`, brand: 'YOUR AD HERE', tagline: 'TAP TO ADVERTISE · 10 SLOTS', badge: 'ADVERTISE', badgeBg: '#059669',
-      color1: '#064e3b', color2: '#020617', accent: '#34d399', category: 'AVAILABLE', location: 'DUBAI LIFE', iconType: 'custom',
-    }];
+    // No paid ads: what's on in the game and an invitation to advertise (the retention review, 2026-12-08), plus any
+    // creative set in the map studio. Each billboard starts on a different one.
+    const house = HOUSE_SLIDES.map((h, i) => ({ ...h, id: `house-${safeId}-${i}`, badgeBg: '#059669', color2: '#020617', location: 'DUBAI LIFE', iconType: 'custom' as const }));
+    const at = [...safeId].reduce((a, ch) => a + ch.charCodeAt(0), 0) % house.length;
+    const list: BillboardCampaignItem[] = [...house.slice(at), ...house.slice(0, at)];
     // If the billboard is rented or has custom ad creative, include it in the rotation
     if (activeImage || isRented || adTitle || text1) {
       const customSlide: BillboardCampaignItem = {
@@ -4327,6 +4327,14 @@ export const RoadPathBlock = ({ pathData, color = "#64748b", width = 20, isDashe
     />
   </svg>
 );
+
+/** The game's own news on billboards nobody has rented. */
+const HOUSE_SLIDES = [
+  { brand: 'GET YOUR FIRST JOB', tagline: "KARAK CAFÉ · KFC · McDONALD'S", badge: 'HIRING NOW', color1: '#92400e', accent: '#fbbf24', category: 'JOBS' },
+  { brand: 'FRIDAY MARATHON', tagline: '7PM · FREE ENTRY · PRIZES', badge: 'EVERY FRIDAY', color1: '#0f766e', accent: '#5eead4', category: 'EVENT' },
+  { brand: 'BRING A FRIEND', tagline: 'AED 25,000 FOR EACH FRIEND WHO JOINS', badge: 'INVITE', color1: '#065f46', accent: '#34d399', category: 'REWARD' },
+  { brand: 'YOUR AD HERE', tagline: 'TAP TO ADVERTISE · 10 SLOTS', badge: 'ADVERTISE', color1: '#064e3b', accent: '#34d399', category: 'AVAILABLE' },
+];
 
 export const BillboardSpace = ({ seed }: { seed: number }) => {
   const isRed = seed % 2 === 0;

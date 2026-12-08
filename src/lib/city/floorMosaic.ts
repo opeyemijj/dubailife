@@ -146,6 +146,7 @@ export const HOUSE_ADS: HouseAd[] = [
   { title: "Coca-Cola Arena", sub: "Live tonight · City Walk", bg: "#dc2626", fg: "#ffffff", accent: "#ffffff", icon: "🎤", cta: "Get tickets", href: "/place/coca-cola-arena/coca-cola-arena" },
   { title: "Enish", sub: "Jollof · suya · Afrobeats", bg: "#14532d", fg: "#f0fdf4", accent: "#facc15", icon: "🍛", cta: "Go to Enish", href: "/place/enish-dubai/enish-dubai" },
   { title: "The Avenue", sub: "Shangri-La · 42nd floor", bg: "#0b0b12", fg: "#fde68a", accent: "#d4af37", icon: "🥂", cta: "Go to The Avenue", href: "/place/the-avenue/the-avenue" },
+  { title: "First job?", sub: "Karak café · KFC · McDonald's", bg: "#fbbf24", fg: "#451a03", accent: "#92400e", icon: "💼", cta: "Work a shift", href: "/first-job" },
   { title: "Your ad here", sub: "Tap any spot · 7 days", bg: "#a3e635", fg: "#14532d", accent: "#14532d", icon: "📣", cta: "Advertise here", href: "#advertise" },
 ];
 

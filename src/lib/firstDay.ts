@@ -2,8 +2,8 @@
 
 // A new player's first session (the retention review, 2026-12-08): about 2 minutes from sign-up to fun. Their first
 // action is a shift at one of the food jobs (the Karak café, KFC or McDonald's), which is also their first job and
-// first pay; nothing else opens by itself before it. Day-1 extras (ventures, dating, family…) unlock from day 3;
-// asks for notifications and the app wait for day 2 and a good moment (a shift with 2+ stars).
+// first pay; nothing else opens by itself before it (lib/popups). After it, everything comes as before: the tours,
+// the decorate guide, goals, Top users, notifications and the app. Nothing is removed, only put after the job.
 
 import { useSyncExternalStore } from "react";
 import type { Citizen } from "@/lib/citizenStore";
@@ -24,45 +24,37 @@ export function accountDay(c: Pick<Citizen, "createdAt"> | null | undefined): nu
 }
 /** Their first day: the quiet, guided session. */
 export const isFirstDay = (c: Pick<Citizen, "createdAt"> | null | undefined) => accountDay(c) < 1;
-/** Ventures, dating, family, books, the driving school and the Investors page open from day 3. */
-export const EXTRAS_FROM_DAY = 2;
-export const extrasOpen = (c: Pick<Citizen, "createdAt"> | null | undefined) => accountDay(c) >= EXTRAS_FROM_DAY;
 
 // ---------------------------------------------------------------- the first shift
 
 const SHIFT = "dl_first_shift";
-const GOOD = "dl_good_moment";
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 
-/** A food-job shift has ended on this device (a guest's too). `stars` 2+ is a good moment to ask for things. */
-export function noteShiftDone(stars: number) {
+/** A food-job shift has ended on this device (a guest's too). */
+export const FIRST_SHIFT_EVENT = "dl:shift-done";
+export function noteShiftDone() {
   write(SHIFT, String(Date.now()));
-  if (stars >= 2) write(GOOD, String(Date.now()));
   emit();
+  try { window.dispatchEvent(new Event(FIRST_SHIFT_EVENT)); } catch { /* not in a browser */ }
 }
+/** Worked a shift on this device (not a hook: lib/popups). */
+export const firstShiftWorked = () => !!read(SHIFT);
 
 /** Worked a shift yet (on this device, or the account is past its first day). */
 export function useFirstShiftDone(c: Pick<Citizen, "createdAt"> | null | undefined): boolean {
-  const done = useSyncExternalStore(subscribe, () => !!read(SHIFT), () => false);
+  const done = useSyncExternalStore(subscribe, firstShiftWorked, () => false);
   return done || !isFirstDay(c);
-}
-
-/** Asking to install the app or turn on notifications: from day 2, within half an hour of a good shift. */
-const recentGood = () => Date.now() - Number(read(GOOD) ?? 0) < 30 * 60_000;
-export function useGoodMomentToAsk(c: Pick<Citizen, "createdAt"> | null | undefined): boolean {
-  const good = useSyncExternalStore(subscribe, recentGood, () => false);
-  return good && !isFirstDay(c);
 }
 
 // ---------------------------------------------------------------- a guest's shift, kept until they sign up
 
 const GUEST = "dl_guest_shift";
 export interface GuestShift { job: FirstJob; stars: number; aed: number; at: number }
-export function saveGuestShift(s: GuestShift) { write(GUEST, JSON.stringify(s)); noteShiftDone(s.stars); }
+export function saveGuestShift(s: GuestShift) { write(GUEST, JSON.stringify(s)); noteShiftDone(); }
 export function guestShift(): GuestShift | null {
   try { const s = JSON.parse(read(GUEST) ?? "null") as GuestShift | null; return s && Date.now() - s.at < 7 * DAY ? s : null; } catch { return null; }
 }

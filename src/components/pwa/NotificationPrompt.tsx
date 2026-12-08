@@ -1,6 +1,5 @@
 "use client";
 
-import { useGoodMomentToAsk } from "@/lib/firstDay";
 import { useEffect, useState } from "react";
 import { Bell, BellRing, Check, Share, SquarePlus, Smartphone, X } from "lucide-react";
 import { isNewCitizen, useCitizen } from "@/lib/citizenStore";
@@ -74,9 +73,7 @@ export function NotificationPrompt() {
   }, [citizen?.id]);
 
   // One popup at a time, in order (lib/popups): it waits its turn, on the map or at home.
-  // Asked after a good moment (a shift with 2+ stars, from day 2), not out of the blue (the retention review).
-  const good = useGoodMomentToAsk(citizen);
-  const popupTurn = usePopupTurn("notifications", visible && good && /^\/(explore|home)\b/.test(path), POPUP.promo);
+  const popupTurn = usePopupTurn("notifications", visible && /^\/(explore|home)\b/.test(path), POPUP.promo);
   if (!visible || !popupTurn) return null;
 
   const handleEnable = async () => {
