@@ -15,7 +15,6 @@ import {
   Check, ShieldCheck, ChevronDown
 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { useOnlineCount, formatOnline } from "@/lib/presence";
 import { getCitizenState, isUsernameTaken, logIn, resendConfirmation, signInWithOAuthProvider, type OAuthProvider, signUpWithEmail, type Citizen } from "@/lib/citizenStore";
 import { useSignupDraft, updateSignupDraft, type SignupForm } from "@/lib/signupDraft";
 
@@ -49,7 +48,6 @@ export function LandingOverlay({
     if (ref && /^[a-z0-9_]{3,24}$/.test(ref)) { try { localStorage.setItem("dl_ref", ref); } catch { /* storage blocked */ } }
     if (go && go.startsWith("/") && !go.startsWith("//")) { try { localStorage.setItem("dl_go", go); } catch { /* storage blocked */ } }
   }, [ref, go, invite]);
-  const onlineCount = useOnlineCount();
   const { visits } = useSiteStats();
   const placeCount = PLACES.reduce((n, p) => n + p.venues.filter((v) => !v.comingSoon).length, 0);
   const draft = useSignupDraft();
@@ -181,7 +179,7 @@ export function LandingOverlay({
           
           {/* Main Top Header Pill */}
           <div className="w-full flex items-center justify-between gap-2 pointer-events-auto">
-            {/* Left Brand & Online Stats Pill */}
+            {/* Left Brand & Visits Pill */}
             <div className="flex items-center gap-2.5 sm:gap-3 bg-white/95 hover:bg-white backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] px-3 sm:px-4 py-2 rounded-full transition-all">
               <Link href="/explore" className="flex items-center gap-1.5 font-black text-slate-900 text-xs sm:text-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -189,12 +187,7 @@ export function LandingOverlay({
                 <span>Dubai Life</span>
               </Link>
 
-              <div className="w-[1px] h-3.5 bg-slate-200" />
-
-              <div className="flex items-center gap-1.5 text-xs sm:text-xs font-bold text-emerald-600">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>{formatOnline(onlineCount)} online</span>
-              </div>
+              <div className="hidden xs:block sm:block w-[1px] h-3.5 bg-slate-200" />
 
               <div className="hidden xs:flex sm:flex items-center gap-1 text-xs sm:text-xs font-bold text-slate-500">
                 <Eye className="w-3.5 h-3.5 text-slate-400" />
@@ -252,7 +245,7 @@ export function LandingOverlay({
               <div className="w-6 h-6 rounded-full border-2 border-white bg-emerald-400 flex items-center justify-center text-xs">🧕🏼</div>
             </div>
             <span>
-              <strong className="font-black text-slate-900">{formatOnline(onlineCount)} Citizens</strong> playing right now · free
+              <strong className="font-black text-slate-900">Real players</strong> · free to play
             </span>
           </div>
 

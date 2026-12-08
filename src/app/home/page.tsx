@@ -136,9 +136,7 @@ import { useSharedInterior, type SharedInterior } from "@/lib/city/sharedHome";
 import { getEntity } from "@/lib/city/geo";
 import { openLife } from "@/components/life/LifeHub";
 import {
-  useOnlineCount,
   useOnlineUsernames,
-  formatOnline,
 } from "@/lib/presence";
 import { matesInRoom, useBedspace } from "@/lib/bedspace";
 import { openPhone } from "@/components/layout/PhoneOverlay";
@@ -263,7 +261,6 @@ export default function HomePage() {
   // The city you're in: you live in a home there (or, away from all your homes, see AwayFromHome).
   const here = useCurrentCity();
   const walletBalance = citizen?.balance ?? 0;
-  const onlineCount = useOnlineCount();
   const { visits } = useSiteStats();
   const [cleanScreen, setCleanScreen] = useState(false);
   useCleanScreen(cleanScreen);
@@ -1831,10 +1828,6 @@ export default function HomePage() {
                 <Eye className="w-3.5 h-3.5 text-slate-400" />
                 <span>{compact(visits)}</span>
               </div>
-              <span className="text-emerald-500">•</span>
-              <span className="text-emerald-600 font-extrabold">
-                {formatOnline(onlineCount)} online
-              </span>
             </div>
 
             {/* Audio Toggle & Wallet Pill (Right) */}
