@@ -244,10 +244,10 @@ export interface RaceView {
   entryFee: number; prizeMode: PrizeMode; pot: number; split: number[];
 }
 export interface OpenRace { code: string; host: string; look: AvatarLookProps | null; laps: number; sport?: Sport; track?: string; status: string; racers: number; max: number; entryFee: number; prizeMode: PrizeMode; pot: number }
-export interface RaceCar { id: number; car: string; plate: string | null; color?: string | null; tune?: Tune | null }
+export interface RaceCar { id: number; car: string; plate: string | null; color?: string | null; tune?: Tune | null; rental?: boolean }
 
 const ERR: Record<string, string> = {
-  no_car: "You need a car of your own (not impounded) to race. Get one from a dealer on Sheikh Zayed Road.",
+  no_car: "You need a car to race: rent one (no licence needed) or bring your own (not impounded).",
   race_full: "This race is full.",
   race_started: "This race has already started.",
   need_two: "You need at least one other driver to start.",

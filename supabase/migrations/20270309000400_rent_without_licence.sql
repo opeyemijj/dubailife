@@ -19,8 +19,8 @@ begin
   perform coin_move(me, -(cost + 1500), 'spend', 'Car rental and deposit', 'rental:' || rid);
   return rid;
 end $function$;
-revoke all on function public.rent_car(text, text, integer) from public, anon;
-grant execute on function public.rent_car(text, text, integer) to authenticated;
+revoke all on function rent_car(text, text, integer) from public, anon;
+grant execute on function rent_car(text, text, integer) to authenticated;
 
 -- Driving a rented car without a licence is allowed: only an owned car (a licence lost after three accidents) is
 -- stopped at the RTA checkpoint.

@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-race-a-rental",
+      "date": "2026-12-09",
+      "title": "🏁 Race your rental at the Autodrome",
+      "body": "A rented car now counts at the Dubai Autodrome: open a race or join your friends' race in it, no licence and no car of your own needed.",
+      "url": "/autodrome"
+    },
+    {
       "id": "2026-12-09-rent-a-car",
       "date": "2026-12-09",
       "title": "🚗 Rent a car, no licence needed",

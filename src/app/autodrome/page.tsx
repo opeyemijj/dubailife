@@ -55,7 +55,7 @@ export default function AutodromePage() {
     router.push(`/autodrome/${r.data}`);
   };
   const join = async (code: string, entry: number) => {
-    if (!car) { setError("You need a car of your own to race."); return; }
+    if (!car) { setError("Rent a car or bring your own to race."); return; }
     if (entry > 0 && !window.confirm(`Join for AED ${entry.toLocaleString()}? You get it back if you leave before the start.`)) return;
     setBusy(true); setError(null); gameAudio.playClickSound();
     const r = await joinRace(code, car);
@@ -92,12 +92,12 @@ export default function AutodromePage() {
 
         <section className="rounded-3xl bg-gradient-to-br from-red-600 to-rose-800 p-5 space-y-3 shadow-xl">
           <p className="text-4xl">🏁</p>
-          <h2 className="text-xl font-black leading-tight">Race your friends in your own car</h2>
-          <p className="text-sm text-white/85">Open a race (up to 10 cars), invite friends who have cars, and go wheel to wheel live. Everyone pays the entry fee; the winner takes the pot (or 1st, 2nd and 3rd share it).</p>
+          <h2 className="text-xl font-black leading-tight">Race your friends in your car or a rental</h2>
+          <p className="text-sm text-white/85">Open a race (up to 10 cars), invite friends with a car or a rental, and go wheel to wheel live. Everyone pays the entry fee; the winner takes the pot (or 1st, 2nd and 3rd share it).</p>
           {cars === null ? <p className="text-sm text-white/70">Checking your garage…</p> : cars.length === 0 ? (
             <div className="rounded-2xl bg-black/25 p-3 text-sm space-y-2">
-              <p className="font-bold">You need a car of your own to race (not impounded).</p>
-              <Link href="/explore" className="inline-block h-10 leading-10 px-4 rounded-full bg-white text-slate-950 font-black text-sm">Find a dealer on Sheikh Zayed Road ›</Link>
+              <p className="font-bold">Rent a car or bring your own to race (not impounded). No licence needed to rent.</p>
+              <Link href="/explore" className="inline-block h-10 leading-10 px-4 rounded-full bg-white text-slate-950 font-black text-sm">Rent or buy on Sheikh Zayed Road ›</Link>
             </div>
           ) : (
             <>
