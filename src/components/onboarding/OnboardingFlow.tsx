@@ -22,7 +22,6 @@ import { BLUEPRINT, dailyBurn, runwayDays, saveBlueprint, type Blueprint } from 
 import { cost } from "@/lib/prices";
 import { GuideOverview } from "@/components/guide/HowItWorks";
 import { MoveInWalk } from "@/components/onboarding/MoveInWalk";
-import { AppSetup, needsAppSetup } from "@/components/pwa/AppSetup";
 import { clearSignupDraft, updateSignupDraft, useSignupDraft } from "@/lib/signupDraft";
 import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboardingSteps";
 import { clearPendingVenue } from "@/components/city/VenueDressCodeModal";
@@ -61,12 +60,9 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   const [finishing, setFinishing] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
   const [movedInto, setMovedInto] = useState<{ id: string; label: string } | null>(null);
-  // After moving in: the "Get the app" step (install and notifications), then into the game.
-  const [setup, setSetup] = useState(false);
   const [allHomes, setAllHomes] = useState(false);
   // Asked, not assumed (the review): post "@you just arrived" on Gram so other players can welcome you.
   const [announce, setAnnounce] = useState(true);
-  const userId = session?.userId;
   // From the end of the walk until the next page is up (claiming a guest shift and loading home take seconds).
   const [leaving, setLeaving] = useState(false);
   const goIn = async () => {
@@ -79,8 +75,9 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
       await claimGuestShift();
       return router.push("/home");
     }
-    // Otherwise their first stop is their first job.
-    router.push("/first-job");
+    // Otherwise into their new home (owner, 2026-12-09): see it, decorate or move things (or keep it as it is),
+    // set their goals, then the first job (app/home MoveInGuide → GoalSetup → /first-job).
+    router.push("/home");
   };
   const currentStep = ONBOARDING_STEPS.indexOf(step) + 1; // 1: Look, 2: Personality, 3: Dream, 4: Your Dubai, 5: Home
   const setCurrentStep = (n: number) => router.push(`/onboarding/${ONBOARDING_STEPS[n - 1]}`);
@@ -108,11 +105,11 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   // unconfirmed sign-ups wait for their email; skipping past an unfinished personality step goes back.
   useEffect(() => {
     // Moving in and the app step finish first (they go home themselves).
-    if (!hydrated || finishing || movedInto || setup) return;
+    if (!hydrated || finishing || movedInto) return;
     if (isLoggedIn) router.replace("/home");
     else if (!session) router.replace(draft?.account ? "/?signup=true&confirm=email" : "/?signup=true");
     else if (currentStep > 2 && (draft?.traits ?? DEFAULT_TRAITS).length !== 2) router.replace("/onboarding/personality");
-  }, [draft, hydrated, session, isLoggedIn, finishing, movedInto, setup, currentStep, router]);
+  }, [draft, hydrated, session, isLoggedIn, finishing, movedInto, currentStep, router]);
 
   const chooseGender = (gender: "woman" | "man") =>
     setLook((prev) => prev.gender === gender ? prev : { gender, preset: defaultPreset(gender), bodyType: defaultBodyType(gender) });
@@ -161,7 +158,6 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
     setFinishing(false);
     setMovedInto({ id: home.id, label: home.label });
     // Where they go next loads during the walk, so there's no wait after it.
-    router.prefetch("/first-job");
     router.prefetch("/home");
   };
 
@@ -525,31 +521,23 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
           </div>
         </div>
       </div>
-      {/* Post-Registration App & Push Notification Setup Modal */}
-      {/* The walk ends on a white fade; it has to close for the app step (which sits below it) to be seen. */}
-      {/* Gone once it's over (leaving): its white fade used to stay over the "Getting ready" screen. */}
-      {movedInto && !setup && !leaving && (
+      {/* Gone once it's over (leaving): its white fade used to stay over the "Opening your home" screen. */}
+      {movedInto && !leaving && (
         <MoveInWalk
           look={look}
           homeId={movedInto.id}
           homeLabel={movedInto.label}
           onDone={() => {
-            // Last step: install the app (and notifications), while they're keenest; then on into the game.
-            if (needsAppSetup() && userId) setSetup(true);
-            else void goIn();
+            // Through the door and into the house (owner, 2026-12-09). The app and notifications step comes later:
+            // the map asks on the first visit (ExploreAppSetup), so the house is what they see after the door.
+            void goIn();
           }}
         />
-      )}
-      {setup && userId && !leaving && (
-        <>
-          <div className="fixed inset-0 z-[190] bg-stone-200" />
-          <AppSetup userId={userId} afterSignup onClose={() => void goIn()} />
-        </>
       )}
       {leaving && (
         <div className="fixed inset-0 z-[200] bg-stone-100 flex flex-col items-center justify-center gap-3 text-slate-700" role="status" aria-live="polite">
           <span className="w-10 h-10 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin" aria-hidden />
-          <span className="font-bold">Getting your first job ready…</span>
+          <span className="font-bold">Opening your home…</span>
         </div>
       )}
     </div>

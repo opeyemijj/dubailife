@@ -13,7 +13,7 @@
         { "el": "[aria-label='Go outside']", "icon": "🚪", "title": "Go outside", "text": "Step out onto your street, walk around and meet your neighbours." },
         { "el": "[aria-label='Map']", "icon": "🗺️", "title": "The city map", "text": "Tap Map to see all of Dubai: clubs, malls, the Burj Khalifa, games, the university. We'll take a tour of it when you get there." },
         { "el": "[aria-label^='Phone']", "icon": "📱", "title": "Your phone", "text": "Messages, jobs, food delivery, taxis, the doctor, the police, your car and much more. It opens from here, wherever you are." },
-        { "icon": "✨", "title": "First, make it yours", "text": "Start by buying a few things for your home, or move what's here around. Then head out to the city!" }
+        { "icon": "✨", "title": "First, make it yours", "text": "Start by buying a few things for your home, or move what's here around. Then set your goals and work your first shift." }
       ]
     },
     {

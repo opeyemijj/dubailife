@@ -12,6 +12,7 @@ import { ArrowDown, ArrowUp, Check, Lock, X } from "lucide-react";
 import { isNewCitizen, useCitizen } from "@/lib/citizenStore";
 import { DEFAULT_ORDER, goalClaimed, goalDone, goalOf, GOALS, orderProblem, setGoals, useGoals, type GoalId } from "@/lib/goals";
 import { gameAudio } from "@/utils/gameAudio";
+import { useFirstShiftDone } from "@/lib/firstDay";
 import { POPUP, usePopupTurn, useScreenBusy } from "@/lib/popups";
 
 const PlanScene = dynamic(() => import("./PlanScene").then((m) => m.PlanScene), { ssr: false });
@@ -32,6 +33,8 @@ export function GoalSetup() {
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  // A new player before their first shift: the plan leads on to the first job (after moving in and decorating).
+  const preShift = !useFirstShiftDone(citizen);
 
   useEffect(() => {
     const open = () => { setEditing(true); setOrder(null); setNote(null); setDismissed(false); };
@@ -80,6 +83,7 @@ export function GoalSetup() {
       try { localStorage.setItem("dubai_goals_configured", "true"); } catch {}
       window.dispatchEvent(new CustomEvent("dubai:goal-setup-completed"));
     }
+    if (preShift && !path.startsWith("/first-job")) router.push("/first-job");
   };
   return (
     <div className="fixed inset-0 z-[205] bg-slate-950 text-white" role="dialog" aria-modal="true" aria-label="Your Dubai plan">
@@ -140,7 +144,7 @@ export function GoalSetup() {
                 disabled={busy}
                 className="flex-1 h-12 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black disabled:opacity-60 transition-colors cursor-pointer"
               >
-                {busy ? "Saving…" : editing && status.order ? "Save my order" : path.startsWith("/first-job") ? "Lock in my plan · now my first job" : "Lock in my plan"}
+                {busy ? "Saving…" : editing && status.order ? "Save my order" : preShift ? "Lock in my plan · now my first job" : "Lock in my plan"}
               </button>
             </div>
           </div>

@@ -8,6 +8,8 @@ import { DecoratorSheet, DecoratorStatus } from "@/components/home/Decorator";
 import { useCleanScreen } from "@/lib/cleanScreen";
 import { usePhoneButtonHere } from "@/lib/phoneButtons";
 import { MoveInGuide } from "@/components/home/MoveInGuide";
+import { useFirstShiftDone } from "@/lib/firstDay";
+import { openGoalSetup } from "@/components/goals/GoalSetup";
 import { useTourPending } from "@/components/guide/Walkthrough";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { useTopUsersPending } from "@/components/social/TopUsers";
@@ -568,8 +570,15 @@ export default function HomePage() {
     !!decorJob ||
     ownFurniture.some((f) => !f.uid.startsWith("builtin:") && f.placement) ||
     Object.keys(citizen?.homeStyle ?? {}).length > 0;
-  const finishDecorFirst = () =>
+  // A new player's Day 1 before the first shift (owner, 2026-12-09): moving in lands here, they decorate or move
+  // things (or keep the house as it is), then set their goals, then the first job (GoalSetup goes on to /first-job).
+  // The home tour goes first (lib/popups lets it through before the shift); Top users waits for the shift, so it
+  // doesn't hold the move-in guide back meanwhile.
+  const preShift = !useFirstShiftDone(citizen);
+  const finishDecorFirst = () => {
     updateCitizen((c) => ({ ...c, decorFirst: false }));
+    if (preShift) openGoalSetup();
+  };
   useEffect(() => {
     if (!decorFirst || !decorated) return;
     return () => updateCitizen((c) => ({ ...c, decorFirst: false }));
@@ -2440,7 +2449,7 @@ export default function HomePage() {
       {/* No "What do you want to do today?" sheet at home: the owner asked for it gone (2026-11-30). */}
       {decorFirst &&
         !homeTourPending &&
-        topPending === false &&
+        (preShift || topPending === false) &&
         !cleanScreen &&
         !placing &&
         !decorating &&

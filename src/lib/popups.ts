@@ -88,13 +88,17 @@ const DAY_TWO = new Set([
   "notifications",  // turn on notifications (the app step after sign-up already offered it)
   "push-coach",
 ]);
+/** Before the first shift, only the house (owner, 2026-12-09: "everything pertaining to his house he has to finish,
+ *  then set the goal, then the first shift"): the home tour runs, then the move-in guide (app/home, not a popup),
+ *  then the goals (opened by the guide), then /first-job. Everything else waits for the shift. */
+const PRE_SHIFT = new Set(["tour:home"]);
 /** Asked for by the player (a tour replayed from Help): shown straight away, whatever the day. */
 const asked = new Set<string>();
 export function askedFor(id: string) { asked.add(id); schedule(); }
 function held(a: Ask): boolean {
   if (a.priority <= POPUP.urgent || asked.has(a.id)) return false;
   const c = getCitizenState().citizen;
-  if (isFirstDay(c) && !firstShiftWorked()) return true;
+  if (isFirstDay(c) && !firstShiftWorked()) return !PRE_SHIFT.has(a.id);
   return accountDay(c) < 1 && DAY_TWO.has(a.id);
 }
 // A shift ending lets the held ones through.
