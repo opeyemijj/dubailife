@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -12,6 +12,8 @@ import { gameAudio } from "@/utils/gameAudio";
 import { ModalPortal } from "@/components/ui/modal-portal";
 import { FirstJobTrip, firstJobSpot } from "./FirstJobTrip";
 import { openPhone } from "@/components/layout/PhoneOverlay";
+import { openGoalSetup } from "@/components/goals/GoalSetup";
+import { useGoals } from "@/lib/goals";
 
 /** "Work your first job now" (owner, 2026-12-09): after moving in, a new player picks the Karak café, KFC or
  *  McDonald's and goes straight into the shift (or takes a taxi or the metro there first, FirstJobTrip, if they
@@ -32,6 +34,15 @@ export function FirstJob() {
     const t = setTimeout(() => setHired({ stars: s.stars, aed: s.aed }), 0);
     return () => clearTimeout(t);
   }, [hydrated, citizen?.id, router]);
+  // Goals first, then the first shift (owner, 2026-12-09): a player who hasn't set their goals yet gets the goal
+  // setup over this page as they arrive from moving in; locking them in (or closing it) leaves them on the jobs.
+  const { status: goals } = useGoals(citizen?.id);
+  const askedGoals = useRef(false);
+  useEffect(() => {
+    if (!signedIn || !goals || goals.order || askedGoals.current) return;
+    askedGoals.current = true;
+    openGoalSetup();
+  }, [signedIn, goals]);
   // The ride there is optional: straight into the shift unless they'd like the taxi or metro first.
   const [ride, setRide] = useState(false);
 

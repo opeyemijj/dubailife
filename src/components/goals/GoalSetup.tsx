@@ -140,7 +140,7 @@ export function GoalSetup() {
                 disabled={busy}
                 className="flex-1 h-12 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black disabled:opacity-60 transition-colors cursor-pointer"
               >
-                {busy ? "Saving…" : editing && status.order ? "Save my order" : "Lock in my plan"}
+                {busy ? "Saving…" : editing && status.order ? "Save my order" : path.startsWith("/first-job") ? "Lock in my plan · now my first job" : "Lock in my plan"}
               </button>
             </div>
           </div>
