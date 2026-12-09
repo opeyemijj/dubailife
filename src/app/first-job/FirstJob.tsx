@@ -19,6 +19,9 @@ import { useGoals } from "@/lib/goals";
  *  McDonald's and goes straight into the shift (or takes a taxi or the metro there first, FirstJobTrip, if they
  *  like), or looks at every other job on the phone (decorator, promoter, doctor, lawyer, police, players' businesses).
  *  Logged out, it's sign-up first now; a guest shift saved on this device from before still shows its card. */
+/** The shift's page, marked as a first shift: it goes home after (where Day 1 carries on). */
+const firstShiftHref = (href: string) => `${href}${href.includes("?") ? "&" : "?"}first=1`;
+
 export function FirstJob() {
   const router = useRouter();
   const { citizen, hydrated } = useCitizen();
@@ -53,7 +56,7 @@ export function FirstJob() {
       if (!j) return;
       const at = firstJobSpot(j);
       updateCitizen((c) => ({ ...c, location: { ...at, placeId: j.place } }));
-      router.push(j.href);
+      router.push(firstShiftHref(j.href));
       return;
     }
     setTrip(id);
@@ -64,7 +67,7 @@ export function FirstJob() {
     if (!j) return;
     if (signedIn) {
       if (!skipped) { const at = firstJobSpot(j); updateCitizen((c) => ({ ...c, location: { ...at, placeId: j.place } })); }
-      router.push(j.href);
+      router.push(firstShiftHref(j.href));
       return;
     }
     setTrip(null);

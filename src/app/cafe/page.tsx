@@ -8,7 +8,7 @@
 import { useMoney } from "@/lib/money";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Star, Zap } from "lucide-react";
 import { useRequireCitizen } from "@/lib/citizenStore";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -38,6 +38,7 @@ function CafePage() {
   const money = useMoney();
   const { citizen } = useRequireCitizen();
   const params = useSearchParams();
+  const router = useRouter();
   const helpId = Number(params.get("help")) || null;
   const [cafe, setCafe] = useState<MyCafe | null>(null);
   const [board, setBoard] = useState<Board | null>(null);
@@ -338,7 +339,8 @@ function CafePage() {
           note="You get exactly the game money shown. It's virtual and can't be cashed out."
           onConfirm={() => orderPiggy()} onClose={() => { setPiggyBuy(false); void load(); }} />
       )}
-      {rush && <KarakRush reno={cafe.reno} onClose={() => { setRush(false); void load(); }} />}
+      {/* A new player's first shift (from /first-job, ?first=1) goes home after, where Day 1 carries on. */}
+      {rush && <KarakRush reno={cafe.reno} onClose={() => { setRush(false); if (params.get("first") === "1") { router.push("/home"); return; } void load(); }} />}
     </Shell>
   );
 }
