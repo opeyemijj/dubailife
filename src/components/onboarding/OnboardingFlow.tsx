@@ -21,7 +21,6 @@ import { claimGuestShift } from "./GuestShiftClaim";
 import { BLUEPRINT, dailyBurn, runwayDays, saveBlueprint, type Blueprint } from "@/lib/lifeLoop";
 import { cost } from "@/lib/prices";
 import { GuideOverview } from "@/components/guide/HowItWorks";
-import { InvitedBy } from "@/components/onboarding/InvitedBy";
 import { MoveInWalk } from "@/components/onboarding/MoveInWalk";
 import { AppSetup, needsAppSetup } from "@/components/pwa/AppSetup";
 import { clearSignupDraft, updateSignupDraft, useSignupDraft } from "@/lib/signupDraft";
@@ -441,11 +440,11 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                     You land with AED 50,000 and a <b>30-day visit visa</b>. Study, work and build your way up to a 10-year Golden Visa.
                   </p>
                 </div>
-                <details className="rounded-2xl bg-slate-50 border border-slate-200 p-3 [&_summary::-webkit-details-marker]:hidden">
-                  <summary className="cursor-pointer text-sm font-black text-slate-700 flex items-center justify-between">What can I do in Dubai? <span className="text-slate-400">▾</span></summary>
-                  <div className="mt-3"><GuideOverview /></div>
-                </details>
-                <InvitedBy />
+                {/* Plain, not folded (owner, 2026-12-09). Invite links still credit the friend by themselves (dl_ref). */}
+                <div>
+                  <h3 className="text-sm font-black text-slate-700 mb-2">What can I do in Dubai?</h3>
+                  <GuideOverview />
+                </div>
                 <button
                   onClick={() => setCurrentStep(5)}
                   className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 active:scale-98 text-white font-black text-base rounded-2xl shadow-xl transition-all"
