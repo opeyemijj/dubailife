@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import TOURS from "@/data/guide/tours.json";
 import { useCitizen } from "@/lib/citizenStore";
-import { POPUP, usePopupTurn } from "@/lib/popups";
+import { POPUP, askedFor, usePopupTurn } from "@/lib/popups";
 import { gameAudio } from "@/utils/gameAudio";
 import { markTipsSeen } from "@/components/guide/Tips";
 
@@ -71,6 +71,7 @@ export function TourHost() {
     const again = (e: Event) => {
       const t = TOUR_LIST.find((x) => x.id === (e as CustomEvent<string>).detail);
       if (!t || !who) return;
+      askedFor(`tour:${t.id}`);
       setSeen(t.id, who, false);
       if (!t.where.includes(path)) router.push(t.where[0]);
     };

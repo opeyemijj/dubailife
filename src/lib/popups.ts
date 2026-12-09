@@ -9,7 +9,7 @@
 
 import { useEffect, useId, useSyncExternalStore } from "react";
 import { getCitizenState } from "@/lib/citizenStore";
-import { FIRST_SHIFT_EVENT, firstShiftWorked, isFirstDay } from "@/lib/firstDay";
+import { FIRST_SHIFT_EVENT, accountDay, firstShiftWorked, isFirstDay } from "@/lib/firstDay";
 
 /** Which goes first (lower first). */
 export const POPUP = {
@@ -74,11 +74,29 @@ function pump() {
   notify();
 }
 
-// A new player's first day (the retention review, 2026-12-08): their first action is their first job, so until
-// they've worked a shift everything that isn't urgent waits in line; then it all comes, in order, as before.
+// A new player's first two days (the retention review, 2026-12-08, and the owner, 2026-12-09: "spread the popups over
+// the first 2 days"). Day 1: until they've worked a shift, everything that isn't urgent waits in line; after it, only
+// what Day 1 is about (their home: the daily reward, the home tour, decorating; and real people: a knock, a message, a
+// friend request). Day 2 brings the rest, in order, as before: nothing is dropped, it waits its turn a day.
+const DAY_TWO = new Set([
+  "top-users",      // players to follow
+  "goal-setup",     // the goals list
+  "tour:dubai",     // the map tour
+  "first-tour",     // the map's slides (jobs and things to do)
+  "big-missions",   // invite friends
+  "discover-intro", // things to do
+  "invite-draw",    // the invite draw
+  "notifications",  // turn on notifications (the app step after sign-up already offered it)
+  "push-coach",
+]);
+/** Asked for by the player (a tour replayed from Help): shown straight away, whatever the day. */
+const asked = new Set<string>();
+export function askedFor(id: string) { asked.add(id); schedule(); }
 function held(a: Ask): boolean {
-  if (a.priority <= POPUP.urgent) return false;
-  return isFirstDay(getCitizenState().citizen) && !firstShiftWorked();
+  if (a.priority <= POPUP.urgent || asked.has(a.id)) return false;
+  const c = getCitizenState().citizen;
+  if (isFirstDay(c) && !firstShiftWorked()) return true;
+  return accountDay(c) < 1 && DAY_TWO.has(a.id);
 }
 // A shift ending lets the held ones through.
 if (typeof window !== "undefined") window.addEventListener(FIRST_SHIFT_EVENT, () => schedule());
@@ -92,6 +110,7 @@ function request(id: string, priority: number) {
 function release(id: string) {
   queue.delete(id);
   if (current === id) {
+    asked.delete(id);
     current = null;
     gapUntil = Date.now() + GAP_MS;
     notify();

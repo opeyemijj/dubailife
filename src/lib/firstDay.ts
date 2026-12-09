@@ -2,8 +2,9 @@
 
 // A new player's first session (the retention review, 2026-12-08): about 2 minutes from sign-up to fun. Their first
 // action is a shift at one of the food jobs (Karak House, KFC or McDonald's), which is also their first job and
-// first pay; nothing else opens by itself before it (lib/popups). After it, everything comes as before: the tours,
-// the decorate guide, goals, Top users, notifications and the app. Nothing is removed, only put after the job.
+// first pay; nothing else opens by itself before it (lib/popups). After it, Day 1 is about their home (the daily
+// reward, the home tour, decorating); goals, Top users, the map tour and the rest come on Day 2 (lib/popups DAY_TWO).
+// Nothing is removed, only spread out.
 
 import { useSyncExternalStore } from "react";
 import type { Citizen } from "@/lib/citizenStore";
