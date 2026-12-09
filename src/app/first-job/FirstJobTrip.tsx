@@ -10,17 +10,18 @@ import { ArrowLeft } from "lucide-react";
 import { TaxiJourney } from "@/components/transit/TaxiJourney";
 import { MetroJourney } from "@/components/transit/MetroJourney";
 import { ModalPortal } from "@/components/ui/modal-portal";
-import { distanceMetres, entranceOf, HOME_SPOT } from "@/lib/city/geo";
+import { distanceMetres, HOME_SPOT } from "@/lib/city/geo";
 import { metroPlan } from "@/lib/transit";
 import type { AvatarLookProps } from "@/components/avatar/roster";
 import type { FIRST_JOBS } from "@/lib/firstDay";
 import { gameAudio } from "@/utils/gameAudio";
+import { firstJobSpot } from "./firstJobSpot";
 
 type Job = (typeof FIRST_JOBS)[number];
 type Stage = "choose" | "taxi" | "metro" | "outside" | "entering";
 
 /** Where you stand at the end of the trip, for moving the player there on the map. */
-export const firstJobSpot = (job: Job) => entranceOf(job.place) ?? HOME_SPOT;
+export { firstJobSpot };
 
 export function FirstJobTrip({ job, look, onArrived, onCancel }: {
   job: Job; look?: AvatarLookProps;

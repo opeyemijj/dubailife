@@ -160,6 +160,9 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
     clearPendingVenue();
     setFinishing(false);
     setMovedInto({ id: home.id, label: home.label });
+    // Where they go next loads during the walk, so there's no wait after it.
+    router.prefetch("/first-job");
+    router.prefetch("/home");
   };
 
   const stepTitles = ["Look", "Personality", "Dream", "Your Dubai", "Home"];
@@ -524,7 +527,8 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
       </div>
       {/* Post-Registration App & Push Notification Setup Modal */}
       {/* The walk ends on a white fade; it has to close for the app step (which sits below it) to be seen. */}
-      {movedInto && !setup && (
+      {/* Gone once it's over (leaving): its white fade used to stay over the "Getting ready" screen. */}
+      {movedInto && !setup && !leaving && (
         <MoveInWalk
           look={look}
           homeId={movedInto.id}
@@ -545,7 +549,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
       {leaving && (
         <div className="fixed inset-0 z-[200] bg-stone-100 flex flex-col items-center justify-center gap-3 text-slate-700" role="status" aria-live="polite">
           <span className="w-10 h-10 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin" aria-hidden />
-          <span className="font-bold">Opening your home…</span>
+          <span className="font-bold">Getting your first job ready…</span>
         </div>
       )}
     </div>

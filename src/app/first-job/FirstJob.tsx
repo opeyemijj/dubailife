@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { updateCitizen, useCitizen } from "@/lib/citizenStore";
 import { FIRST_JOBS, guestPay, guestShift, saveGuestShift, trackGuestStep, type FirstJob as JobId } from "@/lib/firstDay";
-import { KarakRush } from "@/components/counter/KarakRush";
-import { KitchenRush } from "@/components/counter/KitchenRush";
+import dynamic from "next/dynamic";
 import { gameAudio } from "@/utils/gameAudio";
 import { ModalPortal } from "@/components/ui/modal-portal";
-import { FirstJobTrip, firstJobSpot } from "./FirstJobTrip";
+import { firstJobSpot } from "./firstJobSpot";
+// Heavy (3D and the games): loaded only when needed, so the page itself opens at once after moving in.
+const KarakRush = dynamic(() => import("@/components/counter/KarakRush").then((m) => m.KarakRush), { ssr: false });
+const KitchenRush = dynamic(() => import("@/components/counter/KitchenRush").then((m) => m.KitchenRush), { ssr: false });
+const FirstJobTrip = dynamic(() => import("./FirstJobTrip").then((m) => m.FirstJobTrip), { ssr: false });
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import { openGoalSetup } from "@/components/goals/GoalSetup";
 import { useGoals } from "@/lib/goals";
