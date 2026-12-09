@@ -7,7 +7,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
 import { refreshCitizen, useCitizen } from "@/lib/citizenStore";
-import { HOTELS, bookHotel } from "@/lib/hotels";
+import { HOTELS, bookHotel, bookableSuites } from "@/lib/hotels";
+import { useServerHas } from "@/lib/serverReady";
 import { useScreenBusy } from "@/lib/popups";
 import { gameAudio } from "@/utils/gameAudio";
 import { ModalPortal } from "@/components/ui/modal-portal";
@@ -18,7 +19,9 @@ export function BookSuite({ placeId, hotel, onClose }: { placeId: string; hotel:
   useScreenBusy(true);
   const router = useRouter();
   const { citizen } = useCitizen();
-  const [suite, setSuite] = useState(HOTELS.suites[0].id);
+  const rooms = bookableSuites(useServerHas("tourist"));
+  const [picked, setSuite] = useState<string | null>(null);
+  const suite = rooms.some((s) => s.id === picked) ? picked! : rooms[0].id;
   const [nights, setNights] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +52,7 @@ export function BookSuite({ placeId, hotel, onClose }: { placeId: string; hotel:
             <p className="text-sm text-slate-600">A Standard room for a visit, or a luxury suite with a king bed, a jacuzzi on the terrace, a spa room and a gaming lounge. Check in and it&apos;s yours to live in.</p>
           </div>
           <div className="space-y-2">
-            {HOTELS.suites.map((s) => (
+            {rooms.map((s) => (
               <button key={s.id} onClick={() => setSuite(s.id)} className={`w-full rounded-2xl p-3 text-left border-2 ${suite === s.id ? "border-amber-400 bg-amber-50" : "border-slate-100 bg-slate-50"}`}>
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">{s.icon}</span>

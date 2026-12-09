@@ -19,6 +19,7 @@ import { myStay, suiteOf, timeLeft, type Stay } from "@/lib/hotels";
 import { extendVisit, FINE_PER_DAY, useVisit, VISIT } from "@/lib/visit";
 import { goFeature } from "@/lib/featureGo";
 import { gameAudio } from "@/utils/gameAudio";
+import { useServerHas } from "@/lib/serverReady";
 
 /** The big three (the owner's words), each opening the next thing to do for its goal. */
 const BIG = [
@@ -45,6 +46,8 @@ export default function LetsGoPage() {
   useEffect(() => { void myStay().then((r) => setStay(r.data ?? null)); }, []);
 
   const tourist = isTourist(status);
+  // Tourist goals need their migration (lib/serverReady).
+  const touristReady = useServerHas("tourist");
   const order = (tourist && status?.order ? status.order : TOURIST_ORDER).map(goalOf).filter((g): g is Goal => !!g);
   const now = order.find((g) => !goalClaimed(status, g.id));
   const shown = openId ?? now?.id ?? null;
@@ -83,7 +86,7 @@ export default function LetsGoPage() {
         </header>
 
         {/* No plan yet: the trip goals first. */}
-        {status && !status.order && (
+        {status && !status.order && touristReady && (
           <button onClick={() => openGoalSetup("tourist")} className="w-full rounded-3xl bg-amber-400 text-slate-950 p-4 text-left">
             <p className="text-lg font-black">🗺️ Plan your trip</p>
             <p className="text-sm font-semibold">Choose what you want to do in Dubai, in your order. Every goal pays AED and XP.</p>

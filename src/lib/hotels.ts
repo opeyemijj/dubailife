@@ -27,6 +27,8 @@ export const ALL_HOTELS = PLACES.filter((p) => p.kind === "hotel").sort((a, b) =
 export const hotelsIn = (city: CityId) => city === "dubai" ? ALL_HOTELS
   : placesWithPrefix(CITIES[city].prefix).filter((p) => p.kind === "hotel").sort((a, b) => a.name.localeCompare(b.name));
 export const suiteOf = (id: string) => HOTELS.suites.find((s) => s.id === id);
+/** The rooms that can be booked: the Standard room only once its migration has run (lib/serverReady). */
+export const bookableSuites = (standardReady: boolean) => HOTELS.suites.filter((s) => standardReady || s.id !== "standard");
 /** The Standard room (a visitor's room) vs the luxury suites. */
 export const isStandard = (suite: string) => suite === "standard";
 /** What you can do in the room: a suite has everything; the Standard room has its own few (suites.json). */

@@ -26,6 +26,7 @@ import { clearSignupDraft, updateSignupDraft, useSignupDraft } from "@/lib/signu
 import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboardingSteps";
 import { clearPendingVenue } from "@/components/city/VenueDressCodeModal";
 import { bookHotel, checkIn, HOTELS, hotelsIn } from "@/lib/hotels";
+import { useServerHas } from "@/lib/serverReady";
 
 
 const DEFAULT_LOOK: AvatarLookProps = { gender: "woman", preset: defaultPreset("woman"), bodyType: "Hourglass" };
@@ -110,7 +111,9 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   const dubaiHotels = hotelsIn("dubai");
   const firstHotels = FIRST_HOTELS.filter((id) => dubaiHotels.some((h) => h.id === id));
   const hotelChoice = draft?.hotel;
-  const atHotel = !!hotelChoice?.on;
+  // Only once the database has the Standard room and tourist goals (lib/serverReady).
+  const touristReady = useServerHas("tourist");
+  const atHotel = touristReady && !!hotelChoice?.on;
   const selectedHotel = dubaiHotels.find((h) => h.id === hotelChoice?.place) ?? dubaiHotels.find((h) => h.id === firstHotels[0]) ?? dubaiHotels[0];
   const selectedRoom = HOTELS.suites.find((r) => r.id === hotelChoice?.suite) ?? HOTELS.suites[0];
   const selectedNights = (HOTELS.nights as number[]).includes(hotelChoice?.nights ?? 0) ? hotelChoice!.nights! : DEFAULT_NIGHTS;
@@ -515,7 +518,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                 </div>
 
                 {/* Living here or visiting (owner, 2026-12-09): a home, or "I'll check into a hotel". */}
-                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Living here or visiting">
+                {touristReady && <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Living here or visiting">
                   <button role="radio" aria-checked={!atHotel} onClick={() => updateSignupDraft((d) => ({ hotel: { ...d.hotel, on: false } }))}
                     className={`rounded-2xl p-3 text-left border-2 transition-all ${!atHotel ? "border-emerald-500 bg-emerald-50/60" : "border-slate-100 bg-slate-50"}`}>
                     <span className="block text-xl">🏠</span>
@@ -528,7 +531,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                     <span className="block font-black text-sm text-slate-900">I&apos;ll check into a hotel</span>
                     <span className="block text-[11px] text-slate-500 leading-snug">Visit, shop and party</span>
                   </button>
-                </div>
+                </div>}
 
                 {atHotel && (
                   <div className="space-y-2.5">

@@ -18,6 +18,7 @@ import { gameAudio } from "@/utils/gameAudio";
 import { noteShiftDone, useFirstShiftDone } from "@/lib/firstDay";
 import { BLUEPRINT, saveBlueprint, syncLife, useLifeLoop, type Blueprint } from "@/lib/lifeLoop";
 import { VISIT } from "@/lib/visit";
+import { useServerHas } from "@/lib/serverReady";
 import { POPUP, usePopupTurn, useScreenBusy } from "@/lib/popups";
 
 const PlanScene = dynamic(() => import("./PlanScene").then((m) => m.PlanScene), { ssr: false });
@@ -50,6 +51,8 @@ export function GoalSetup() {
   useEffect(() => { if (editing && !life) void syncLife(); }, [editing, life]);
   // A new player before their first shift: the plan leads on to the first job (after moving in and decorating).
   const preShift = !useFirstShiftDone(citizen);
+  // The tourist goals need their migration (lib/serverReady); until then, the resident goals only.
+  const touristReady = useServerHas("tourist");
 
   useEffect(() => {
     const open = (e: Event) => {
@@ -73,7 +76,7 @@ export function GoalSetup() {
   if (dismissed && !editing) return null;
   if (!editing && !popupTurn) return null;
   const mine = pathOf(status.order);
-  const path: GoalPath = picked ?? mine ?? (citizen.arrivedAs === "tourist" ? "tourist" : "resident");
+  const path: GoalPath = !touristReady && mine !== "tourist" ? "resident" : picked ?? mine ?? (citizen.arrivedAs === "tourist" ? "tourist" : "resident");
   const list = order ?? (mine === path ? status.order : null) ?? orderFor(path);
   const pins = pinnedFor(path);
   const pinned = (id: string) => pins.includes(id);
@@ -155,7 +158,7 @@ export function GoalSetup() {
               </button>
             </div>
             {/* Living here or visiting: the resident goals or the tourist ones. */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1" role="radiogroup" aria-label="Resident or tourist">
+            {touristReady && <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1" role="radiogroup" aria-label="Resident or tourist">
               {([["resident", "🏙️ Resident", "Live and work here"], ["tourist", "🧳 Tourist", "Visit and have fun"]] as const).map(([id, label, sub]) => (
                 <button key={id} role="radio" aria-checked={path === id} onClick={() => choosePath(id)}
                   className={`rounded-xl px-2 py-1.5 text-left transition-colors ${path === id ? "bg-white shadow-sm" : "text-slate-500"}`}>
@@ -163,7 +166,7 @@ export function GoalSetup() {
                   <span className="block text-[10px] font-semibold leading-tight">{sub}</span>
                 </button>
               ))}
-            </div>
+            </div>}
             {mine === "tourist" && path === "resident" && (
               <p className="text-[11px] font-semibold text-slate-600 px-1">Becoming a resident ends your visit: you&apos;ll rent a home and can get a job.</p>
             )}

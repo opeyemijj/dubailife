@@ -9,7 +9,8 @@ import { ArrowLeft, Search } from "lucide-react";
 import { useRequireCitizen } from "@/lib/citizenStore";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { BookSuite } from "@/components/hotel/BookSuite";
-import { hotelsIn, HOTELS, myStay, suiteOf, timeLeft, type Stay } from "@/lib/hotels";
+import { bookableSuites, hotelsIn, myStay, suiteOf, timeLeft, type Stay } from "@/lib/hotels";
+import { useServerHas } from "@/lib/serverReady";
 import { CITIES } from "@/lib/city/cities";
 import { useCurrentCity } from "@/lib/city/presence";
 
@@ -22,7 +23,7 @@ export default function HotelsPage() {
   // The hotels of the city you're in (you book a hotel where it is: public.hotel_stay_in_city).
   const { city } = useCurrentCity();
   const shown = hotelsIn(city).filter((h) => !q.trim() || `${h.name} ${h.blurb}`.toLowerCase().includes(q.trim().toLowerCase()));
-  const from = Math.min(...HOTELS.suites.map((s) => s.perNight));
+  const from = Math.min(...bookableSuites(useServerHas("tourist")).map((s) => s.perNight));
 
   return (
     <main className="relative min-h-[100dvh] bg-slate-950 text-white pb-32">

@@ -12,6 +12,8 @@ import { askForPush, askSocialPush } from "@/lib/push/engage";
 import { markRead } from "@/lib/unread";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { sendPushNotification } from "@/lib/push/client";
+import { serverHas } from "@/lib/serverReady";
 import { supabase } from "@/lib/supabase/client";
 import { refreshCitizen, useCitizen } from "@/lib/citizenStore";
 import type { AvatarLookProps } from "@/components/avatar/roster";
@@ -476,7 +478,21 @@ export async function sendMoney(to: Peer, amount: number, place: string): Promis
 
   if (!error) {
     setTimeout(() => askForPush({ icon: "💸", title: `AED ${amount.toLocaleString()} sent to @${to.username}`, text: "Turn on notifications so you know the moment friends send you money or thank you back." }), 1500);
-    // The other player's push is sent by the database (tg_two_player_push on transfers).
+    // The other player's push: sent by the database (tg_two_player_push on transfers) once that migration has run;
+    // until then, from here as before.
+    void (async () => {
+      try {
+        if (await serverHas("pushes")) return;
+        const { data: { user } } = await supabase().auth.getUser();
+        const { data: prof } = user ? await supabase().from("profiles").select("username").eq("id", user.id).maybeSingle() : { data: null };
+        void sendPushNotification(to.userId, {
+          title: `💸 ${prof?.username ? `@${prof.username}` : "Someone"} sent you AED ${amount.toLocaleString()}`,
+          body: place ? `At ${place}.` : "Tap to see it.",
+          url: "/phone?tab=alerts",
+          tag: `money-${Date.now()}`,
+        });
+      } catch { /* a notification never stops the transfer */ }
+    })();
     return null;
   }
   return /\bblocked\b/.test(error.message) ? BLOCKED_TEXT
