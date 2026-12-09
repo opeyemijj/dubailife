@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-first-shift-explore",
+      "date": "2026-12-09",
+      "title": "🗺️ First shift done? Explore Dubai",
+      "body": "When your first shift ends, head straight out to explore the city: malls, beaches, clubs and real players. Or go home first and make it yours.",
+      "url": "/explore"
+    },
+    {
       "id": "2026-12-09-first-job-choice",
       "date": "2026-12-09",
       "title": "💼 Your first job, your choice",
