@@ -29,20 +29,24 @@ export function WelcomeBack({ citizen }: { citizen: Citizen }) {
   const today = new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Dubai", weekday: "long", day: "numeric", month: "short" });
 
   return (
-    <main className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#eef6ff] text-slate-900 select-none">
-      {/* Your whole home, from above, in the space above the card. */}
-      <div className="absolute inset-x-0 top-[13dvh] bottom-[33dvh] pointer-events-none">
-        <ApartmentRoom housingTier={tier} furniture={withHomeItems(citizen.furniture ?? [], tier)} homeStyle={style} look={citizen.look} upView viewDistance={16} background="transparent" loadingLabel="Opening your home" />
-      </div>
-
-      <header className="relative z-10 pt-[max(2.5rem,calc(env(safe-area-inset-top)+1.5rem))] px-6 text-center">
+    // A column: the name, your home in whatever space is left, then the card. (The room used to sit at fixed
+    // percentages and slid under the logo on shorter phones.)
+    <main className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-[#eef6ff] text-slate-900 select-none flex flex-col">
+      <header className="relative z-10 shrink-0 pt-[max(2rem,calc(env(safe-area-inset-top)+1.25rem))] px-6 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/icon-192.png" alt="" width={64} height={64} className="mx-auto w-16 h-16 rounded-2xl shadow-lg" />
         <h1 className="mt-3 text-5xl sm:text-6xl font-black tracking-tight leading-none">Dubai Life</h1>
         <p className="mt-2 text-lg text-slate-600">Live your Dubai story.</p>
       </header>
 
-      <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      {/* Your whole home, from above, between the name and the card. */}
+      <div className="relative flex-1 min-h-0 pointer-events-none">
+        <div className="absolute inset-0">
+          <ApartmentRoom housingTier={tier} furniture={withHomeItems(citizen.furniture ?? [], tier)} homeStyle={style} look={citizen.look} upView viewDistance={16} background="transparent" loadingLabel="Opening your home" />
+        </div>
+      </div>
+
+      <div className="relative z-10 shrink-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="max-w-md mx-auto bg-white/95 backdrop-blur-xl rounded-[32px] shadow-[0_20px_60px_-15px_rgba(15,23,42,0.35)] p-4 space-y-3">
           <div className="flex items-center gap-3 p-2.5 rounded-[24px] bg-slate-50">
             <span className="w-14 h-14 rounded-full overflow-hidden bg-sky-100 shrink-0">

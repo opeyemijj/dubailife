@@ -68,7 +68,10 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   // Asked, not assumed (the review): post "@you just arrived" on Gram so other players can welcome you.
   const [announce, setAnnounce] = useState(true);
   const userId = session?.userId;
+  // From the end of the walk until the next page is up (claiming a guest shift and loading home take seconds).
+  const [leaving, setLeaving] = useState(false);
   const goIn = async () => {
+    setLeaving(true);
     // Came from an invite: straight back to it, now that they're all set up.
     const pending = pendingInvite();
     if (pending) return router.push(`/i/${pending}`);
@@ -534,11 +537,17 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
           }}
         />
       )}
-      {setup && userId && (
+      {setup && userId && !leaving && (
         <>
           <div className="fixed inset-0 z-[190] bg-stone-200" />
           <AppSetup userId={userId} afterSignup onClose={() => void goIn()} />
         </>
+      )}
+      {leaving && (
+        <div className="fixed inset-0 z-[200] bg-stone-100 flex flex-col items-center justify-center gap-3 text-slate-700" role="status" aria-live="polite">
+          <span className="w-10 h-10 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin" aria-hidden />
+          <span className="font-bold">Opening your home…</span>
+        </div>
       )}
     </div>
   );
