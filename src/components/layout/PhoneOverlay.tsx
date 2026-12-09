@@ -47,6 +47,9 @@ export const openPhone = (app?: Screen) => window.dispatchEvent(new CustomEvent(
 /** Apps that open inside the phone (the rest open their page). */
 type Screen = "home" | "spaces" | "games" | "jobs" | "clinic" | "court" | "food" | "grocery" | "rides" | "hayati" | "cars" | "decor" | "invites" | `store:${string}` | `page:${string}`;
 
+/** The apps a link can open ("?open=<app>"). */
+const LINKABLE: Screen[] = ["hayati", "clinic", "court", "decor", "invites", "jobs", "games", "cars", "spaces"];
+
 interface App { id: string; name: string; icon: string; bg: string; href?: string; screen?: Screen; run?: () => void; badge?: number; isNew?: boolean }
 
 export function PhoneOverlay() {
@@ -68,6 +71,17 @@ export function PhoneOverlay() {
     };
     // The walkthrough puts the phone away when it's done showing it.
     const hide = () => setOpen(null);
+    // A notification's link can open an app on the phone: "/home?open=clinic" (tg_two_player_push). Read once
+    // when the page loads, then taken out of the address.
+    try {
+      const u = new URL(window.location.href);
+      const app = u.searchParams.get("open");
+      if (app && LINKABLE.includes(app as Screen)) {
+        setTimeout(() => setOpen(app as Screen), 0);
+        u.searchParams.delete("open");
+        window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+      }
+    } catch { /* not a URL we can read */ }
     window.addEventListener("dubai:open-phone", show);
     window.addEventListener("dubai:close-phone", hide);
     window.addEventListener("message", out);

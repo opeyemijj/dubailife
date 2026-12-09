@@ -18,7 +18,6 @@ import type { AvatarLookProps } from "@/components/avatar/roster";
 import type { PartyGameSnap } from "@/lib/partyGames";
 import type { BabySpot } from "@/lib/love";
 import type { AvatarAnimation } from "@/components/avatar/CitizenAvatar";
-import { sendPushNotification } from "@/lib/push/client";
 import { AWAY_EVENT, isIdle } from "@/lib/idle";
 
 export interface Peer {
@@ -477,23 +476,7 @@ export async function sendMoney(to: Peer, amount: number, place: string): Promis
 
   if (!error) {
     setTimeout(() => askForPush({ icon: "💸", title: `AED ${amount.toLocaleString()} sent to @${to.username}`, text: "Turn on notifications so you know the moment friends send you money or thank you back." }), 1500);
-    void (async () => {
-      try {
-        const { data: { user } } = await supabase().auth.getUser();
-        const meId = user?.id;
-        const { data: prof } = meId ? await supabase().from("profiles").select("username").eq("id", meId).maybeSingle() : { data: null };
-        const myName = prof?.username ? `@${prof.username}` : "A citizen";
-        void sendPushNotification(
-          to.userId,
-          {
-            title: "Money Received 💸",
-            body: `${myName} sent you AED ${amount.toLocaleString()}${place ? ` at ${place}` : ""}!`,
-            url: "/phone?tab=alerts",
-            tag: `money-${Date.now()}`,
-          },
-        );
-      } catch {}
-    })();
+    // The other player's push is sent by the database (tg_two_player_push on transfers).
     return null;
   }
   return /\bblocked\b/.test(error.message) ? BLOCKED_TEXT

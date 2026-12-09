@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-two-player-push",
+      "date": "2026-12-09",
+      "title": "🔔 Know when someone acts on you",
+      "body": "With notifications on, you now hear about likes, dates and proposals, money sent to you, doctor and decorator bookings, game and trip invites, trades, new crew members and more, even when Dubai Life is closed.",
+      "url": "/phone?tab=alerts"
+    },
+    {
       "id": "2026-12-09-tourist",
       "date": "2026-12-09",
       "title": "🧳 Visiting Dubai? Check into a hotel",
