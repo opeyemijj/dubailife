@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Bell, Eye, ChevronDown, ChevronRight, ChevronUp, Flame, Frown, Gift, Laugh, ListChecks, MapPin, Meh, Plus, Smile, Smartphone, Sun, Moon, Thermometer, User, Users, Volume2, Wallet, X, Sparkles, Lightbulb, MonitorSmartphone } from "lucide-react";
 import { useCitizen } from "@/lib/citizenStore";
 import { presetFor, rosterThumb } from "@/components/avatar/roster";
+import { useOnlineCount, formatOnline } from "@/lib/presence";
 import { LEVELS, levelName } from "@/components/settings/Graphics";
 import { setQualitySetting, useQualitySetting, useTier } from "@/lib/quality";
 import { compact, useSiteStats } from "@/lib/siteStats";
@@ -49,6 +50,7 @@ export function TopBar({ walletBalance: walletOverride, cities = false }: TopBar
   const money = useMoney();
   const [open, setOpen] = useState(false);
   // Shown beside the chevron on wider screens (as on Home); phones keep the bar compact.
+  const onlineCount = useOnlineCount();
   const { visits } = useSiteStats();
   if (useEmbedded()) return null;
   const avatarSrc = rosterThumb(presetFor(citizen?.look ?? { gender: "woman" }));
@@ -107,6 +109,7 @@ export function TopBar({ walletBalance: walletOverride, cities = false }: TopBar
           >
             {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
+          <span className="hidden sm:flex items-center gap-1.5 text-xs font-extrabold text-emerald-600"><span className="w-2 h-2 rounded-full bg-emerald-500" />{formatOnline(onlineCount)} online</span>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
@@ -136,6 +139,7 @@ function StatusPanel({ onClose, mood, balance }: { onClose: () => void; mood: Mo
   const now = useNow();
   const t = now ? dubaiTime(now) : null;
   const life = useLifeLoop();
+  const online = useOnlineCount();
   const goal = lifeOf(citizen).wishes[0];
   const [music, setMusic] = useState(() => !gameAudio.getIsMuted());
   const visa = life && life.visaTier !== "GOLDEN" ? visaInfo(life.visaTier) : null;
@@ -170,7 +174,7 @@ function StatusPanel({ onClose, mood, balance }: { onClose: () => void; mood: Mo
         <Row icon={<MoodFace mood={mood} />} title={mood.label} sub={mood.face === "sick" ? "See a doctor on Dubai Health" : "See what you need"} onClick={act(() => (mood.face === "sick" ? openPhone("clinic") : openLife("needs")))} />
         <Row icon={<Wallet className="w-5 h-5" />} title={`AED ${balance.toLocaleString()}`} sub="Your wallet" href="/wallet" onClick={onClose}
           trailing={<span className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-[inset_0_-3px_0_rgba(0,0,0,0.2)]"><Plus className="w-5 h-5" strokeWidth={3} /></span>} />
-        <Row icon={<Users className="w-5 h-5" />} title="People in Dubai" sub="Real players to meet and chat with" onClick={act(() => openPhone())} />
+        <Row icon={<Users className="w-5 h-5" />} title={<><span className="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1.5 align-middle" />{formatOnline(online)} online now</>} sub="Real people in Dubai" onClick={act(() => openPhone())} />
         <Row icon={<Volume2 className="w-5 h-5" />} title="Music" sub="Map, club and radio music"
           trailing={<Toggle on={music} onChange={(on) => { gameAudio.setMuted(!on); setMusic(on); }} label="Music" />} />
         <GraphicsRow />

@@ -15,6 +15,7 @@ import {
   Check, ShieldCheck, ChevronDown
 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useOnlineCount, formatOnline } from "@/lib/presence";
 import { getCitizenState, isUsernameTaken, logIn, resendConfirmation, signInWithOAuthProvider, type OAuthProvider, signUpWithEmail, type Citizen } from "@/lib/citizenStore";
 import { useSignupDraft, updateSignupDraft, type SignupForm } from "@/lib/signupDraft";
 
@@ -48,6 +49,7 @@ export function LandingOverlay({
     if (ref && /^[a-z0-9_]{3,24}$/.test(ref)) { try { localStorage.setItem("dl_ref", ref); } catch { /* storage blocked */ } }
     if (go && go.startsWith("/") && !go.startsWith("//")) { try { localStorage.setItem("dl_go", go); } catch { /* storage blocked */ } }
   }, [ref, go, invite]);
+  const onlineCount = useOnlineCount();
   const { visits } = useSiteStats();
   const placeCount = PLACES.reduce((n, p) => n + p.venues.filter((v) => !v.comingSoon).length, 0);
   const draft = useSignupDraft();
@@ -181,7 +183,7 @@ export function LandingOverlay({
           
           {/* Main Top Header Pill */}
           <div className="w-full flex items-center justify-between gap-2 pointer-events-auto">
-            {/* Left Brand & Visits Pill */}
+            {/* Left Brand & Online Stats Pill */}
             <div className="flex items-center gap-2.5 sm:gap-3 bg-white/95 hover:bg-white backdrop-blur-xl border border-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] px-3 sm:px-4 py-2 rounded-full transition-all">
               <Link href="/explore" className="flex items-center gap-1.5 font-black text-slate-900 text-xs sm:text-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -189,7 +191,12 @@ export function LandingOverlay({
                 <span>Dubai Life</span>
               </Link>
 
-              <div className="hidden xs:block sm:block w-[1px] h-3.5 bg-slate-200" />
+              <div className="w-[1px] h-3.5 bg-slate-200" />
+
+              <div className="flex items-center gap-1.5 text-xs sm:text-xs font-bold text-emerald-600">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>{formatOnline(onlineCount)} online</span>
+              </div>
 
               <div className="hidden xs:flex sm:flex items-center gap-1 text-xs sm:text-xs font-bold text-slate-500">
                 <Eye className="w-3.5 h-3.5 text-slate-400" />
@@ -237,6 +244,20 @@ export function LandingOverlay({
       <div className="absolute bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] sm:bottom-8 left-0 w-full z-40 pointer-events-none px-4">
         <div className="max-w-md mx-auto bg-white/95 backdrop-blur-2xl border border-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] rounded-3xl p-4 sm:p-5 pointer-events-auto text-center space-y-3.5">
           
+          {/* Players online now */}
+          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+            {/* 4 Overlapping Avatar Circles */}
+            <div className="flex items-center -space-x-2">
+              <div className="w-6 h-6 rounded-full border-2 border-white bg-amber-400 flex items-center justify-center text-xs">🧔🏾</div>
+              <div className="w-6 h-6 rounded-full border-2 border-white bg-pink-400 flex items-center justify-center text-xs">👩🏻</div>
+              <div className="w-6 h-6 rounded-full border-2 border-white bg-blue-400 flex items-center justify-center text-xs">👨🏽</div>
+              <div className="w-6 h-6 rounded-full border-2 border-white bg-emerald-400 flex items-center justify-center text-xs">🧕🏼</div>
+            </div>
+            <span>
+              <strong className="font-black text-slate-900">{formatOnline(onlineCount)} players</strong> online now · free to play
+            </span>
+          </div>
+
           {/* Action Buttons */}
           {isLoggedIn ? (
             <div className="flex flex-row gap-2">
@@ -255,13 +276,13 @@ export function LandingOverlay({
             </div>
           ) : (
             <div className="space-y-2">
-              {/* The way in is a first job (the retention review, 2026-12-08): a shift at the Karak café, KFC or
-                  McDonald's, no account needed; the sign-up comes after it. */}
+              {/* The way in (owner, 2026-12-09): a short sign-up, then moving in, then the first job straight away.
+                  (It was a guest shift first, with the sign-up after it.) */}
               <button
-                onClick={() => router.push("/first-job")}
+                onClick={handleOpenSignUp}
                 className="w-full py-3.5 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-black text-base shadow-lg shadow-emerald-500/25 transition-all"
               >
-                💼 Get your first job · free
+                Get started · free
               </button>
               {/* Already playing: log in, or Google, side by side */}
               <div className="grid grid-cols-2 gap-2">
@@ -328,7 +349,7 @@ export function LandingOverlay({
               ? guestAed > 0
                 ? `You got the job at ${hiredAt}! Your first pay (AED ${guestAed.toLocaleString()}) is waiting: create your free account or log in to collect it.`
                 : `You got the job at ${hiredAt}! Create your free account to move in.`
-              : "Create your free account to explore the city, claim a starter apartment and visit venues."}</span>
+              : "Create your free account: move into your first home and start your first job in Dubai."}</span>
           </div>
           
           {/* Segmented Tab Pill: Create account | Log in */}

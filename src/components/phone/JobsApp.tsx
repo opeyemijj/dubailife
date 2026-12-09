@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { aed as aedEco, applyJob, companyIcon, daysUntil, endJob, jobBoard, myEconomy, VENTURES, ventureType, workShift, type BoardJob, type Economy } from "@/lib/economy";
 import { gameAudio } from "@/utils/gameAudio";
+import { noteShiftDone } from "@/lib/firstDay";
 import { InterviewScene } from "@/components/jobs/InterviewScene";
 import { ShiftScene } from "@/components/jobs/ShiftScene";
 import { useRouter } from "next/navigation";
@@ -92,6 +93,8 @@ export function JobsApp({ onBack, onClose }: { onBack: () => void; onClose?: () 
       {interview && (
         <InterviewScene job={interview} look={citizen?.look} onDone={(hired) => {
           setInterview(null);
+          // Getting a job counts as starting work on Day 1, like a first shift (lib/popups waits for it).
+          if (hired) noteShiftDone();
           if (hired) setNote({ ok: true, text: `🎉 You're hired as ${interview.title} at ${interview.venture}. Work your first shift above.` });
           void load();
         }} />

@@ -11,9 +11,12 @@ import { KitchenRush } from "@/components/counter/KitchenRush";
 import { gameAudio } from "@/utils/gameAudio";
 import { ModalPortal } from "@/components/ui/modal-portal";
 import { FirstJobTrip, firstJobSpot } from "./FirstJobTrip";
+import { openPhone } from "@/components/layout/PhoneOverlay";
 
-/** Pick a first job, travel there (taxi or metro, FirstJobTrip) and walk in; signed in, it opens the real shift; not
- *  signed in, the shift is played here, then sign-up. */
+/** "Work your first job now" (owner, 2026-12-09): after moving in, a new player picks the Karak café, KFC or
+ *  McDonald's and goes straight into the shift (or takes a taxi or the metro there first, FirstJobTrip, if they
+ *  like), or looks at every other job on the phone (decorator, promoter, doctor, lawyer, police, players' businesses).
+ *  Logged out, it's sign-up first now; a guest shift saved on this device from before still shows its card. */
 export function FirstJob() {
   const router = useRouter();
   const { citizen, hydrated } = useCitizen();
@@ -21,17 +24,27 @@ export function FirstJob() {
   const [trip, setTrip] = useState<JobId | null>(null);
   const [hired, setHired] = useState<{ stars: number; aed: number } | null>(null);
   const signedIn = hydrated && !!citizen?.id;
-  // A guest who has already worked their shift goes straight to its card (one free shift, then the account).
+  // Logged out: a guest shift from before shows its card; otherwise it's the sign-up first.
   useEffect(() => {
     if (!hydrated || citizen?.id) return;
     const s = guestShift();
-    if (!s) return;
+    if (!s) { router.replace("/?signup=true"); return; }
     const t = setTimeout(() => setHired({ stars: s.stars, aed: s.aed }), 0);
     return () => clearTimeout(t);
-  }, [hydrated, citizen?.id]);
+  }, [hydrated, citizen?.id, router]);
+  // The ride there is optional: straight into the shift unless they'd like the taxi or metro first.
+  const [ride, setRide] = useState(false);
 
   const pick = (id: JobId) => {
     gameAudio.playClickSound();
+    if (signedIn && !ride) {
+      const j = FIRST_JOBS.find((x) => x.id === id);
+      if (!j) return;
+      const at = firstJobSpot(j);
+      updateCitizen((c) => ({ ...c, location: { ...at, placeId: j.place } }));
+      router.push(j.href);
+      return;
+    }
     setTrip(id);
   };
   // In the shop: a player is now there on the map too, then the real shift; a guest plays it here.
@@ -64,10 +77,10 @@ export function FirstJob() {
           <Link href={signedIn ? "/home" : "/"} className="w-10 h-10 rounded-full bg-white shadow flex items-center justify-center" aria-label="Back"><ArrowLeft className="w-4 h-4" /></Link>
           <div>
             <p className="text-xs font-black uppercase tracking-widest text-amber-700">Welcome to Dubai</p>
-            <h1 className="text-2xl font-black leading-tight">Get your first job</h1>
+            <h1 className="text-2xl font-black leading-tight">Work your first job now</h1>
           </div>
         </header>
-        <p className="text-sm text-slate-600">Pick where you&apos;ll work, then get there by taxi or metro. A shift takes about 2 minutes and you&apos;re paid by how well you serve.{signedIn ? "" : " Free, and no sign-up to start."}</p>
+        <p className="text-sm text-slate-600">Earn your first money in Dubai. Pick a place: a shift takes about 2 minutes and you&apos;re paid by how well you serve.</p>
         <div className="space-y-3">
           {FIRST_JOBS.map((j) => (
             <button key={j.id} onClick={() => pick(j.id)} className="w-full flex items-center gap-4 rounded-3xl bg-white p-4 text-left shadow-md active:scale-[0.99] transition-transform">
@@ -80,7 +93,21 @@ export function FirstJob() {
             </button>
           ))}
         </div>
-        {!signedIn && <p className="text-center text-xs text-slate-500">Already playing? <Link href="/?login=true" className="font-black text-emerald-700 underline">Log in</Link></p>}
+        {/* Not into food? Every other job is on the phone's Jobs app. */}
+        <button onClick={() => { gameAudio.playClickSound(); openPhone("jobs"); }} className="w-full flex items-center gap-4 rounded-3xl bg-white/70 border-2 border-dashed border-amber-300 p-4 text-left active:scale-[0.99] transition-transform">
+          <span className="w-14 h-14 rounded-2xl bg-sky-100 flex items-center justify-center text-3xl shrink-0">🔎</span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-black text-lg leading-tight">Look for other jobs</span>
+            <span className="block text-xs text-slate-500">Interior decorator, club promoter, metro, retail, police, doctor, lawyer and players&apos; businesses</span>
+          </span>
+          <span className="shrink-0 text-slate-400 font-black">›</span>
+        </button>
+        {signedIn && (
+          <label className="flex items-center justify-center gap-2 text-xs font-bold text-slate-500">
+            <input type="checkbox" checked={ride} onChange={(e) => setRide(e.target.checked)} className="w-4 h-4 accent-emerald-600" />
+            🚕 Take a taxi or the metro there first
+          </label>
+        )}
       </div>
 
       {tripJob && <FirstJobTrip job={tripJob} look={citizen?.look} onArrived={arrived} onCancel={() => setTrip(null)} />}
