@@ -104,7 +104,7 @@ export function TaxiJourney({ metres, destination, look, onPay, onArrive, onCanc
       }
     }, 250);
     return () => clearTimeout(t);
-  }, []);
+  }, [waitForWave]);
 
   const hail = () => {
     startedRef.current = true;

@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-first-job-trip",
+      "date": "2026-12-09",
+      "title": "🚕 Your first day: get to work by taxi or metro",
+      "body": "Your first job now starts on the side of the road: wave down a taxi or take the metro, step out at the shop, meet your manager and walk in. Your employer pays the ride.",
+      "url": "/first-job"
+    },
+    {
       "id": "2026-12-09-race-a-rental",
       "date": "2026-12-09",
       "title": "🏁 Race your rental at the Autodrome",
