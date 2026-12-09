@@ -178,9 +178,9 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** The player count shown at the top: starts from 1231, plus signed-in players active in the last 2 minutes
+/** The player count shown at the top: starts from 1011, plus signed-in players active in the last 2 minutes
     (the owner's choice). */
-export const BASE_ONLINE_PLAYERS = 1231;
+export const BASE_ONLINE_PLAYERS = 1011;
 export function useOnlineCount(): number {
   return useSyncExternalStore(subscribe, () => BASE_ONLINE_PLAYERS + (count ?? 1), () => BASE_ONLINE_PLAYERS + 1);
 }
