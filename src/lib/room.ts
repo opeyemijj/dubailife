@@ -507,39 +507,17 @@ export async function sendMoney(to: Peer, amount: number, place: string): Promis
 /** Sends (or accepts) a friend request. */
 export async function befriend(myId: string, other: Peer): Promise<"sent" | "friends" | "blocked" | "error"> {
   const db = supabase();
-  // Get sender profile for push notifications
-  const { data: myProf } = await db.from("profiles").select("username").eq("id", myId).maybeSingle();
-  const myUsername = myProf?.username ? `@${myProf.username}` : "A citizen";
 
   // If they already asked me, accept theirs.
   const { data: theirs } = await db.from("friendships").select("status").eq("user_id", other.userId).eq("friend_id", myId).maybeSingle();
   if (theirs) {
+    // The push to them comes from the database (*_social_push.sql), as for every friend request.
     const { error } = await db.from("friendships").update({ status: "accepted" }).eq("user_id", other.userId).eq("friend_id", myId);
-    if (!error) {
-      void sendPushNotification(
-        other.userId,
-        {
-          title: "Friend Request Accepted 🤝",
-          body: `${myUsername} accepted your friend request!`,
-          url: "/phone?tab=contacts",
-          tag: `friend-acc-${myId}`,
-        },
-      );
-    }
     return error ? "error" : "friends";
   }
   const { error } = await db.from("friendships").insert({ user_id: myId, friend_id: other.userId });
   if (!error) {
     setTimeout(() => askSocialPush({ icon: "🤝", title: "Friend request sent", text: `Turn on notifications to know the moment @${other.username} accepts your request.` }), 1500);
-    void sendPushNotification(
-      other.userId,
-      {
-        title: "New Friend Request 🤝",
-        body: `${myUsername} wants to be friends with you!`,
-        url: "/gram?inbox=requests",
-        tag: `friend-req-${myId}`,
-      },
-    );
   }
   if (isBlockedError(error)) return "blocked";
   return error && !/duplicate/.test(error.message) ? "error" : "sent";

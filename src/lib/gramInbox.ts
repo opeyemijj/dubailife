@@ -8,7 +8,6 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { onUserEvent } from "@/lib/userChannel";
 import { socialUnread } from "@/lib/social";
-import { sendPushNotification } from "@/lib/push/client";
 
 /** Tell every badge to count again (after accepting, rejecting or reading). */
 export const INBOX_CHANGED = "dubai:gram-inbox";
@@ -30,12 +29,7 @@ export async function pendingRequests(me: string): Promise<FriendRequest[]> {
 export async function acceptRequest(me: string, myUsername: string | undefined, from: string): Promise<boolean> {
   const { error } = await supabase().from("friendships").update({ status: "accepted" }).eq("user_id", from).eq("friend_id", me);
   if (error) return false;
-  void sendPushNotification(from, {
-    title: "Friend Request Accepted 🤝",
-    body: `@${myUsername || "Your friend"} accepted your friend request!`,
-    url: "/phone?tab=contacts",
-    tag: `friend-acc-${me}`,
-  });
+  // They hear about it from the database (*_social_push.sql).
   inboxChanged();
   return true;
 }

@@ -31,7 +31,6 @@ import {
 import {
   getNotificationPermission,
   isPushSupported,
-  sendPushNotification,
   subscribeToPush,
   testPushNotification,
   unsubscribeFromPush,
@@ -637,38 +636,20 @@ function People({ me, online, open }: { me: string; online: ReadonlySet<string>;
   const outgoing = (rows ?? []).filter((f) => f.status === "pending" && f.user_id === me);
   const known = new Set((rows ?? []).map((f) => (f.user_id === me ? f.friend_id : f.user_id)));
 
-  const { citizen } = useRequireCitizen();
+  useRequireCitizen();
   const add = async (c: Contact) => {
     const { error } = await supabase().from("friendships").insert({ user_id: me, friend_id: c.id });
     if (!error) {
+      // They're notified by the database (*_social_push.sql).
       setTimeout(() => askForPush({ icon: "🤝", title: "Friend request sent", text: `Turn on notifications to know the moment @${c.username} accepts.` }), 1500);
-      void sendPushNotification(
-        c.id,
-        {
-          title: "New Friend Request 🤝",
-          body: `@${citizen?.username || "A citizen"} wants to be friends with you!`,
-          url: "/gram?inbox=requests",
-          tag: `friend-req-${me}`,
-        },
-      );
     } else if (/\bblocked\b/.test(error.message)) {
       window.dispatchEvent(new CustomEvent("dubai:toast", { detail: "You can't add them." }));
     }
     void refresh();
   };
   const accept = async (f: Friendship) => {
-    const { error } = await supabase().from("friendships").update({ status: "accepted" }).eq("user_id", f.user_id).eq("friend_id", me);
-    if (!error) {
-      void sendPushNotification(
-        f.user_id,
-        {
-          title: "Friend Request Accepted 🤝",
-          body: `@${citizen?.username || "Your friend"} accepted your friend request!`,
-          url: "/phone?tab=contacts",
-          tag: `friend-acc-${me}`,
-        },
-      );
-    }
+    // They hear about it from the database (*_social_push.sql).
+    await supabase().from("friendships").update({ status: "accepted" }).eq("user_id", f.user_id).eq("friend_id", me);
     void refresh();
   };
 
