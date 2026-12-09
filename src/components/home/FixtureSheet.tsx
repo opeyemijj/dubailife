@@ -55,6 +55,9 @@ export function FixtureSheet({
     if (act.statBoost) {
       gainSkill(act.statBoost.name as SkillId, act.statBoost.amount);
     }
+    // Straight away, what it did (the review: "Cook Indomie" gave no feedback).
+    gameAudio.playCoinSound();
+    window.dispatchEvent(new CustomEvent("dubai:toast", { detail: `${act.icon} ${act.label} · +${act.need.amount} ${NEED_LABEL[act.need.kind] ?? act.need.kind}` }));
     onClose();
   };
 

@@ -30,9 +30,13 @@ import { clearPendingVenue } from "@/components/city/VenueDressCodeModal";
 
 
 const DEFAULT_LOOK: AvatarLookProps = { gender: "woman", preset: defaultPreset("woman"), bodyType: "Hourglass" };
-const DEFAULT_TRAITS = ["Hustler"];
+// Two traits picked for you, so Personality is optional: change them or just continue (the review: make it optional).
+const DEFAULT_TRAITS = ["Hustler", "Smooth Talker"];
 const DEFAULT_DREAM = "Corporate Titan";
 const DEFAULT_HOME = "studio";
+const SHOW_SELFIE_SOON = false;
+/** The homes shown first; the rest are one tap away ("Show all homes"). */
+const FIRST_HOMES = ["bed_space", "studio", "one_bedroom"];
 /** A metro card and a basic phone plan, added to rent for the runway shown on each home. */
 // Metro card and prepaid phone at today's prices (lib/prices).
 const BASE_MONTHLY = cost(350 + 75);
@@ -60,6 +64,9 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   const [movedInto, setMovedInto] = useState<{ id: string; label: string } | null>(null);
   // After moving in: the "Get the app" step (install and notifications), then into the game.
   const [setup, setSetup] = useState(false);
+  const [allHomes, setAllHomes] = useState(false);
+  // Asked, not assumed (the review): post "@you just arrived" on Gram so other players can welcome you.
+  const [announce, setAnnounce] = useState(true);
   const userId = session?.userId;
   const goIn = async () => {
     // Came from an invite: straight back to it, now that they're all set up.
@@ -137,7 +144,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
       username: account.username,
       name: account.name,
       balance: 50000,
-      game: { look, traits: selectedTraits, dream: selectedDream, home: `${home.label}, ${home.area.split(" · ")[0]}`, decorFirst: true },
+      game: { look, traits: selectedTraits, dream: selectedDream, home: `${home.label}, ${home.area.split(" · ")[0]}`, decorFirst: true, arrivalPost: announce },
     });
     if (!result.ok) {
       setFinishing(false);
@@ -256,15 +263,15 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                   </div>
                 </div>
 
-                {/* Selfie avatars are coming soon: ready-made citizens only for now */}
-                <div className="flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 opacity-70" aria-disabled="true">
+                {/* Selfie avatars are coming soon: hidden until they work (the review: no "coming soon" in the first minute). */}
+                {SHOW_SELFIE_SOON && <div className="flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 opacity-70" aria-disabled="true">
                   <span className="w-10 h-10 rounded-full bg-slate-300 text-white flex items-center justify-center shrink-0"><Camera className="w-4 h-4" /></span>
                   <div className="flex-1 min-w-0">
                     <div className="font-black text-sm text-slate-600">Avatar from a selfie</div>
                     <div className="text-[11px] text-slate-500">Choose a ready-made citizen below for now.</div>
                   </div>
                   <span className="shrink-0 text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-1 rounded-full">Coming soon</span>
-                </div>
+                </div>}
 
                 {/* Ready-made citizens: a face, and any outfit */}
                 <div>
@@ -314,7 +321,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                     Choose 2 traits for @{username}.
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Selected: {selectedTraits.length} / 2
+                    {draft?.traits ? `Selected: ${selectedTraits.length} / 2` : "We picked 2 for you. Change them if you like, or just continue: you can change them later."}
                   </p>
                 </div>
 
@@ -431,7 +438,10 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                     You land with AED 50,000 and a <b>30-day visit visa</b>. Study, work and build your way up to a 10-year Golden Visa.
                   </p>
                 </div>
-                <GuideOverview />
+                <details className="rounded-2xl bg-slate-50 border border-slate-200 p-3 [&_summary::-webkit-details-marker]:hidden">
+                  <summary className="cursor-pointer text-sm font-black text-slate-700 flex items-center justify-between">What can I do in Dubai? <span className="text-slate-400">▾</span></summary>
+                  <div className="mt-3"><GuideOverview /></div>
+                </details>
                 <InvitedBy />
                 <button
                   onClick={() => setCurrentStep(5)}
@@ -455,7 +465,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                 </div>
 
                 <div className="space-y-2.5">
-                  {BLUEPRINT.housing.map((h) => {
+                  {BLUEPRINT.housing.filter((h) => allHomes || FIRST_HOMES.includes(h.id) || h.id === selectedHome).map((h) => {
                     const tag = HOME_TAGS[h.id] ?? { label: "Your choice", cls: "bg-slate-100 text-slate-700" };
                     const monthly = h.monthly + BASE_MONTHLY;
                     // A day's cost as the wallet shows it: the Blueprint plus the household bill (lib/lifeLoop runwayDays).
@@ -487,9 +497,14 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                       </button>
                     );
                   })}
+                  {!allHomes && <button onClick={() => setAllHomes(true)} className="w-full py-2.5 rounded-2xl text-sm font-bold text-emerald-700 bg-emerald-50">Show all {BLUEPRINT.housing.length} homes</button>}
                 </div>
-                <p className="text-[11px] text-slate-500 text-center">&ldquo;Lasts&rdquo; = how long AED 50,000 covers rent, a metro card and a basic phone plan with no income. Sustainability before luxury.</p>
+                <p className="text-[11px] text-slate-500 text-center">&ldquo;Lasts&rdquo; = how long AED {DEFAULT_BALANCE.toLocaleString("en-US")} covers rent, a metro card, a basic phone plan and household bills with no income. Sustainability before luxury.</p>
 
+                <label className="flex items-start gap-3 rounded-2xl bg-slate-50 border border-slate-200 p-3 cursor-pointer">
+                  <input type="checkbox" checked={announce} onChange={(e) => setAnnounce(e.target.checked)} className="mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
+                  <span className="text-xs text-slate-600"><b className="text-slate-900">Tell Dubai you&apos;ve arrived.</b> Posts &ldquo;@{username} just arrived in Dubai&rdquo; on Gram, so other players can welcome you and follow you.</span>
+                </label>
                 {finishError && <p role="alert" className="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">{finishError}</p>}
                 <button
                   onClick={handleFinishOnboarding}

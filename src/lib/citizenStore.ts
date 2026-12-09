@@ -66,6 +66,8 @@ export interface Citizen {
   traits?: string[];
   dream?: string;
   home?: string;
+  /** Chosen when moving in: post "just arrived" on Gram so players can welcome you (the database's feed_on_arrival). */
+  arrivalPost?: boolean;
   /** Currently selected flat ID from `flats` (owned or rented) when at /home. */
   activeFlatId?: string;
   balance: number;

@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-quicker-start",
+      "date": "2026-12-09",
+      "title": "✈️ A quicker start in Dubai",
+      "body": "New here? Your 2 traits are picked for you (change them any time), the first homes shown are the 3 that suit a new arrival, and you choose whether Gram tells everyone you've arrived.",
+      "url": "/home"
+    },
+    {
       "id": "2026-12-09-city-night-events",
       "date": "2026-12-09",
       "title": "🌃 City Night in Events, and your streak counts today",

@@ -54,7 +54,8 @@ export function AgeGate() {
   }, []);
 
   // One popup at a time, in order (lib/popups): it shows when it's its turn.
-  const show = state === "underage" || (state === "ask" && hasJob);
+  // Never over onboarding (the review: it covered the avatar screen); an under-21 date still closes the door anywhere.
+  const show = state === "underage" || (state === "ask" && hasJob && !path?.startsWith("/onboarding"));
   const popupTurn = usePopupTurn("age-gate", show && !path?.startsWith("/admin"), POPUP.system);
   if (!show || path?.startsWith("/admin")) return null;
   if (!popupTurn) return null;
