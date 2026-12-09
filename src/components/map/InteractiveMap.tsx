@@ -1036,12 +1036,15 @@ export function InteractiveMap({
       x: -(mapConfig?.startX ?? -120) / DEFAULT_SCALE, y: -(mapConfig?.startY ?? -140) / DEFAULT_SCALE,
       w: window.innerWidth / DEFAULT_SCALE, h: window.innerHeight / DEFAULT_SCALE,
     };
+    // Phones and Low graphics keep a quarter of a screen around the view, not half: fewer buildings in memory at once
+    // (the retention review), and the deferred drawing below keeps panning smooth.
+    const m = lite ? 0.25 : 0.5;
     return allRenderedEntities.filter((loc) => {
       const r = Math.max(Number(loc.width) || 400, Number(loc.height) || 400);
-      return loc.renderedX > v.x - v.w * 0.5 - r && loc.renderedX < v.x + v.w * 1.5 + r
-        && loc.renderedY > v.y - v.h * 0.5 - r && loc.renderedY < v.y + v.h * 1.5 + r * 1.5;
+      return loc.renderedX > v.x - v.w * m - r && loc.renderedX < v.x + v.w * (1 + m) + r
+        && loc.renderedY > v.y - v.h * m - r && loc.renderedY < v.y + v.h * (1 + m) + r * 1.5;
     });
-  }, [allRenderedEntities, view, isEditMode, hydrated]);
+  }, [allRenderedEntities, view, isEditMode, hydrated, lite]);
   // Buildings coming into view are drawn in the background, so panning never waits for them.
   const shownEntities = useDeferredValue(visibleEntities);
   const mapRootRef = useRef<HTMLDivElement>(null);
