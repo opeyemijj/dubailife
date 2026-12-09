@@ -76,10 +76,9 @@ function pump() {
 
 // A new player's first two days (the retention review, 2026-12-08, and the owner, 2026-12-09: "spread the popups over
 // the first 2 days"). Day 1: until they've worked a shift, everything that isn't urgent waits in line; after it, only
-// what Day 1 is about (their home: the daily reward, the home tour, decorating; and real people: a knock, a message, a
-// friend request). Day 2 brings the rest, in order, as before: nothing is dropped, it waits its turn a day.
+// what Day 1 is about (their home: the daily reward, the home tour, decorating, and the top players to follow (owner, 2026-12-09); and real people: a knock, a
+// message, a friend request). Day 2 brings the rest, in order, as before: nothing is dropped, it waits its turn a day.
 const DAY_TWO = new Set([
-  "top-users",      // players to follow
   "goal-setup",     // the goals list
   "tour:dubai",     // the map tour
   "first-tour",     // the map's slides (jobs and things to do)
