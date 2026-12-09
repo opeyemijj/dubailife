@@ -91,7 +91,7 @@ const DAY_TWO = new Set([
 /** Before the first shift, only the house (owner, 2026-12-09: "everything pertaining to his house he has to finish,
  *  then set the goal, then the first shift"): the home tour runs, then the move-in guide (app/home, not a popup),
  *  then the goals (opened by the guide), then /first-job. Everything else waits for the shift. */
-const PRE_SHIFT = new Set(["tour:home"]);
+const PRE_SHIFT = new Set(["tour:home", "graphics-choice"]);
 /** Asked for by the player (a tour replayed from Help): shown straight away, whatever the day. */
 const asked = new Set<string>();
 export function askedFor(id: string) { asked.add(id); schedule(); }

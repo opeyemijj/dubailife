@@ -28,6 +28,7 @@ export const openGoalSetup = (path?: GoalPath | unknown) =>
   window.dispatchEvent(new CustomEvent("dubai:goal-setup", { detail: path === "tourist" || path === "resident" ? path : undefined }));
 /** The homes a tourist can choose from when they become a resident (as at signup). */
 const FIRST_HOMES = ["bed_space", "studio", "one_bedroom"];
+let exploreAsked = false;
 
 // Not over signup, the landing page or the account screens.
 const QUIET = /^\/($|onboarding|auth|reset-password|verify-email|s\/|admin)/;
@@ -64,6 +65,15 @@ export function GoalSetup() {
   }, []);
 
   const firstTime = !!status && !status.order;
+  // Owner, 2026-12-10: a new player's first visit to the map, once the house is done, sets their goals in Dubai
+  // (straight away: the Day-1 popup hold would keep the usual turn back until after the shift); the plan then leads
+  // to the first shift. Once per visit, so "Set later" sticks.
+  const houseDone = !(citizen?.decorFirst && isNewCitizen(citizen));
+  useEffect(() => {
+    if (exploreAsked || !citizen?.id || !firstTime || !preShift || !houseDone || !route.startsWith("/explore")) return;
+    exploreAsked = true;
+    openGoalSetup();
+  }, [citizen?.id, firstTime, preShift, houseDone, route]);
   // Shown by itself the first time (it waits its turn, lib/popups); opened by the player to edit, straight away
   // (and nothing else opens over it meanwhile).
   const autoShow = !editing && !dismissed && firstTime && !!citizen?.id && !QUIET.test(route)

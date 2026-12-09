@@ -27,6 +27,9 @@ import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboardingSteps";
 import { clearPendingVenue } from "@/components/city/VenueDressCodeModal";
 import { bookHotel, checkIn, HOTELS, hotelsIn } from "@/lib/hotels";
 import { useServerHas } from "@/lib/serverReady";
+import { Options as GraphicsOptions } from "@/components/settings/Graphics";
+import { setQualitySetting, useQualitySetting, type QualitySetting, type Tier } from "@/lib/quality";
+import { recommendedTier } from "@/lib/device";
 
 
 const DEFAULT_LOOK: AvatarLookProps = { gender: "woman", preset: defaultPreset("woman"), bodyType: "Hourglass" };
@@ -71,6 +74,12 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   const [announce, setAnnounce] = useState(true);
   // From the end of the walk until the next page is up (claiming a guest shift and loading home take seconds).
   const [leaving, setLeaving] = useState(false);
+  // Graphics for this phone (owner, 2026-12-10: "before we even load the 3D, select the level of quality they want
+  // for their battery"): asked when they tap Move in / Check in, before the home or room loads.
+  const [graphicsStep, setGraphicsStep] = useState(false);
+  const [graphicsDone, setGraphicsDone] = useState(false);
+  const quality = useQualitySetting();
+  const [recTier, setRecTier] = useState<Tier | null>(null);
   const [leaveLabel, setLeaveLabel] = useState("Opening your home…");
   const goIn = async () => {
     setLeaving(true);
@@ -183,7 +192,18 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   };
 
   const handleFinishOnboarding = async () => {
+    if (!graphicsDone) { setRecTier(recommendedTier()); setGraphicsStep(true); return; }
     if (atHotel) return handleCheckIntoHotel();
+    return finishResident();
+  };
+  /** Picked (or Auto): on to the home, or the room, with that level. */
+  const graphicsChosen = (q: QualitySetting) => {
+    setQualitySetting(q);
+    setGraphicsStep(false);
+    setGraphicsDone(true);
+    setTimeout(() => void (atHotel ? handleCheckIntoHotel() : finishResident()), 0);
+  };
+  const finishResident = async () => {
     if (!account) return;
     setFinishing(true);
     setFinishError(null);
@@ -634,6 +654,19 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
           </div>
         </div>
       </div>
+      {graphicsStep && (
+        <div className="fixed inset-0 z-[210] bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Choose your graphics">
+          <div className="w-full sm:max-w-md rounded-[2rem] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3 max-h-[92dvh] overflow-y-auto">
+            <div className="text-center">
+              <p className="text-4xl">📱</p>
+              <h2 className="text-xl font-black text-slate-900">How should Dubai look on your phone?</h2>
+              <p className="text-sm text-slate-500">Your {atHotel ? "room" : "home"} and the city are in 3D. Pick what suits your phone and battery: High looks sharpest, Low saves the most battery. Change it any time in Settings.</p>
+            </div>
+            <GraphicsOptions value={quality} recommended={recTier} onPick={graphicsChosen} />
+            <button onClick={() => graphicsChosen("auto")} className="w-full text-xs font-bold text-slate-400">Let the game decide (Auto)</button>
+          </div>
+        </div>
+      )}
       {/* Gone once it's over (leaving): its white fade used to stay over the "Opening your home" screen. */}
       {movedInto && !leaving && (
         <MoveInWalk

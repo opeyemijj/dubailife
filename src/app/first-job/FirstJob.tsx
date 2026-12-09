@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { updateCitizen, useCitizen } from "@/lib/citizenStore";
-import { FIRST_JOBS, guestPay, guestShift, saveGuestShift, trackGuestStep, type FirstJob as JobId } from "@/lib/firstDay";
+import { AppSetup, needsAppSetup } from "@/components/pwa/AppSetup";
+import { FIRST_JOBS, noteShiftDone, guestPay, guestShift, saveGuestShift, trackGuestStep, type FirstJob as JobId } from "@/lib/firstDay";
 import dynamic from "next/dynamic";
 import { gameAudio } from "@/utils/gameAudio";
 import { ModalPortal } from "@/components/ui/modal-portal";
@@ -51,6 +52,14 @@ export function FirstJob() {
     try { if (localStorage.getItem("dubai_goals_configured")) return; } catch { /* storage blocked */ }
     openGoalSetup();
   }, [signedIn, goals]);
+  // "Not now" (owner, 2026-12-10): the first day opens up as after a shift, then the app and notifications, then the map.
+  const [appSetup, setAppSetup] = useState(false);
+  const notNow = () => {
+    gameAudio.playClickSound();
+    noteShiftDone();
+    if (needsAppSetup()) setAppSetup(true);
+    else router.push("/explore");
+  };
   // The ride there is optional: straight into the shift unless they'd like the taxi or metro first.
   const [ride, setRide] = useState(false);
 
@@ -122,6 +131,9 @@ export function FirstJob() {
           <span className="shrink-0 text-slate-400 font-black">›</span>
         </button>
         {signedIn && (
+          <button onClick={notNow} className="w-full h-11 rounded-2xl text-sm font-bold text-slate-500 hover:bg-white/60">Not now · explore Dubai first</button>
+        )}
+        {signedIn && (
           <label className="flex items-center justify-center gap-2 text-xs font-bold text-slate-500">
             <input type="checkbox" checked={ride} onChange={(e) => setRide(e.target.checked)} className="w-4 h-4 accent-emerald-600" />
             🚕 Take a taxi or the metro there first
@@ -129,6 +141,7 @@ export function FirstJob() {
         )}
       </div>
 
+      {appSetup && citizen?.id && <AppSetup userId={citizen.id} afterSignup onClose={() => { setAppSetup(false); router.push("/explore"); }} />}
       {tripJob && <FirstJobTrip job={tripJob} look={citizen?.look} onArrived={arrived} onCancel={() => setTrip(null)} />}
       {job === "karak" && <KarakRush demo={{ day: 1 }} onResult={done} onClose={close} />}
       {(job === "kfc" || job === "mcd") && <KitchenRush kitchen={job} demo={{ level: 1 }} onResult={done} onClose={close} />}

@@ -20,7 +20,7 @@ export const LEVELS: Array<{ id: Tier; name: string; icon: string; about: string
 ];
 export const levelName = (t: Tier) => LEVELS.find((l) => l.id === t)?.name ?? t;
 
-function Options({ value, recommended, onPick, auto }: { value: QualitySetting; recommended: Tier | null; onPick: (s: QualitySetting) => void; auto?: Tier }) {
+export function Options({ value, recommended, onPick, auto }: { value: QualitySetting; recommended: Tier | null; onPick: (s: QualitySetting) => void; auto?: Tier }) {
   return (
     <div className="space-y-2">
       {auto && (
@@ -54,7 +54,8 @@ export function GraphicsChoice() {
   const [ask, setAsk] = useState(false);
   const [rec, setRec] = useState<Tier | null>(null);
   useEffect(() => {
-    if (!who || path?.startsWith("/admin")) return;
+    // Onboarding asks it as a step of its own (OnboardingFlow), before the 3D home loads.
+    if (!who || path?.startsWith("/admin") || path?.startsWith("/onboarding")) return;
     const t = setTimeout(() => { if (!hasChosenQuality()) { setRec(recommendedTier()); setAsk(true); } }, 1500);
     return () => clearTimeout(t);
   }, [who, path]);

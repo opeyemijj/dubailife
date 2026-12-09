@@ -20,6 +20,7 @@ import { extendVisit, FINE_PER_DAY, useVisit, VISIT } from "@/lib/visit";
 import { goFeature } from "@/lib/featureGo";
 import { gameAudio } from "@/utils/gameAudio";
 import { useServerHas } from "@/lib/serverReady";
+import { ExploreAppSetup } from "@/components/pwa/AppSetup";
 
 /** The big three (the owner's words), each opening the next thing to do for its goal. */
 const BIG = [
@@ -216,6 +217,8 @@ export default function LetsGoPage() {
         </section>
       </div>
       <BottomNav />
+      {/* A tourist's trip is planned: the app and notifications next (as a resident gets after the first shift). */}
+      {tourist && <ExploreAppSetup />}
     </main>
   );
 }

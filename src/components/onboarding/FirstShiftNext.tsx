@@ -1,15 +1,22 @@
 "use client";
 
 // After a new player's first shift (from /first-job, ?first=1): the call to go and explore Dubai (owner,
-// 2026-12-09), with home (decorating, the home tour, the daily reward) as the other way.
+// 2026-12-09), with home (decorating, the home tour, the daily reward) as the other way. The app and notifications
+// come first, straight after the shift (owner, 2026-12-10).
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useCitizen } from "@/lib/citizenStore";
+import { AppSetup, needsAppSetup } from "@/components/pwa/AppSetup";
 import { ModalPortal } from "@/components/ui/modal-portal";
 import { gameAudio } from "@/utils/gameAudio";
 
 export function FirstShiftNext() {
   const router = useRouter();
   const go = (to: string) => { gameAudio.playConfirmSound(); router.push(to); };
+  const { citizen } = useCitizen();
+  const [app, setApp] = useState(() => typeof window !== "undefined" && needsAppSetup());
+  if (app && citizen?.id) return <AppSetup userId={citizen.id} afterSignup onClose={() => setApp(false)} />;
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-[400] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Your first shift is done">
