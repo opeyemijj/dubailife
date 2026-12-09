@@ -22,7 +22,7 @@ import { gameAudio } from "@/utils/gameAudio";
 import { GramInbox, type InboxTab } from "@/components/social/GramInbox";
 import { useGramInbox } from "@/lib/gramInbox";
 import {
-  FEED_CATEGORIES, ago, describePost, follow, likePost, loadFeed, loadLiveParties, myFeedHidden, setFeedHidden,
+  FEED_CATEGORIES, ago, describePost, follow, likePost, loadFeed, loadLiveParties, myFeedHidden, setFeedHidden, showPost,
   type FeedPost, type FeedScope, type LiveParty,
 } from "@/lib/cityFeed";
 
@@ -188,7 +188,7 @@ function City() {
           </div>
         ) : (
           <ul className="space-y-2.5">
-            {posts.map((p) => {
+            {posts.filter(showPost).map((p) => {
               if (p.kind === "post") return (
                 <li key={p.id}><PostCard post={p} onChange={(patch) => update(p.id, patch)} onDeleted={() => setPosts((cur) => cur?.filter((x) => x.id !== p.id) ?? cur)} /></li>
               );

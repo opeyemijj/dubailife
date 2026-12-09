@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { presetFor, rosterThumb } from "@/components/avatar/roster";
 import { useCitizen } from "@/lib/citizenStore";
+import { nextCityNight, startsIn } from "@/lib/cityNight";
 import { InviteSheet } from "@/components/share/InviteSheet";
 import { gameAudio } from "@/utils/gameAudio";
 import {
@@ -897,6 +898,25 @@ export function SpacesApp({
 
       {/* Space Cards List */}
       <div className="space-y-3 flex-1">
+        {/* City Night (lib/cityNight): every night at 9pm at one venue. Listed under Upcoming, and under Live while it's on. */}
+        {(() => {
+          const night = nextCityNight(now);
+          if (tab === "upcoming" ? night.live : tab !== "live" || !night.live) return null;
+          const when = night.live ? "On now" : new Date(night.startsAt).toDateString() === new Date(now).toDateString() ? `Tonight 9pm · ${startsIn(night, now)}` : "Tomorrow 9pm";
+          return (
+            <button type="button" onClick={() => { gameAudio.playClickSound(); onClosePhone(); router.push(night.href); }}
+              className="w-full text-left rounded-3xl p-4 bg-gradient-to-br from-fuchsia-500 to-violet-700 text-white shadow-md active:scale-[0.99] transition-transform">
+              <span className="flex items-center gap-3">
+                <span className="text-3xl shrink-0">{night.icon}</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[11px] font-black uppercase tracking-wider text-white/80">{night.live ? "● LIVE · City Night" : "City Night"} · {when}</span>
+                  <span className="block font-black text-lg leading-tight">{night.theme} at {night.name}</span>
+                  <span className="block text-xs text-white/80">Everyone in Dubai meets here for an hour. Tap to go.</span>
+                </span>
+              </span>
+            </button>
+          );
+        })()}
         {filteredRooms.map((room) => {
           const speakers = room.participants.filter((p) => p.role !== "listener");
           const listeners = room.participants.filter((p) => p.role === "listener");

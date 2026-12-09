@@ -27,3 +27,17 @@ export function startsIn(n: CityNight, now: number): string {
   const m = Math.max(1, Math.ceil((n.startsAt - now) / M));
   return m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}`;
 }
+
+/** The next City Night that hasn't ended: tonight's (or the one on now), else tomorrow's. Always one, for listings. */
+export function nextCityNight(now: number): CityNight {
+  const local = now + GST;
+  const dayStart = Math.floor(local / (24 * H)) * 24 * H - GST;
+  for (const start of [dayStart - 24 * H + CFG.hour * H, dayStart + CFG.hour * H, dayStart + 24 * H + CFG.hour * H]) {
+    const end = start + CFG.minutes * M;
+    if (now < end) {
+      const n = CFG.nights[new Date(start + GST).getUTCDay()];
+      return { ...n, startsAt: start, endsAt: end, live: now >= start, href: `/place/${n.place}/${n.venue}` };
+    }
+  }
+  throw new Error("unreachable");
+}

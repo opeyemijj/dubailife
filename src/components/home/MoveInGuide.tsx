@@ -6,10 +6,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isNewCitizen, useCitizen } from "@/lib/citizenStore";
+import { useMoney } from "@/lib/money";
 
 export function MoveInGuide({ name, decorated, hired, onShop, onMove, onDecorator, onDone }: {
   name: string; decorated: boolean; hired: boolean; onShop: () => void; onMove: () => void; onDecorator: () => void; onDone: () => void;
 }) {
+  // Your real balance (it was a fixed "AED 50,000", wrong once the first pay or a reward came in).
+  const { citizen } = useCitizen();
+  const money = useMoney();
   return (
     <div className="fixed inset-x-3 bottom-[max(6.25rem,calc(env(safe-area-inset-bottom)+6rem))] z-[60] flex justify-center animate-[sheetUp_0.3s_ease-out]" role="dialog" aria-label="Decorate your home">
       <div className="w-full max-w-md rounded-[26px] bg-white text-slate-900 p-4 shadow-2xl space-y-2.5">
@@ -30,7 +34,7 @@ export function MoveInGuide({ name, decorated, hired, onShop, onMove, onDecorato
           <>
             <p className="text-xs font-black uppercase tracking-widest text-emerald-700">🔑 You&apos;re home{name ? `, @${name}` : ""}</p>
             <p className="font-black text-lg leading-tight">First, make this place yours</p>
-            <p className="text-sm text-slate-600">You have AED 50,000 and a 30-day visit visa. Start by decorating your home:</p>
+            <p className="text-sm text-slate-600">You have {money(citizen?.balance ?? 0, true)} and a 30-day visit visa. Start by decorating your home:</p>
             <button onClick={onShop} className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-black">🛋️ Buy furniture</button>
             <div className="flex gap-2">
               <button onClick={onMove} className="flex-1 h-11 rounded-2xl bg-emerald-50 font-black text-sm text-emerald-800">↔️ Move things</button>

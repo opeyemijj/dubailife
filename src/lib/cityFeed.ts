@@ -34,11 +34,17 @@ export interface FeedPost {
 }
 export interface LiveParty { inviteId: number; title: string | null; partyKind: string; route: string | null; host: string; hostId: string; look?: AvatarLookProps | null; arrived: number }
 
+/** When the economy was rescaled (*_economy_rebalance.sql): reward posts from before it ("earned AED 1M") are hidden,
+ *  they'd promise money the game no longer pays (the re-test, 2026-12-09). The feed only goes back 7 days anyway. */
+const REBALANCED_AT = Date.parse("2026-12-08T17:00:00Z");
+
 export async function loadFeed(scope: FeedScope, before?: number): Promise<FeedPost[]> {
   const { data, error } = await supabase().rpc("city_feed", { p_scope: scope, p_before: before ?? null, p_limit: 30 });
   if (error) return [];
   return (data ?? []) as FeedPost[];
 }
+/** Still worth showing (an old-economy reward post isn't). Paging goes by the raw list, so filter where it's drawn. */
+export const showPost = (p: FeedPost) => !(p.kind === "reward" && Date.parse(p.at) < REBALANCED_AT);
 
 export async function loadLiveParties(): Promise<LiveParty[]> {
   const { data } = await supabase().rpc("live_parties");
@@ -82,7 +88,7 @@ export async function setFeedHidden(hide: string[]) {
 export function shortAed(n: number): string {
   if (n >= 1_000_000_000) return `${+(n / 1_000_000_000).toFixed(1)}B`;
   if (n >= 1_000_000) return `${+(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${Math.round(n / 1_000)}k`;
+  if (n >= 1_000) return `${+(n / 1_000).toFixed(n < 100_000 ? 1 : 0)}k`;
   return String(n);
 }
 

@@ -3815,18 +3815,19 @@ export const IsometricBillboard: React.FC<IsometricBillboardProps> = ({
     const house = HOUSE_SLIDES.map((h, i) => ({ ...h, id: `house-${safeId}-${i}`, badgeBg: '#059669', color2: '#020617', location: 'DUBAI LIFE', iconType: 'custom' as const }));
     const at = [...safeId].reduce((a, ch) => a + ch.charCodeAt(0), 0) % house.length;
     const list: BillboardCampaignItem[] = [...house.slice(at), ...house.slice(0, at)];
-    // If the billboard is rented or has custom ad creative, include it in the rotation
-    if (activeImage || isRented || adTitle || text1) {
+    // A rented billboard, or one with a picture set in the map studio, adds its own slide. Text alone (an old
+    // placeholder) doesn't: it showed "Tap to reserve · Exclusive partner" on billboards nobody had rented (the re-test).
+    if (activeImage || isRented) {
       const customSlide: BillboardCampaignItem = {
         id: `custom-${safeId}`,
         brand: (rentedBy || adTitle || text1 || 'YOUR BRAND').toUpperCase(),
-        tagline: (adSubtitle || text2 || (activeImage ? 'EXCLUSIVE CAMPAIGN' : 'TAP TO RESERVE')).toUpperCase(),
+        tagline: (adSubtitle || text2 || '').toUpperCase(),
         badge: isRented ? '● VERIFIED SPONSOR' : '★ FEATURED CAMPAIGN',
         badgeBg: isRented ? '#059669' : '#2563eb',
         color1: color1 || '#0284c7',
         color2: color2 || '#0f172a',
         accent: brandColor || '#38bdf8',
-        category: 'EXCLUSIVE PARTNER',
+        category: isRented ? 'SPONSORED' : 'DUBAI LIFE',
         location: 'DUBAI DIGITAL NETWORK',
         iconType: 'custom',
         imageHref: activeImage
