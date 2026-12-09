@@ -14,10 +14,11 @@ import { AvatarCanvas, type AvatarLookProps } from "./AvatarCanvas";
 import { BODY_TYPES, defaultBodyType } from "@/components/avatar/bodyShape";
 import { ROSTER, defaultPreset } from "@/components/avatar/roster";
 import { LookPicker } from "@/components/avatar/LookPicker";
-import { createProfile, useCitizen } from "@/lib/citizenStore";
+import { createProfile, DEFAULT_BALANCE, useCitizen } from "@/lib/citizenStore";
+import COL from "@/data/economy/cost-of-living.json";
 import { guestShift } from "@/lib/firstDay";
 import { claimGuestShift } from "./GuestShiftClaim";
-import { BLUEPRINT, dailyBurn, saveBlueprint, type Blueprint } from "@/lib/lifeLoop";
+import { BLUEPRINT, dailyBurn, runwayDays, saveBlueprint, type Blueprint } from "@/lib/lifeLoop";
 import { cost } from "@/lib/prices";
 import { GuideOverview } from "@/components/guide/HowItWorks";
 import { InvitedBy } from "@/components/onboarding/InvitedBy";
@@ -449,7 +450,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                     Where will @{username} live?
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Everyone arrives with AED 50,000. Rent and living costs are taken each morning at 09:00 GST on days you play. You can change this later in your Blueprint.
+                    Everyone arrives with AED {DEFAULT_BALANCE.toLocaleString("en-US")}. Rent and living costs are taken each morning at 09:00 GST on days you play. You can change this later in your Blueprint.
                   </p>
                 </div>
 
@@ -457,8 +458,9 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                   {BLUEPRINT.housing.map((h) => {
                     const tag = HOME_TAGS[h.id] ?? { label: "Your choice", cls: "bg-slate-100 text-slate-700" };
                     const monthly = h.monthly + BASE_MONTHLY;
-                    const daily = dailyBurn(monthly);
-                    const runway = Math.floor(50000 / daily);
+                    // A day's cost as the wallet shows it: the Blueprint plus the household bill (lib/lifeLoop runwayDays).
+                    const daily = dailyBurn(monthly) + COL.bills.household;
+                    const runway = runwayDays(DEFAULT_BALANCE, dailyBurn(monthly));
                     const isSelected = selectedHome === h.id;
                     return (
                       <button

@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-city-night-events",
+      "date": "2026-12-09",
+      "title": "🌃 City Night in Events, and your streak counts today",
+      "body": "Events now shows tonight's City Night (or tomorrow's) with one tap to the venue. Your streak counts the day you're playing, and how long your money lasts now includes household bills, like your wallet.",
+      "url": "/events"
+    },
+    {
       "id": "2026-12-09-social-push",
       "date": "2026-12-09",
       "title": "🔔 Know when someone adds or follows you",

@@ -134,7 +134,8 @@ export const HOUSE_ADS: HouseAd[] = [
   { title: "Say hi to a Local", sub: "They hand out gifts 🎁", bg: "#f2b544", fg: "#17143d", accent: "#17143d", icon: "✨", cta: "Find Locals", href: "/explore" },
   { title: "FIVE Palm", sub: "Beach by FIVE · The Penthouse", bg: "#18181b", fg: "#f5d0fe", accent: "#a855f7", icon: "🎉", cta: "Party at FIVE", href: "/explore?open=five-palm-jumeirah" },
   { title: "The View at The Palm", sub: "Level 52 · 360° views", bg: "#0c4a6e", fg: "#f0f9ff", accent: "#38bdf8", icon: "🌴", cta: "Go up", href: "/place/the-palm-tower/the-view-at-the-palm" },
-  { title: "1,000,000 AED", sub: "for AED 9.99 · Wallet", bg: "#a3e635", fg: "#14532d", accent: "#14532d", icon: "💰", cta: "Open wallet", href: "/wallet" },
+  // No amount or price here: packs are set in the back office (coin_packages), a fixed figure goes stale (the re-test).
+  { title: "Top up your wallet", sub: "Game money packs · Wallet", bg: "#a3e635", fg: "#14532d", accent: "#14532d", icon: "💰", cta: "Open wallet", href: "/wallet" },
   { title: "Time Out Market", sub: "Dubai's best chefs", bg: "#fef08a", fg: "#111827", accent: "#dc2626", icon: "🍔", cta: "Grab a bite", href: "/explore?open=timeout-market" },
   { title: "Dubai Frame", sub: "Glass floor, 150 m up", bg: "#d4af37", fg: "#1c1917", accent: "#1c1917", icon: "🖼️", cta: "Go to the Frame", href: "/place/dubai-frame/dubai-frame" },
   { title: "Dress up", sub: "New outfits & accessories", bg: "#fdf2f8", fg: "#831843", accent: "#db2777", icon: "👗", cta: "Change outfit", href: "/profile" },

@@ -3841,8 +3841,11 @@ export const IsometricBillboard: React.FC<IsometricBillboardProps> = ({
   const initialIndex = useMemo(() => {
     const seedNum = typeof seed === 'number' ? seed : 1;
     const idHash = (id || 'bb').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    return Math.abs(idHash + seedNum) % slides.length;
-  }, [id, seed, slides.length]);
+    const i = Math.abs(idHash + seedNum) % slides.length;
+    // Never open on the "advertise here" slide: it stays in the rotation, but a billboard always starts on what's on
+    // in the game (the re-test found billboards showing YOUR AD HERE).
+    return slides[i]?.category === 'AVAILABLE' && slides.length > 1 ? (i + 1) % slides.length : i;
+  }, [id, seed, slides]);
 
   const [slideIndex, setSlideIndex] = useState(initialIndex);
   const still = useTier() === 'saver';

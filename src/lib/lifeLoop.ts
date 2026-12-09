@@ -4,6 +4,7 @@
 // living-cost tick and the visa ladder. Options and prices come from src/data/life/*.json; the database
 // keeps only each player's state (life_state) and charges the tick when the app opens (life_sync).
 
+import COL from "@/data/economy/cost-of-living.json";
 import { useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { refreshCitizen } from "@/lib/citizenStore";
@@ -60,8 +61,10 @@ export function monthlyCost(b: Blueprint, hasHome: boolean): number {
     + (optionOf("fitness", b.fitness)?.monthly ?? 0) + (b.remittance || 0);
 }
 export const dailyBurn = (monthly: number) => Math.ceil(monthly / 30);
-/** FI/RE runway: liquid cash ÷ daily burn. Infinity when nothing is spent. */
-export const runwayDays = (balance: number, daily: number) => (daily > 0 ? Math.floor(balance / daily) : Infinity);
+/** FI/RE runway: liquid cash ÷ what a day really costs, the Blueprint's `daily` plus the household bill
+ *  (cost-of-living.json bills.household), as the wallet shows it (the re-test: 170 days shown, 127 real). The
+ *  server's Discipline Yield still counts the Blueprint alone, so the 90-day badge never promises more than it pays. */
+export const runwayDays = (balance: number, daily: number) => Math.floor(balance / (daily + COL.bills.household));
 export const isExpatTrap = (runway: number) => runway < RULES.expatTrapDays;
 export const earnsYield = (runway: number) => runway >= RULES.disciplineYieldDays && Number.isFinite(runway);
 
@@ -71,7 +74,9 @@ let status: LifeStatus | null = null;
 let lastTick: LifeTick | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
-const set = (s: LifeStatus | null) => { status = s; emit(); };
+// Today counts: the database's streak is the days in a row already completed (it moves at the 09:00 tick after a day
+// played), so a new player read 0 after claiming Day 1 (the re-test). You're playing today: shown, it's that + 1.
+const set = (s: LifeStatus | null) => { status = s ? { ...s, streak: (s.streak ?? 0) + 1 } : s; emit(); };
 
 export function useLifeLoop(): LifeStatus | null {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => status, () => null);

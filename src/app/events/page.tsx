@@ -14,6 +14,7 @@ import { itemById, timeLeft } from "@/lib/gems";
 import { ENG } from "@/lib/gems";
 import { homesOfTheWeek, claimLiveEvent, claimTournament, joinTournament, loadWhatsOn, tournamentView, type Tournament, type WhatsOn } from "@/lib/playloops";
 import { gameAudio } from "@/utils/gameAudio";
+import { nextCityNight, startsIn } from "@/lib/cityNight";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -48,6 +49,20 @@ export default function EventsPage() {
                 <p className="text-sm font-black text-amber-300">Play ▶</p>
               </Link>
             )}
+            {/* City Night (lib/cityNight): every night at 9pm, one venue where everyone meets. Always listed: tonight's, or tomorrow's. */}
+            {(() => {
+              const n = nextCityNight(now);
+              const when = n.live ? `Live now · ends in ${timeLeft(new Date(n.endsAt).toISOString(), now)}`
+                : new Date(n.startsAt).toDateString() === new Date(now).toDateString() ? `Tonight 9pm · ${startsIn(n, now)}` : "Tomorrow 9pm";
+              return (
+                <Link href={n.href} className="block rounded-3xl bg-gradient-to-br from-fuchsia-600 to-violet-800 p-5 space-y-1 shadow-xl">
+                  <p className="text-xs font-black uppercase tracking-widest text-fuchsia-200">{n.live ? "● " : ""}City Night · {when}</p>
+                  <h2 className="text-2xl font-black">{n.icon} {n.theme} at {n.name}</h2>
+                  <p className="text-sm text-white/80">Every night at 9pm, everyone in Dubai meets at one venue for an hour. A new place each night of the week.</p>
+                  <p className="text-sm font-black text-fuchsia-200">{n.live ? "Go now ▶" : "See the venue ▶"}</p>
+                </Link>
+              );
+            })()}
             {on.live.map((e) => (
               <section key={e.id} className="rounded-3xl bg-gradient-to-br from-rose-500 to-amber-500 p-5 text-center space-y-2 shadow-xl">
                 <p className="text-6xl animate-bounce">{e.fx}</p>
@@ -72,6 +87,7 @@ export default function EventsPage() {
 
             <section className="rounded-3xl bg-white/[0.05] p-4 space-y-1.5 text-sm">
               <h2 className="font-black">Coming up</h2>
+              <p>🌃 City Night: every night at 9pm Dubai time, for an hour, at a new venue each weekday</p>
               {ENG.boosts.map((b) => <p key={b.id}>⚡ {b.label}: {b.days.map((d) => DAYS[d]).join(", ")} at {b.hourGst}:00 Dubai time, for {b.minutes} minutes</p>)}
               {ENG.liveEvents.filter((e) => Date.parse(e.starts) > now).map((e) => <p key={e.id}>{e.fx} {e.name}: {new Date(e.starts).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>)}
               {ENG.tournaments.filter((t) => Date.parse(t.starts) > now).slice(0, 3).map((t) => <p key={t.id}>🏆 {t.name}: {new Date(t.starts).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</p>)}
