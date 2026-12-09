@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { updateCitizen, useCitizen } from "@/lib/citizenStore";
-import { FIRST_JOBS, guestPay, saveGuestShift, type FirstJob as JobId } from "@/lib/firstDay";
+import { FIRST_JOBS, guestPay, guestShift, saveGuestShift, trackGuestStep, type FirstJob as JobId } from "@/lib/firstDay";
 import { KarakRush } from "@/components/counter/KarakRush";
 import { KitchenRush } from "@/components/counter/KitchenRush";
 import { gameAudio } from "@/utils/gameAudio";
@@ -21,6 +21,14 @@ export function FirstJob() {
   const [trip, setTrip] = useState<JobId | null>(null);
   const [hired, setHired] = useState<{ stars: number; aed: number } | null>(null);
   const signedIn = hydrated && !!citizen?.id;
+  // A guest who has already worked their shift goes straight to its card (one free shift, then the account).
+  useEffect(() => {
+    if (!hydrated || citizen?.id) return;
+    const s = guestShift();
+    if (!s) return;
+    const t = setTimeout(() => setHired({ stars: s.stars, aed: s.aed }), 0);
+    return () => clearTimeout(t);
+  }, [hydrated, citizen?.id]);
 
   const pick = (id: JobId) => {
     gameAudio.playClickSound();
@@ -37,12 +45,14 @@ export function FirstJob() {
     }
     setTrip(null);
     setJob(j.id);
+    trackGuestStep("started");
   };
   const tripJob = FIRST_JOBS.find((x) => x.id === trip);
   // The shift is over: keep it for when they sign up, and offer the free account once they've seen their result.
   const done = (r: { aed: number; stars: number }) => {
     if (!job) return;
     saveGuestShift({ job, stars: r.stars, aed: r.aed, at: Date.now() });
+    trackGuestStep("finished");
     setTimeout(() => setHired({ stars: r.stars, aed: r.aed }), 1800);
   };
   const close = () => { setJob(null); if (hired) router.push("/?signup=true"); };
@@ -89,7 +99,8 @@ export function FirstJob() {
                   : "Your job is waiting for you. To carry on in Dubai, create your free account: just your email and a username."}
               </p>
               <button onClick={() => { gameAudio.playConfirmSound(); router.push("/?signup=true"); }} className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-black">Create my free account</button>
-              <button onClick={() => { setHired(null); setJob(null); }} className="text-xs font-bold text-slate-400">Work another shift first</button>
+              {/* No "Work another shift first" (owner, 2026-12-09): the shift is the taste, the account is the way on. */}
+              <button onClick={() => { gameAudio.playClickSound(); router.push("/?login=true"); }} className="text-xs font-bold text-slate-500">I already have an account · Log in</button>
             </div>
           </div>
         </ModalPortal>

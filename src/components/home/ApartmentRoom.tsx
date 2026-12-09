@@ -299,17 +299,21 @@ function PeopleLabels({ people, nodes }: { people: Person[]; nodes: LabelNodes }
 /** Eyes view: a wide lens and the camera a little behind the head, so it isn't too zoomed in (user, 2026-11-04). */
 export const EYE_FOV = 74;
 export const EYE_BACK = 0.45;
-/** Inside view (user, 2026-12-07; was 4.2 m back near the ceiling, 2026-11-10): the camera is just behind you at
- *  about head height and looks where you're facing, a little ahead of you, so you see yourself and what's in front.
- *  It turns with you; one finger looks around for a moment, then it comes back to facing forward. A wall behind you
- *  brings it in front of the wall instead of seeing through it. */
-const INSIDE_BACK = 1.9;
-const INSIDE_HEIGHT = 1.8;
-/** It looks at this point: ahead of you (m), at about chest height. */
-const INSIDE_AHEAD = 1.4;
-const INSIDE_AIM = 1.25;
-/** How near and far you can pinch it, from that point (m): from just over your shoulder to a few steps back. */
-const INSIDE_NEAR = 2.1, INSIDE_FAR = 5.2;
+/** Inside view (user, 2026-12-09, from a screenshot: "exactly how I want it… the angle, the distance… not too close,
+ *  a lot of view around it"; was just behind you at head height 2026-12-07, 4.2 m back near the ceiling 2026-11-10):
+ *  the camera sits a few steps behind you, just under the ceiling, looking down at you (about 25°), so you see your
+ *  whole self and plenty of the room around you. It turns with you; one finger looks around for a moment, then it
+ *  comes back to facing forward. A wall behind you brings it in front of the wall instead of seeing through it. */
+const INSIDE_BACK = 3.5;
+const INSIDE_HEIGHT = 2.6;
+/** It looks at this point: a little ahead of you (m), at about waist height. */
+const INSIDE_AHEAD = 0.4;
+const INSIDE_AIM = 0.7;
+/** How far the camera is from that point, and how far it looks down (from straight down, for the orbit). */
+const INSIDE_DIST = Math.hypot(INSIDE_BACK + INSIDE_AHEAD, INSIDE_HEIGHT - INSIDE_AIM);
+const INSIDE_PHI = Math.atan2(INSIDE_BACK + INSIDE_AHEAD, INSIDE_HEIGHT - INSIDE_AIM);
+/** How near and far you can pinch it, from that point (m): from over your shoulder to well back. */
+const INSIDE_NEAR = 2.1, INSIDE_FAR = 6.2;
 /** After you look around with a finger, how long until the view comes back to facing forward (ms). */
 const LOOK_BACK_MS = 1200;
 /** The lens, for the screen's shape: about 65° side to side wherever it fits (a tall phone gets the widest that
@@ -1314,7 +1318,7 @@ function CameraRig({
   useEffect(() => { glide.current = targetKey || null; }, [targetKey]);
   // Inside view: how far back you want the camera (zoom changes it; a wall in the way only shortens it for now),
   // how far it was put last frame (to tell a zoom from that), and whether a finger is on the view.
-  const wantDist = useRef(INSIDE_BACK);
+  const wantDist = useRef(INSIDE_DIST);
   const placedDist = useRef(0);
   const dragging = useRef(false);
   /** When the finger last let go of the view (it comes back to facing forward a moment later). */
@@ -1442,7 +1446,7 @@ function CameraRig({
       if (placedDist.current > 0 && Math.abs(r - placedDist.current) > 0.02) {
         wantDist.current = THREE.MathUtils.clamp(wantDist.current * (r / placedDist.current), INSIDE_NEAR, INSIDE_FAR);
       }
-      if (facing) faceForward(Math.acos(THREE.MathUtils.clamp((INSIDE_HEIGHT - INSIDE_AIM) / (INSIDE_BACK + INSIDE_AHEAD), -1, 1)), 4);
+      if (facing) faceForward(INSIDE_PHI, 4);
       // Where the camera wants to be; a wall between you and there brings it in front of the wall (at once), and it
       // eases back out after. Checked from your head, so it never ends up on the far side of a wall.
       _scratchDir.copy(camera.position).sub(controls.target).normalize();

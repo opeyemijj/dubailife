@@ -8,6 +8,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Citizen } from "@/lib/citizenStore";
+import { supabase } from "@/lib/supabase/client";
 
 /** The first jobs: each is a food game where a shift is a day's work, paid by how well you do. */
 /** `place` is the building on the map you travel to (components/firstjob/FirstJobTrip); `boss` greets you at the door. */
@@ -66,3 +67,12 @@ export function guestShift(): GuestShift | null {
 /** What the account is paid for it (claim_first_shift): what the game showed, up to AED 600, or the stars' amount. */
 export const guestPay = (s: Pick<GuestShift, "stars" | "aed">) => Math.max([0, 200, 400, 600][Math.min(3, Math.max(0, s.stars))] ?? 0, Math.min(600, Math.max(0, Math.round(s.aed || 0))));
 export function clearGuestShift() { try { localStorage.removeItem(GUEST); } catch { /* storage blocked */ } }
+
+/** The guest funnel for the back office (track_guest_step, anonymous daily counts): a guest started their free
+ *  shift, or finished it. Each device sends each step once. */
+export function trackGuestStep(step: "started" | "finished") {
+  const key = `dl_gf_${step}`;
+  if (read(key)) return;
+  write(key, String(Date.now()));
+  void supabase().rpc("track_guest_step", { p_step: step }).then(({ error }) => { if (error) { try { localStorage.removeItem(key); } catch { /* storage blocked */ } } });
+}

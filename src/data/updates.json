@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-inside-camera",
+      "date": "2026-12-09",
+      "title": "🎥 A roomier Inside view at home",
+      "body": "Inside view now sits a few steps behind you, up near the ceiling, so you see all of yourself and the room around you while you walk. Pinch to bring it closer or further.",
+      "url": "/home"
+    },
+    {
       "id": "2026-12-09-first-pay-fixed",
       "date": "2026-12-09",
       "title": "💼 Your first shift's pay arrives",

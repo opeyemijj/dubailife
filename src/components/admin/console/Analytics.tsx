@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Page, Card, Stat, aed, coins, db } from "./ui";
 import { Retention } from "./Retention";
+import { GuestFunnel } from "./GuestFunnel";
 
 interface AdminReport {
   revenue_by_purpose: Record<string, number>;
@@ -204,6 +205,9 @@ export function Analytics() {
     >
       {/* 0. Retention: Day-1 and Day-7 return, the first-day steps, day by day (the retention review) */}
       <Retention />
+
+      {/* The free first shift for guests, and how many then make an account */}
+      <GuestFunnel />
 
       {/* 1. Executive Growth Highlights */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
