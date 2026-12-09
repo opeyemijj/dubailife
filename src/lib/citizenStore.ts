@@ -121,22 +121,34 @@ let signedOutOnPurpose = false;
 const listeners = new Set<() => void>();
 
 // Every open copy of the app (other tabs, and pages opened inside the in-game phone) shares the citizen:
-// each change is sent to the others, so a stale copy never saves over a newer one.
+// each change made here is sent to the others, so a stale copy never saves over a newer one. Only real edits are
+// sent, stamped with when they were made, and a copy older than this tab's own last edit is ignored. (Re-sending
+// the whole citizen on every refresh let a forgotten tab, e.g. the one the confirmation email opened, put back an
+// old copy: "First, make this place yours" came back after "I'm fine with my house as it is", the re-test 2026-12-09.)
 const sync = typeof window !== "undefined" && "BroadcastChannel" in window ? new BroadcastChannel("dubai-citizen") : null;
-let fromSync = false;
-if (sync) sync.onmessage = (e: MessageEvent<Citizen>) => {
-  if (!state.citizen || e.data?.id !== state.citizen.id) return;
-  fromSync = true;
-  setState({ ...state, citizen: e.data });
-  fromSync = false;
+let editedAt = 0;
+if (sync) sync.onmessage = (e: MessageEvent<{ citizen: Citizen; at: number }>) => {
+  const { citizen, at } = e.data ?? {};
+  if (!state.citizen || !citizen || citizen.id !== state.citizen.id || !(at > editedAt)) return;
+  editedAt = at;
+  setState({ ...state, citizen: { ...citizen, balance: state.citizen.balance } });
 };
 
 function setState(next: CitizenState) {
-  const changed = next.citizen !== state.citizen;
   state = next;
   listeners.forEach((l) => l());
-  if (changed && !fromSync && next.citizen) sync?.postMessage(next.citizen);
 }
+
+/** A change made in this tab: shown at once and sent to the app's other open copies. */
+function edit(citizen: Citizen) {
+  editedAt = Date.now();
+  setState({ ...state, citizen });
+  sync?.postMessage({ citizen, at: editedAt });
+}
+
+// Keys the database writes into the game state itself (claim_first_shift, push subscriptions): always taken from
+// the server, so a copy loaded before they were written doesn't save over them.
+const SERVER_KEYS = ["firstShift", "push_subscriptions"] as const;
 
 interface ProfileRow {
   id: string;
@@ -169,7 +181,8 @@ async function loadSession() {
   // Re-reading the same account (e.g. after a purchase) only refreshes server-owned fields; local game
   // state may hold changes that haven't been saved yet and must not be rolled back.
   const current = state.citizen;
-  const citizen = current && current.id === fresh.id ? { ...current, balance: fresh.balance, name: fresh.name, username: fresh.username } : fresh;
+  const server = Object.fromEntries(SERVER_KEYS.filter((k) => k in fresh).map((k) => [k, (fresh as unknown as Record<string, unknown>)[k]]));
+  const citizen = current && current.id === fresh.id ? { ...current, ...server, balance: fresh.balance, name: fresh.name, username: fresh.username } : fresh;
   setState({ citizen, isLoggedIn: true, hydrated: true, needsOnboarding: false, session });
 }
 
@@ -364,10 +377,12 @@ function gameStateOf(c: Citizen): GameState {
 export function updateCitizen(fn: (c: Citizen) => Citizen) {
   if (!state.citizen) return;
   const next = fn(state.citizen);
-  setState({ ...state, citizen: next });
+  edit(next);
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    supabase().from("profiles").update({ citizen: gameStateOf(next) }).eq("id", next.id).then(() => {});
+    // Saves the latest copy (another tab may have edited since), and tries once more if it didn't go through.
+    const save = () => { const c = state.citizen; return c && c.id === next.id ? supabase().from("profiles").update({ citizen: gameStateOf(c) }).eq("id", c.id) : null; };
+    void Promise.resolve(save()).then((r) => { if (r?.error) setTimeout(() => void save(), 3000); });
   }, 600);
 }
 

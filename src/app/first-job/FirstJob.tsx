@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { updateCitizen, useCitizen } from "@/lib/citizenStore";
-import { FIRST_JOBS, saveGuestShift, type FirstJob as JobId } from "@/lib/firstDay";
+import { FIRST_JOBS, guestPay, saveGuestShift, type FirstJob as JobId } from "@/lib/firstDay";
 import { KarakRush } from "@/components/counter/KarakRush";
 import { KitchenRush } from "@/components/counter/KitchenRush";
 import { gameAudio } from "@/utils/gameAudio";
@@ -84,8 +84,9 @@ export function FirstJob() {
               <p className="text-5xl">🪪</p>
               <h2 className="text-2xl font-black">{hired.stars > 0 ? "You're hired!" : "Good first try!"}</h2>
               <p className="text-sm text-slate-600">
-                {hired.stars > 0 ? `Your pay for this shift is waiting for you. ` : "Your job is waiting for you. "}
-                To keep your pay and carry on in Dubai, create your free account: just your email and a username.
+                {guestPay(hired) > 0
+                  ? `Your pay for this shift (AED ${guestPay(hired).toLocaleString()}) is waiting for you. To collect it and carry on in Dubai, create your free account (just your email and a username) or log in.`
+                  : "Your job is waiting for you. To carry on in Dubai, create your free account: just your email and a username."}
               </p>
               <button onClick={() => { gameAudio.playConfirmSound(); router.push("/?signup=true"); }} className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-black">Create my free account</button>
               <button onClick={() => { setHired(null); setJob(null); }} className="text-xs font-bold text-slate-400">Work another shift first</button>

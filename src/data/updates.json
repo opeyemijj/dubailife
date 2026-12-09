@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-first-pay-fixed",
+      "date": "2026-12-09",
+      "title": "💼 Your first shift's pay arrives",
+      "body": "Worked a shift before making your account? You're now paid what the shift showed (up to AED 600) when you sign up or log in. Choices at home, like keeping your house as it is, now stick.",
+      "url": "/home"
+    },
+    {
       "id": "2026-12-09-shop-polish",
       "date": "2026-12-09",
       "title": "👗 Smoother shops and welcome back",

@@ -1,6 +1,6 @@
 "use client";
 
-import { FIRST_JOBS, guestShift } from "@/lib/firstDay";
+import { FIRST_JOBS, guestPay, guestShift } from "@/lib/firstDay";
 import { isInviteCode, pendingInvite, rememberInvite } from "@/lib/invites";
 import { requestPasswordReset } from "@/lib/email";
 import { InstallApp } from "@/components/pwa/InstallApp";
@@ -76,9 +76,10 @@ export function LandingOverlay({
   const [password, setPassword] = useState("");
   // Worked a first shift before signing up (/first-job): its pay waits for their account.
   const [hiredAt, setHiredAt] = useState<string | null>(null);
+  const [guestAed, setGuestAed] = useState(0);
   useEffect(() => {
     const s = guestShift();
-    const t = setTimeout(() => setHiredAt(s ? FIRST_JOBS.find((j) => j.id === s.job)?.name ?? null : null), 0);
+    const t = setTimeout(() => { setHiredAt(s ? FIRST_JOBS.find((j) => j.id === s.job)?.name ?? null : null); setGuestAed(s ? guestPay(s) : 0); }, 0);
     return () => clearTimeout(t);
   }, [authTab]);
   const [showPassword, setShowPassword] = useState(false);
@@ -324,7 +325,9 @@ export function LandingOverlay({
           <div className="flex items-center gap-2.5 bg-emerald-50/90 border border-emerald-200/90 rounded-2xl p-3 mb-4 text-xs font-bold text-emerald-900">
             <span className="text-lg">{hiredAt ? "🪪" : "🏙️"}</span>
             <span>{hiredAt
-              ? `You got the job at ${hiredAt}! Your first pay is waiting: create your free account to collect it and move in.`
+              ? guestAed > 0
+                ? `You got the job at ${hiredAt}! Your first pay (AED ${guestAed.toLocaleString()}) is waiting: create your free account or log in to collect it.`
+                : `You got the job at ${hiredAt}! Create your free account to move in.`
               : "Create your free account to explore the city, claim a starter apartment and visit venues."}</span>
           </div>
           

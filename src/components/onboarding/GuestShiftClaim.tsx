@@ -17,7 +17,7 @@ export function claimGuestShift(): Promise<number> {
   const shift = guestShift();
   if (!shift) return Promise.resolve(0);
   claiming ??= (async () => {
-    const { data, error } = await supabase().rpc("claim_first_shift", { p_job: shift.job, p_stars: shift.stars });
+    const { data, error } = await supabase().rpc("claim_first_shift", { p_job: shift.job, p_stars: shift.stars, p_aed: Math.round(shift.aed || 0) });
     if (error) { claiming = null; return 0; }
     clearGuestShift();
     refreshCitizen();

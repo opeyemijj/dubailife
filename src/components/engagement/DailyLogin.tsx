@@ -21,7 +21,9 @@ const SKIPPED = "daily-login-skipped";
 export function DailyLoginHost() {
   const { city } = useCurrentCity();
   const { citizen } = useCitizen();
-  const [st, setSt] = useState<DailyLogin | null>(null);
+  // Kept with the account it was loaded for: after logging out (or switching accounts) it no longer shows (it used
+  // to pop up over the logged-out landing page).
+  const [loaded, setSt] = useState<{ id: string; d: DailyLogin } | null>(null);
   const [got, setGot] = useState<{ day: number; gems: number; aed: number; items: string[]; xp: number; milestone: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,9 +33,10 @@ export function DailyLoginHost() {
   useEffect(() => {
     if (!id) return;
     let live = true;
-    const t = setTimeout(() => void loadDailyLogin().then((d) => { if (live) setSt(d); }), 2500);
+    const t = setTimeout(() => void loadDailyLogin().then((d) => { if (live && d) setSt({ id, d }); }), 2500);
     return () => { live = false; clearTimeout(t); };
   }, [id]);
+  const st = loaded && loaded.id === id ? loaded.d : null;
 
   const todayKey = st ? `${id}:${st.nextAt}` : "";
   const skipped = (() => { try { return !!todayKey && localStorage.getItem(SKIPPED) === todayKey; } catch { return false; } })();

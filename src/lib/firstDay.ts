@@ -63,4 +63,6 @@ export function saveGuestShift(s: GuestShift) { write(GUEST, JSON.stringify(s));
 export function guestShift(): GuestShift | null {
   try { const s = JSON.parse(read(GUEST) ?? "null") as GuestShift | null; return s && Date.now() - s.at < 7 * DAY ? s : null; } catch { return null; }
 }
+/** What the account is paid for it (claim_first_shift): what the game showed, up to AED 600, or the stars' amount. */
+export const guestPay = (s: Pick<GuestShift, "stars" | "aed">) => Math.max([0, 200, 400, 600][Math.min(3, Math.max(0, s.stars))] ?? 0, Math.min(600, Math.max(0, Math.round(s.aed || 0))));
 export function clearGuestShift() { try { localStorage.removeItem(GUEST); } catch { /* storage blocked */ } }
