@@ -20,7 +20,7 @@ import { emitGems } from "@/lib/gems";
 import { STORY } from "@/lib/playloops";
 import ENG from "@/data/engagement/engagement.json";
 import { continuePrice, errorText, lgDemo, lgDemoBoosters, lgDemoChest, lgDemoLoseLife, lgRefill } from "@/lib/levelGames";
-import { BoosterPicker, ContinueOffer, LivesPill, MoneyLines, OutOfLives, type Tone } from "@/components/levelgames/LevelUI";
+import { BoosterPicker, ContinueOffer, LivesPill, MoneyLines, NEAR_TARGET, OutOfLives, type Tone } from "@/components/levelgames/LevelUI";
 import { CounterBoard, type Theme } from "@/components/counter/CounterBoard";
 import { clearShift, freshLive, loadShift, saveShift, type CounterDef, type Live, type Rules } from "@/components/counter/engine";
 import { gameAudio } from "@/utils/gameAudio";
@@ -204,10 +204,11 @@ export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () 
       void load();
     });
   };
-  // Time's up: short of the target, you're offered overtime (for AED) before the shift is counted.
+  // Time's up: just short of the target (within NEAR_TARGET), you're offered overtime (for AED) before the shift is counted.
   const over = () => {
     if (!shift) return;
-    if (starsFor(live.current.coins) === 0 && continuePrice(shift.continues) !== null) setPhase("continue"); else finish();
+    const c = live.current.coins;
+    if (starsFor(c) === 0 && c >= shift.target * NEAR_TARGET && continuePrice(shift.continues) !== null) setPhase("continue"); else finish();
   };
   const overtime = async () => {
     if (!shift || busy) return;
@@ -289,7 +290,7 @@ export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () 
 
       {phase === "continue" && shift && (
         <Panel>
-          <ContinueOffer what={`⏱️ +${CFG.continueSeconds} s overtime`} price={continuePrice(shift.continues) ?? 0} balance={demo ? lgDemo("karak").balance : state?.balance ?? 0} busy={busy} tone={TONE}
+          <ContinueOffer title="So close!" what={`⏱️ +${CFG.continueSeconds} s overtime`} price={continuePrice(shift.continues) ?? 0} balance={demo ? lgDemo("karak").balance : state?.balance ?? 0} busy={busy} tone={TONE}
             losing={shift.paid ? `a ❤️ life and your ${money(shift.stock)} stock` : "a ❤️ life"} onContinue={() => void overtime()} onGiveUp={finish} />
           {error && <p className="text-center text-sm font-bold text-rose-300">{error}</p>}
         </Panel>

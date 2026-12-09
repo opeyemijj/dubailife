@@ -14,9 +14,9 @@ import { AvatarCanvas, type AvatarLookProps } from "./AvatarCanvas";
 import { BODY_TYPES, defaultBodyType } from "@/components/avatar/bodyShape";
 import { ROSTER, defaultPreset } from "@/components/avatar/roster";
 import { LookPicker } from "@/components/avatar/LookPicker";
-import { createProfile, useCitizen, refreshCitizen } from "@/lib/citizenStore";
-import { clearGuestShift, guestShift } from "@/lib/firstDay";
-import { supabase } from "@/lib/supabase/client";
+import { createProfile, useCitizen } from "@/lib/citizenStore";
+import { guestShift } from "@/lib/firstDay";
+import { claimGuestShift } from "./GuestShiftClaim";
 import { BLUEPRINT, dailyBurn, saveBlueprint, type Blueprint } from "@/lib/lifeLoop";
 import { cost } from "@/lib/prices";
 import { GuideOverview } from "@/components/guide/HowItWorks";
@@ -65,13 +65,8 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
     const pending = pendingInvite();
     if (pending) return router.push(`/i/${pending}`);
     // Worked a shift before signing up: it's paid now (once, by stars) and they're home with a job.
-    const shift = guestShift();
-    if (shift) {
-      const { data } = await supabase().rpc("claim_first_shift", { p_job: shift.job, p_stars: shift.stars });
-      clearGuestShift();
-      refreshCitizen();
-      const aed = Number(data ?? 0);
-      if (aed > 0) window.dispatchEvent(new CustomEvent("dubai:toast", { detail: `💼 Your first pay: AED ${aed.toLocaleString()}` }));
+    if (guestShift()) {
+      await claimGuestShift();
       return router.push("/home");
     }
     // Otherwise their first stop is their first job.
@@ -239,7 +234,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-black text-sm text-slate-900">@{username}</span>
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-400">your Citizen&apos;s name</span>
+                  <span className="text-[11px] font-semibold text-slate-400">your name in the game</span>
                 </div>
 
                 {/* Body Gender */}

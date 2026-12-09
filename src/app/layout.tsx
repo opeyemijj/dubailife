@@ -24,6 +24,7 @@ import { InAppBrowserGate } from "@/components/pwa/InAppBrowserGate";
 import { DeviceNote } from "@/components/pwa/DeviceNote";
 import { NotificationPrompt } from "@/components/pwa/NotificationPrompt";
 import { TopUsersWelcome } from "@/components/social/TopUsers";
+import { GuestShiftClaim } from "@/components/onboarding/GuestShiftClaim";
 import { RewardCelebration } from "@/components/social/RewardCelebration";
 import { PushCoach } from "@/components/pwa/PushCoach";
 import { AgeGate } from "@/components/safety/AgeGate";
@@ -315,6 +316,7 @@ export default function RootLayout({
           <Suspense fallback={null}><MessageAlerts /></Suspense>
           <NotificationPrompt />
           <TopUsersWelcome />
+          <GuestShiftClaim />
           <RewardCelebration />
           <PushCoach />
           <AgeGate />

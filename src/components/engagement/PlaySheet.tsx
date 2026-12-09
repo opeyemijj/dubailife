@@ -15,17 +15,22 @@ export const openPlay = () => window.dispatchEvent(new CustomEvent(OPEN));
 
 export interface PlayGame { id: string; icon: string; name: string; hook: string; pays: string; href?: string; phone?: "games"; tone: string; quest?: string; when?: () => string | null }
 const NY = ENG.newYear;
+// What a card says it pays, from the games' own config (so it can't go stale when the economy changes).
+const aed = (n: number) => `AED ${Math.round(n).toLocaleString("en-US")}`;
+const LG = ENG.levelGames.games as Record<string, { reward: { base: number; perLevel: number }; starsX: number[] }>;
+const perLevel = (id: string) => { const g = LG[id]; return `Up to ${aed((g.reward.base + g.reward.perLevel) * g.starsX[g.starsX.length - 1])} at level 1, more each level`; };
+const BURJ_MAX = Math.max(...ENG.landmarks.stages.map((x) => x.gems));
 export const PLAY_GAMES: PlayGame[] = [
   { id: "karak", icon: "☕", name: "Karak Rush", hook: "Run the café: brew karak, bake, serve customers before they storm off.", pays: "AED every shift", href: "/cafe?play=1", tone: "from-amber-500 to-orange-600", quest: "cafe" },
-  { id: "kfc", icon: "🍗", name: "KFC Kitchen", hook: "Work the fryers at KFC on Sheikh Zayed Road: fry chicken, pack buckets, pour drinks, serve the queue before it walks out.", pays: "Up to AED 85k+ a level", href: "/kitchen/kfc", tone: "from-red-600 to-red-900" },
-  { id: "mcd", icon: "🍔", name: "McDonald's Kitchen", hook: "Grill the patties, build the burgers, fry, pour and serve at McDonald's. Burn it and you pay.", pays: "Up to AED 85k+ a level", href: "/kitchen/mcd", tone: "from-red-600 to-yellow-500" },
-  { id: "jam", icon: "🚗", name: "Traffic Jam", hook: "Tap the cars out of Dubai's jammed junctions. Crash and you pay the repairs. Hundreds of levels.", pays: "Up to AED 70k+ a level", href: "/jam", tone: "from-sky-500 to-blue-700" },
-  { id: "match", icon: "💎", name: "Gold Souk Match", hook: "Swipe gold, pearls and gems into lines of three. Rockets, bombs and hundreds of levels.", pays: "Up to AED 85k+ a level", href: "/match", tone: "from-fuchsia-600 to-amber-600" },
-  { id: "dice", icon: "🎲", name: "Dubai Dice Board", hook: "Roll round the city, dodge the Salik tolls and speed cameras, and build its landmarks. Then on to the next city.", pays: "AED for every build · AED 120k+ a city", href: "/dice", tone: "from-cyan-500 to-sky-700" },
-  { id: "dune", icon: "🏜️", name: "Dune Bash", hook: "Race a buggy over the desert dunes to camp. Grab the gold, watch your fuel, don't land on your roof.", pays: "Up to AED 90k+ a level", href: "/dune", tone: "from-orange-500 to-rose-700" },
-  { id: "burj", icon: "🏗️", name: "Build the Burj", hook: "Swing floors in with the crane and stack the tallest tower in the city.", pays: "Up to AED 500k a stage", href: "/landmarks", tone: "from-sky-500 to-indigo-600", quest: "burj" },
+  { id: "kfc", icon: "🍗", name: "KFC Kitchen", hook: "Work the fryers at KFC on Sheikh Zayed Road: fry chicken, pack buckets, pour drinks, serve the queue before it walks out.", pays: perLevel("kfc"), href: "/kitchen/kfc", tone: "from-red-600 to-red-900" },
+  { id: "mcd", icon: "🍔", name: "McDonald's Kitchen", hook: "Grill the patties, build the burgers, fry, pour and serve at McDonald's. Burn it and you pay.", pays: perLevel("mcd"), href: "/kitchen/mcd", tone: "from-red-600 to-yellow-500" },
+  { id: "jam", icon: "🚗", name: "Traffic Jam", hook: "Tap the cars out of Dubai's jammed junctions. Crash and you pay the repairs. Hundreds of levels.", pays: perLevel("jam"), href: "/jam", tone: "from-sky-500 to-blue-700" },
+  { id: "match", icon: "💎", name: "Gold Souk Match", hook: "Swipe gold, pearls and gems into lines of three. Rockets, bombs and hundreds of levels.", pays: perLevel("match"), href: "/match", tone: "from-fuchsia-600 to-amber-600" },
+  { id: "dice", icon: "🎲", name: "Dubai Dice Board", hook: "Roll round the city, dodge the Salik tolls and speed cameras, and build its landmarks. Then on to the next city.", pays: `AED for every build · ${aed(ENG.diceBoard.boardAed)}+ a city`, href: "/dice", tone: "from-cyan-500 to-sky-700" },
+  { id: "dune", icon: "🏜️", name: "Dune Bash", hook: "Race a buggy over the desert dunes to camp. Grab the gold, watch your fuel, don't land on your roof.", pays: perLevel("dune"), href: "/dune", tone: "from-orange-500 to-rose-700" },
+  { id: "burj", icon: "🏗️", name: "Build the Burj", hook: "Swing floors in with the crane and stack the tallest tower in the city.", pays: `Up to ${aed(BURJ_MAX)} a stage`, href: "/landmarks", tone: "from-sky-500 to-indigo-600", quest: "burj" },
   { id: "souk", icon: "🕌", name: "The Souk", hook: "Walk the market, haggle with the merchants, buy from players' stalls, find hidden lamps.", pays: "Bargains + AED lamps", href: "/souk", tone: "from-yellow-500 to-amber-700", quest: "souk" },
-  { id: "sky", icon: "🎆", name: NY.name, hook: "Tap the fireworks over the skyline and fill the city's Sky Meter together.", pays: "Up to AED 150k a show", href: "/newyear", tone: "from-violet-600 to-pink-600",
+  { id: "sky", icon: "🎆", name: NY.name, hook: "Tap the fireworks over the skyline and fill the city's Sky Meter together.", pays: `Up to ${aed(NY.maxAedPerShow)} a show`, href: "/newyear", tone: "from-violet-600 to-pink-600",
     when: () => { const now = Date.now(); return now < Date.parse(NY.opens) ? `Opens ${new Date(NY.opens).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · practise now` : now < Date.parse(NY.closes) ? "Live now" : null; } },
   { id: "arcade", icon: "🎮", name: "Arcade", hook: "Quick games on your phone: racing, puzzles and more.", pays: "AED + skills", phone: "games", tone: "from-emerald-500 to-teal-700", quest: "games" },
 ];

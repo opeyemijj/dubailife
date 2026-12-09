@@ -416,6 +416,7 @@ export function LandingOverlay({
                 <input
                   type="email"
                   required
+                  autoComplete="email"
                   placeholder="you@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -430,12 +431,13 @@ export function LandingOverlay({
                 <input
                   type="text"
                   required
+                  autoComplete="nickname" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                   placeholder="@rashid_dxb"
                   value={username}
                   onChange={(e) => setUsername(e.target.value.startsWith("@") ? e.target.value : "@" + e.target.value)}
                   className="w-full h-11 px-4 bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-2xl text-sm font-bold text-slate-900 outline-none transition-all font-mono"
                 />
-                <p className="text-xs text-slate-400 mt-1">This is your Citizen&apos;s name in mydubailife.app.</p>
+                <p className="text-xs text-slate-400 mt-1">Your name in the game: other players find you by it.</p>
               </div>
 
               {/* Password */}
@@ -445,6 +447,7 @@ export function LandingOverlay({
                   <input
                     type={showPassword ? "text" : "password"}
                     required
+                    autoComplete="new-password"
                     minLength={6}
                     placeholder="••••••••"
                     value={password}
@@ -541,6 +544,7 @@ export function LandingOverlay({
                 <input
                   type="password"
                   required
+                  autoComplete="current-password"
                   placeholder="••••••••"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}

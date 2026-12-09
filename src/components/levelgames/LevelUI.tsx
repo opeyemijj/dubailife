@@ -111,7 +111,12 @@ export function OutOfLives({ game, nextAt, balance, onRefill, onBack, tone }: { 
 }
 
 /** After a fail: keep going for AED (more moves or more time), or give up. Counts down from 10. */
-export function ContinueOffer({ what, price, balance, onContinue, onGiveUp, losing, tone, busy }: {
+/** Offer overtime only when the player is this close to the target (a share of it): far off, it's just an upsell. */
+export const NEAR_TARGET = 0.85;
+
+export function ContinueOffer({ what, price, balance, onContinue, onGiveUp, losing, tone, busy, title = "Keep going?" }: {
+  /** "So close!" only where it's true (the counter kitchens offer it within NEAR_TARGET of the target). */
+  title?: string;
   what: string; price: number; balance: number; onContinue: () => void; onGiveUp: () => void; losing: string; tone: Tone; busy?: boolean;
 }) {
   const money = useMoney();
@@ -125,7 +130,7 @@ export function ContinueOffer({ what, price, balance, onContinue, onGiveUp, losi
   return (
     <div className="space-y-3 text-center">
       <p className="text-5xl">😬</p>
-      <h2 className="text-2xl font-black">So close!</h2>
+      <h2 className="text-2xl font-black">{title}</h2>
       <p className="text-sm text-white/75">Give up now and you lose {losing}.</p>
       <button disabled={busy || balance < price} onClick={onContinue} className={`w-full h-16 rounded-2xl ${tone.accent} ${tone.accentText} text-lg font-black disabled:opacity-40`}>
         {what} · {money(price)} <span className="opacity-60">({left})</span>

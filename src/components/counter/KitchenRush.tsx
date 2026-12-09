@@ -11,7 +11,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LevelShell, type PlayProps, type SavedRun } from "@/components/levelgames/LevelShell";
-import type { Tone } from "@/components/levelgames/LevelUI";
+import { NEAR_TARGET, type Tone } from "@/components/levelgames/LevelUI";
 import type { PuzzleGame } from "@/lib/levelGames";
 import { useMoney } from "@/lib/money";
 import { useCitizen } from "@/lib/citizenStore";
@@ -71,7 +71,9 @@ function KitchenPlay({ kid, run, continues, paused, stuck, won, quit, saveKey, l
   const save = () => saveShift<SavedRun>(saveKey, live.current, { run, continues });
   const over = () => {
     const s = live.current, stars = starsOf(s.coins, L.target), mistakes = s.lost + s.burnt;
-    if (stars > 0) { gameAudio.sfx("win"); won(stars, mistakes); } else { gameAudio.sfx("lose"); stuck(mistakes); }
+    // Overtime is offered only when it could make the difference: within NEAR_TARGET of the target (the re-test).
+    if (stars > 0) { gameAudio.sfx("win"); won(stars, mistakes); }
+    else { gameAudio.sfx("lose"); if (s.coins >= L.target * NEAR_TARGET) stuck(mistakes); else quit(mistakes); }
   };
   const theme: Theme = { bg: k.colors.bg, wall: k.colors.wall, stripe: k.colors.stripe, counter: k.colors.counter, top: k.colors.top, accent: k.colors.accent, accentText: k.colors.accent === k.colors.stripe ? "#ffffff" : "#1c1917", sign: k.sign, tagline: `${k.tagline} · Level ${run.level}` };
 

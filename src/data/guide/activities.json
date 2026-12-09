@@ -635,7 +635,7 @@
       "done": "seen",
       "go": "Build",
       "href": "/landmarks",
-      "points": "Up to AED 500k a stage",
+      "points": "Up to AED 5,000 a stage",
       "core": true
     },
     {
@@ -661,7 +661,7 @@
       "done": "seen",
       "go": "Play",
       "href": "/newyear",
-      "points": "Up to AED 150k a show"
+      "points": "Up to AED 1,500 a show"
     },
     {
       "id": "ludo",
