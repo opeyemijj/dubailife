@@ -243,15 +243,28 @@ export function FittingRoom({ accent }: { accent: string }) {
   );
 }
 
-/** Store mannequin wearing a garment. */
+/** Store mannequin wearing a garment: a shaped body (shoulders, waist, hips) in the garment, a flared hem, white arms,
+ *  neck and head on a stand. */
+const BODY = new THREE.LatheGeometry([
+  [0.001, 0], [0.15, 0], [0.165, 0.08], [0.15, 0.22], [0.12, 0.36], [0.13, 0.46], [0.155, 0.56], [0.16, 0.62], [0.12, 0.68], [0.05, 0.71], [0.001, 0.71],
+].map(([x, y]) => new THREE.Vector2(x, y)), 28);
+const HEM = new THREE.LatheGeometry([[0.15, 0.26], [0.2, 0.1], [0.24, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 28, 0, Math.PI * 2);
 export function Mannequin({ garment }: { garment: string }) {
   const white = useMemo(() => new THREE.MeshStandardMaterial({ color: "#f8fafc", roughness: 0.2, metalness: 0.1 }), []);
+  const cloth = useMemo(() => new THREE.MeshStandardMaterial({ color: garment, roughness: 0.8, side: THREE.DoubleSide }), [garment]);
   return (
     <group>
       <mesh position={[0, 0.02, 0]} material={white}><cylinderGeometry args={[0.22, 0.24, 0.04, 24]} /></mesh>
-      <mesh position={[0, 0.5, 0]} material={white}><cylinderGeometry args={[0.015, 0.015, 1, 8]} /></mesh>
-      <mesh position={[0, 1.3, 0]} castShadow><capsuleGeometry args={[0.17, 0.5, 6, 16]} /><meshStandardMaterial color={garment} roughness={0.8} /></mesh>
-      <mesh position={[0, 1.78, 0]} material={white} castShadow><sphereGeometry args={[0.11, 20, 16]} /></mesh>
+      <mesh position={[0, 0.45, 0]} material={white}><cylinderGeometry args={[0.015, 0.015, 0.9, 8]} /></mesh>
+      <mesh position={[0, 0.9, 0]} geometry={HEM} material={cloth} castShadow />
+      <mesh position={[0, 0.95, 0]} scale={[1, 1, 0.7]} geometry={BODY} material={cloth} castShadow />
+      {[-1, 1].map((k) => (
+        <mesh key={k} position={[k * 0.2, 1.36, 0]} rotation={[0, 0, k * 0.12]} material={white} castShadow>
+          <capsuleGeometry args={[0.035, 0.42, 4, 10]} />
+        </mesh>
+      ))}
+      <mesh position={[0, 1.7, 0]} material={white}><cylinderGeometry args={[0.04, 0.045, 0.1, 12]} /></mesh>
+      <mesh position={[0, 1.83, 0]} scale={[0.85, 1.1, 0.95]} material={white} castShadow><sphereGeometry args={[0.1, 20, 16]} /></mesh>
     </group>
   );
 }

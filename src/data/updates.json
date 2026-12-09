@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-shop-polish",
+      "date": "2026-12-09",
+      "title": "👗 Smoother style challenge",
+      "body": "In the shops' style challenge you stay in your own clothes while the next look loads, and you turn at the mirror like a model instead of holding your arms out. Shop signs read in full and mannequins look the part.",
+      "url": "/map"
+    },
+    {
       "id": "2026-12-09-quicker-start",
       "date": "2026-12-09",
       "title": "✈️ A quicker start in Dubai",

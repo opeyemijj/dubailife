@@ -218,7 +218,8 @@ function Room({
           {/* Skirting and a lit cove line give the room its finish. */}
           <mesh position={[0, 0.06, -d / 2 + 0.07]}><boxGeometry args={[w, 0.12, 0.02]} /><meshStandardMaterial color={venue.palette.accent} /></mesh>
           <mesh position={[0, WALL_H - 0.1, -d / 2 + 0.08]}><boxGeometry args={[w, 0.04, 0.02]} /><meshStandardMaterial color="#fff7e6" emissive="#fff1d6" emissiveIntensity={1.2} /></mesh>
-          <mesh position={[0, WALL_H - 0.55, -d / 2 + 0.07]}>
+          {/* In front of the wall's pilasters and their gold caps (VenueLuxury, up to 0.21 m out), which used to cut letters. */}
+          <mesh position={[0, WALL_H - 0.55, -d / 2 + 0.24]}>
             <planeGeometry args={[Math.min(6, w * 0.5), 1.1]} />
             <meshStandardMaterial map={sign} transparent emissive={dark ? "#ffffff" : "#000000"} emissiveMap={dark ? sign : null} emissiveIntensity={dark ? 0.6 : 0} />
           </mesh>

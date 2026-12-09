@@ -11,7 +11,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { CitizenAvatar, DEFAULT_LOOK, type AvatarAnimation, type BodyPose } from "@/components/avatar/CitizenAvatar";
-import { OUTFITS, type AvatarLookProps } from "@/components/avatar/roster";
+import { OUTFITS, rosterModel, type AvatarLookProps } from "@/components/avatar/roster";
+import { useGLTF } from "@react-three/drei";
 import type { Accessory, Product } from "@/lib/city/types";
 import { HandHeldProp, ServedItem, serveKindOf, type ServeKind } from "../served";
 import type { RideDef } from "@/lib/city/rides";
@@ -2197,7 +2198,8 @@ function styleChallenge(ride: RideDef, track: Track, result: (r: RideResult) => 
   const runway = new THREE.Vector3(track.spots!.me[0], 0, track.spots!.me[1]);
   const door = new THREE.Vector3(track.spots!.them![0], 0, track.spots!.them![1]);
   const stylistAt = new THREE.Vector3(track.staffFrom![0], 0, track.staffFrom![1]);
-  const mine = OUTFITS.filter((o) => o.gender === gender && o.occasion !== "uniform");
+  // Not maternity pieces: they're made for every occasion, so they'd muddle the brief.
+  const mine = OUTFITS.filter((o) => o.gender === gender && o.occasion !== "uniform" && o.occasion !== "maternity");
   const occasions = [...new Set(mine.map((o) => o.occasion))].filter((o) => OCCASION_BRIEF[o]).sort(() => Math.random() - 0.5).slice(0, 3);
   let right = 0;
   const steps: Step[] = [
@@ -2218,6 +2220,8 @@ function styleChallenge(ride: RideDef, track: Track, result: (r: RideResult) => 
           c.camLook = runway.clone().add(new THREE.Vector3(0.5, 1.1, 0));
           tele.phase = `👗 Look ${round + 1}/3: "Something for ${OCCASION_BRIEF[occ]}"`;
           tele.options = choices.map((o) => o.label); rideIO.input.choice = -1;
+          // Fetch all three while the player decides, so the change is instant.
+          choices.forEach((o) => useGLTF.preload(rosterModel(o.id)));
           castLook(c, "stylist", { anim: "talk" });
         },
         update: () => { if (rideIO.input.choice >= 0) { picked = rideIO.input.choice; tele.options = []; return true; } return false; },
@@ -2228,7 +2232,7 @@ function styleChallenge(ride: RideDef, track: Track, result: (r: RideResult) => 
       walk(() => [runway.clone()], 1.2),
       {
         // The runway turn in front of the mirror.
-        enter: (c) => { yawQ(c.quat, 0); c.look({ anim: "idle", pose: "balance", body: "stand", prop: null, wear: choices[picked].id }); },
+        enter: (c) => { yawQ(c.quat, 0); c.look({ anim: "idle", body: "stand", prop: null, wear: choices[picked].id }); },
         update: (c) => {
           c.spin = Math.PI * 2 * ease(Math.min(1, c.t / 1.2));
           if (c.t >= 1.2 && !c.data[`judged${round}`]) {
@@ -2822,7 +2826,8 @@ export function RideRig({ active, look, worn, onEnd }: {
     <>
       <group ref={body}>
         <group ref={spinner}>
-          <Suspense fallback={null}>
+          {/* While a new outfit loads, the player stays in their own clothes (they used to vanish for seconds). */}
+          <Suspense fallback={lk.wear ? <CitizenAvatar look={look} animation={lk.anim} rotation={bodyRot} /> : null}>
             <CitizenAvatar
               look={lk.wear ? { ...(look ?? DEFAULT_LOOK), wear: lk.wear } : look}
               accessories={[...new Set([...(worn ?? []), ...(lk.shades ? ["sunglasses" as const] : []), ...(lk.acc ?? [])])]}
