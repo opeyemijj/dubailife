@@ -586,11 +586,11 @@ export default function HomePage() {
   // The home tour goes first (lib/popups lets it through before the shift); Top users waits for the shift, so it
   // doesn't hold the move-in guide back meanwhile.
   const preShift = !useFirstShiftDone(citizen);
-  // Owner, 2026-12-10: house done (decorated, or "fine as it is") → out to the map; the first visit there opens the
-  // goals (GoalSetup), which lead to the first shift.
+  // Owner, 2026-12-10: house done (decorated, or "I'm fine with my house as it is") → the goals pop up right here,
+  // every time (not only on day 1), and locking them in (or Set later) goes to the first shift (/first-job).
   const finishDecorFirst = () => {
     updateCitizen((c) => ({ ...c, decorFirst: false }));
-    if (preShift) router.push("/explore");
+    openGoalSetup(undefined, { next: "/first-job" });
   };
   useEffect(() => {
     if (!decorFirst || !decorated) return;

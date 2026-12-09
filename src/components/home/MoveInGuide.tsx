@@ -21,8 +21,8 @@ export function MoveInGuide({ name, decorated, hired, onShop, onMove, onDecorato
           <>
             <p className="text-xs font-black uppercase tracking-widest text-emerald-700">✨ Looking good</p>
             <p className="font-black text-lg leading-tight">{hired ? "Your decorator has the key." : "It's starting to feel like home."}</p>
-            <p className="text-sm text-slate-600">{hired ? "You'll hear when they've finished." : "Keep going as long as you like."} Now let&apos;s go out: explore Dubai, set your goals and work your first shift.</p>
-            <button onClick={onDone} className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-black">🗺️ Now explore Dubai</button>
+            <p className="text-sm text-slate-600">{hired ? "You'll hear when they've finished." : "Keep going as long as you like."} Now set your goals in Dubai, then work your first shift.</p>
+            <button onClick={onDone} className="w-full h-12 rounded-2xl bg-emerald-600 text-white font-black">🎯 Set my goals in Dubai</button>
             {!hired && (
               <div className="flex gap-2">
                 <button onClick={onShop} className="flex-1 h-10 rounded-2xl bg-slate-100 font-bold text-sm text-slate-700">🛋️ Buy more</button>

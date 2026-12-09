@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { updateCitizen, useCitizen } from "@/lib/citizenStore";
-import { AppSetup, needsAppSetup } from "@/components/pwa/AppSetup";
 import { FIRST_JOBS, noteShiftDone, guestPay, guestShift, saveGuestShift, trackGuestStep, type FirstJob as JobId } from "@/lib/firstDay";
 import dynamic from "next/dynamic";
 import { gameAudio } from "@/utils/gameAudio";
@@ -52,13 +51,11 @@ export function FirstJob() {
     try { if (localStorage.getItem("dubai_goals_configured")) return; } catch { /* storage blocked */ }
     openGoalSetup();
   }, [signedIn, goals]);
-  // "Not now" (owner, 2026-12-10): the first day opens up as after a shift, then the app and notifications, then the map.
-  const [appSetup, setAppSetup] = useState(false);
+  // "Not now" (owner, 2026-12-10): the first day opens up as after a shift; on the map, the app and notifications.
   const notNow = () => {
     gameAudio.playClickSound();
     noteShiftDone();
-    if (needsAppSetup()) setAppSetup(true);
-    else router.push("/explore");
+    router.push("/explore");
   };
   // The ride there is optional: straight into the shift unless they'd like the taxi or metro first.
   const [ride, setRide] = useState(false);
@@ -141,7 +138,6 @@ export function FirstJob() {
         )}
       </div>
 
-      {appSetup && citizen?.id && <AppSetup userId={citizen.id} afterSignup onClose={() => { setAppSetup(false); router.push("/explore"); }} />}
       {tripJob && <FirstJobTrip job={tripJob} look={citizen?.look} onArrived={arrived} onCancel={() => setTrip(null)} />}
       {job === "karak" && <KarakRush demo={{ day: 1 }} onResult={done} onClose={close} />}
       {(job === "kfc" || job === "mcd") && <KitchenRush kitchen={job} demo={{ level: 1 }} onResult={done} onClose={close} />}

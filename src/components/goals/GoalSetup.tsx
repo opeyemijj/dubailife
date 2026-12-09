@@ -24,8 +24,10 @@ import { POPUP, usePopupTurn, useScreenBusy } from "@/lib/popups";
 const PlanScene = dynamic(() => import("./PlanScene").then((m) => m.PlanScene), { ssr: false });
 
 /** Open the goal order to change it (from the Goals page or the Next step card), on a set of goals if given. */
-export const openGoalSetup = (path?: GoalPath | unknown) =>
-  window.dispatchEvent(new CustomEvent("dubai:goal-setup", { detail: path === "tourist" || path === "resident" ? path : undefined }));
+export const openGoalSetup = (path?: GoalPath | unknown, opts?: { next?: string }) =>
+  window.dispatchEvent(new CustomEvent("dubai:goal-setup", {
+    detail: { path: path === "tourist" || path === "resident" ? path : undefined, next: opts?.next },
+  }));
 /** The homes a tourist can choose from when they become a resident (as at signup). */
 const FIRST_HOMES = ["bed_space", "studio", "one_bedroom"];
 let exploreAsked = false;
@@ -46,6 +48,9 @@ export function GoalSetup() {
   // Which set is showing: chosen here, or opened on one (the hotel room opens Tourist), else the plan's own set,
   // else how they arrived (a home or a hotel).
   const [picked, setPicked] = useState<GoalPath | null>(null);
+  // Where a resident's plan (or "Set later") goes next when the opener says so: the house's guide sends a new
+  // player to their first shift (owner, 2026-12-10), whatever day it is.
+  const [next, setNext] = useState<string | null>(null);
   // Becoming a resident without a home yet: a home to choose before the plan is saved.
   const life = useLifeLoop();
   const [home, setHome] = useState<string | null>(null);
@@ -58,19 +63,22 @@ export function GoalSetup() {
   useEffect(() => {
     const open = (e: Event) => {
       setEditing(true); setOrder(null); setNote(null); setDismissed(false); setHome(null);
-      setPicked(((e as CustomEvent).detail as GoalPath | undefined) ?? null);
+      const d = (e as CustomEvent).detail as { path?: GoalPath; next?: string } | undefined;
+      setPicked(d?.path ?? null);
+      setNext(d?.next ?? null);
     };
     window.addEventListener("dubai:goal-setup", open);
     return () => window.removeEventListener("dubai:goal-setup", open);
   }, []);
 
   const firstTime = !!status && !status.order;
-  // Owner, 2026-12-10: a new player's first visit to the map, once the house is done, sets their goals in Dubai
-  // (straight away: the Day-1 popup hold would keep the usual turn back until after the shift); the plan then leads
-  // to the first shift. Once per visit, so "Set later" sticks.
+  // A new player who reached the map without setting goals in the house (owner, 2026-12-10, the house's guide opens
+  // them first): the first map visit asks, straight away, then the first shift. Once, so "Set later" sticks.
   const houseDone = !(citizen?.decorFirst && isNewCitizen(citizen));
   useEffect(() => {
-    if (exploreAsked || !citizen?.id || !firstTime || !preShift || !houseDone || !route.startsWith("/explore")) return;
+    let configured = false;
+    try { configured = !!localStorage.getItem("dubai_goals_configured"); } catch { /* storage blocked */ }
+    if (exploreAsked || configured || !citizen?.id || !firstTime || !preShift || !houseDone || !route.startsWith("/explore")) return;
     exploreAsked = true;
     openGoalSetup();
   }, [citizen?.id, firstTime, preShift, houseDone, route]);
@@ -129,6 +137,7 @@ export function GoalSetup() {
     setOrder(null);
     setDismissed(true);
     setPicked(null);
+    setNext(null);
     if (typeof window !== "undefined") {
       try { localStorage.setItem("dubai_goals_configured", "true"); } catch {}
       window.dispatchEvent(new CustomEvent("dubai:goal-setup-completed"));
@@ -140,6 +149,7 @@ export function GoalSetup() {
       return;
     }
     if (to === null) return;
+    if (next && path === "resident") { if (!route.startsWith(next)) router.push(next); return; }
     if (preShift && path === "resident" && !route.startsWith("/first-job")) router.push("/first-job");
   };
   return (
@@ -235,7 +245,7 @@ export function GoalSetup() {
                 {busy ? "Saving…" : editing && status.order && mine === path ? "Save my order"
                   : path === "tourist" ? (firstTime || mine !== path ? "Lock in my trip · let's go!" : "Save my order")
                   : mine === "tourist" ? "Become a resident"
-                  : preShift ? "Lock in my plan · now my first job" : "Lock in my plan"}
+                  : preShift || next ? "Lock in my plan · now my first job" : "Lock in my plan"}
               </button>
             </div>
           </div>
