@@ -52,7 +52,7 @@ export function FirstJobTrip({ job, look, onArrived, onCancel }: {
 
   return (
     <ModalPortal>
-      <div className="fixed inset-0 z-[300] bg-gradient-to-b from-slate-900 via-indigo-950 to-amber-900 text-white flex flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <div className="fixed inset-0 z-[300] overflow-y-auto bg-gradient-to-b from-slate-900 via-indigo-950 to-amber-900 text-white flex flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         {stage === "choose" ? (
           <div className="max-w-md w-full mx-auto flex-1 flex flex-col">
             <header className="flex items-center gap-3">
@@ -62,7 +62,7 @@ export function FirstJobTrip({ job, look, onArrived, onCancel }: {
                 <h1 className="text-xl font-black leading-tight">Get to {job.name}</h1>
               </div>
             </header>
-            <div className="flex-1 flex flex-col items-center justify-center text-center gap-2 py-6">
+            <div className="flex-1 flex flex-col items-center justify-center text-center gap-2 py-4">
               <p className="text-6xl" aria-hidden>🧍</p>
               <p className="text-lg font-black">You&apos;re on the side of the road outside The Dubai Mall.</p>
               <p className="text-sm text-white/75">{job.boss.name}, {job.boss.role} at {job.name}, is expecting you. How will you get there?</p>

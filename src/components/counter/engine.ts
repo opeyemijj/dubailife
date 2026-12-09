@@ -79,7 +79,7 @@ export function freshLive(def: CounterDef, r: Rules): Live {
   };
 }
 
-const ready = (s: Live, c: Cell) => !!c.item && s.t >= c.start + c.dur;
+export const ready = (s: Live, c: Cell) => !!c.item && s.t >= c.start + c.dur;
 const pop = (s: Live, text: string, where: string) => { s.pops.push({ id: s.nextId++, text, at: s.t, where }); s.pops = s.pops.slice(-8); };
 
 /** One step of the clock: customers come and lose patience, food cooks and burns. Returns what happened (for sounds). */

@@ -4,9 +4,9 @@
   "party": { "tiers": [ { "count": 3, "aed": 5000 }, { "count": 5, "aed": 15000 }, { "count": 10, "aed": 50000 } ] },
   "space": { "tiers": [ { "count": 5, "aed": 5000 }, { "count": 10, "aed": 25000 }, { "count": 20, "aed": 50000 } ] },
   "inviteJoin": { "aed": 5000, "perDay": 10 },
-  "signup": { "aed": 25000, "playMinutes": 10 },
+  "signup": { "aed": 2500, "playMinutes": 10 },
   "gameWin": { "aed": 2000, "perDay": 5 },
   "attend": { "aed": 2000, "perDay": 1 },
   "followTop": { "aed": 5000, "follows": 5 },
-  "friendDay3": { "aed": 10000, "day": 3 }
+  "friendDay3": { "aed": 25000, "day": 3 }
 }

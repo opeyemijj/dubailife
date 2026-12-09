@@ -2,6 +2,20 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-friends-who-stay",
+      "date": "2026-12-09",
+      "title": "💌 Friends who stay pay the most",
+      "body": "Bring a friend with your link: AED 2,500 when they join, then AED 25,000 for each of you when they're back on their Day 3. The friend missions are on the same scale.",
+      "url": "/wiki/top-users#rewards"
+    },
+    {
+      "id": "2026-12-09-learn-by-doing",
+      "date": "2026-12-09",
+      "title": "☕ Learn your first shift by doing it",
+      "body": "Your first Karak, KFC or McDonald's shift now shows you what to tap next, one step at a time, and the clock waits until you've served your first customer. The full guide is in the pause menu.",
+      "url": "/first-job"
+    },
+    {
       "id": "2026-12-09-first-job-trip",
       "date": "2026-12-09",
       "title": "🚕 Your first day: get to work by taxi or metro",

@@ -124,7 +124,7 @@
       "steps": [
         { "text": "Get a job and work a shift a day: wages are paid every Friday.", "cta": "Find a job", "go": "phone:jobs" },
         { "text": "Play the games in Play: a good Karak Rush shift or a cleared level pays AED. Careful: mistakes cost money too.", "cta": "Open Play", "go": "/play" },
-        { "text": "Invite friends: you both get AED 10,000 once they've played 3 days.", "cta": "Invite friends", "go": "invite:" },
+        { "text": "Invite friends: you both get AED 25,000 once they've played 3 days.", "cta": "Invite friends", "go": "invite:" },
         { "text": "Cut your costs: a cheaper home or phone plan in your Blueprint makes your money last longer.", "cta": "My profile", "go": "life:profile" },
         { "text": "See where your money goes: your bills, day by day, are in your wallet.", "cta": "My bills", "go": "/wallet#bills" }
       ],

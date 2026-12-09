@@ -4333,7 +4333,7 @@ const HOUSE_SLIDES = [
   { brand: 'GET YOUR FIRST JOB', tagline: "KARAK HOUSE · KFC · McDONALD'S", badge: 'HIRING NOW', color1: '#92400e', accent: '#fbbf24', category: 'JOBS' },
   { brand: 'CITY NIGHT · 9PM', tagline: 'EVERY NIGHT · A NEW VENUE · MEET REAL PLAYERS', badge: 'TONIGHT', color1: '#7c3aed', accent: '#f0abfc', category: 'EVENT' },
   { brand: 'FRIDAY MARATHON', tagline: '7PM · FREE ENTRY · PRIZES', badge: 'EVERY FRIDAY', color1: '#0f766e', accent: '#5eead4', category: 'EVENT' },
-  { brand: 'BRING A FRIEND', tagline: 'AED 25,000 FOR EACH FRIEND WHO JOINS', badge: 'INVITE', color1: '#065f46', accent: '#34d399', category: 'REWARD' },
+  { brand: 'BRING A FRIEND', tagline: 'AED 25,000 EACH WHEN A FRIEND STAYS 3 DAYS', badge: 'INVITE', color1: '#065f46', accent: '#34d399', category: 'REWARD' },
   { brand: 'YOUR AD HERE', tagline: 'TAP TO ADVERTISE · 10 SLOTS', badge: 'ADVERTISE', color1: '#064e3b', accent: '#34d399', category: 'AVAILABLE' },
 ];
 

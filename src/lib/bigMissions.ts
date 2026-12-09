@@ -14,7 +14,7 @@ export const BIG_MISSIONS = CONFIG.missions;
 export type BigMissionId = "invite5" | "party10" | "chain3";
 export const BIG_TOTAL = BIG_MISSIONS.reduce((s, m) => s + m.aed, 0);
 export interface MyBigMissions { progress: Record<BigMissionId, number>; paid: BigMissionId[]; inviteEarned?: number; eligible: boolean; verified: boolean }
-/** Invite 5 friends: paid per friend as each joins (the signup reward, src/data/social/rewards.json), five make the AED 125,000. */
+/** Invite 5 friends: paid per friend as each joins (the signup reward, src/data/social/rewards.json), then the friendDay3 reward on their Day 3; five friends who stay make the AED 137,500. */
 export const PER_FRIEND = REWARDS.signup.aed;
 
 /** "AED 125k". */

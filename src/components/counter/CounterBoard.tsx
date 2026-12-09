@@ -14,7 +14,7 @@ import dynamic from "next/dynamic";
 import { gameAudio } from "@/utils/gameAudio";
 import type { AvatarLookProps } from "@/components/avatar/roster";
 import { TILL_PX } from "./CounterScene3D";
-import { canPick, drop, hint, itemOf, open, parseSpot, tap, tick, type CounterDef, type Live, type Result, type Rules, type Spot } from "./engine";
+import { canPick, drop, hint, itemOf, open, parseSpot, ready, tap, tick, type CounterDef, type Live, type Result, type Rules, type Spot } from "./engine";
 
 export interface Theme { bg: string; wall: string; stripe: string; counter: string; top: string; accent: string; accentText: string;
   /** The name over the counter, and the line under it. */
@@ -23,7 +23,8 @@ const W = 844, H = 390;
 
 const Scene3D = dynamic(() => import("./CounterScene3D").then((m) => m.CounterScene3D), { ssr: false });
 
-/** How to play, pointing at the real board (src/data/guide/tours.json "games.counter"): the first time on this device. */
+/** How to play, pointing at the real board (src/data/guide/tours.json "games.counter"): from the pause menu. The first
+ *  time on this device you learn by doing instead (the coach below): the re-test, 2026-12-09. */
 const HOW_TO = TOURS.games.counter as Tour;
 const HOW_TO_SEEN = "dl-tour-counter";
 const howToSeen = () => { try { return localStorage.getItem(HOW_TO_SEEN) === "1"; } catch { return true; } };
@@ -43,10 +44,21 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
 }) {
   const [view, setView] = useState<Live>(() => structuredClone(live.current));
   const [held, setHeld] = useState(false);
-  // The walkthrough: the clock waits for it.
-  const [howTo, setHowTo] = useState(() => typeof window !== "undefined" && !howToSeen());
+  // The walkthrough (from the pause menu): the clock waits for it.
+  const [howTo, setHowTo] = useState(false);
   // Stable: the board redraws every frame, and a new callback would restart the walkthrough's step.
   const doneHowTo = useCallback(() => { try { localStorage.setItem(HOW_TO_SEEN, "1"); } catch { /* storage blocked */ } setHowTo(false); }, []);
+  // The first shift on this device: learn by doing. One prompt at a time points at what to touch next and moves on
+  // when you do it; the clock and the customer's patience wait until your first serve.
+  const [coach, setCoach] = useState(() => typeof window !== "undefined" && !howToSeen());
+  const coachRef = useRef(coach);
+  useEffect(() => { coachRef.current = coach; }, [coach]);
+  const [coachDone, setCoachDone] = useState(false);
+  const endCoach = useCallback((served: boolean) => {
+    try { localStorage.setItem(HOW_TO_SEEN, "1"); } catch { /* storage blocked */ }
+    setCoach(false);
+    if (served) { setCoachDone(true); setTimeout(() => setCoachDone(false), 2600); }
+  }, []);
   const [vp, setVp] = useState({ w: 844, h: 390 });
   const [valid, setValid] = useState<string[]>([]);
   const [hover, setHover] = useState<string | null>(null);
@@ -80,6 +92,14 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
       if (!stopRef.current && !s.over) {
         const ev = tick(def, rules, s, dt);
         if (ev.burnt || ev.left) gameAudio.sfx("error");
+        // Coaching: the cooking runs, but the shift's clock, the customer's patience and the next customer wait.
+        if (coachRef.current) {
+          s.len += dt;
+          const waiting = s.customers.filter((c) => c.state === "wait");
+          for (const c of waiting) c.patience = Math.min(c.max, c.patience + dt);
+          if (waiting.length) s.spawnIn += dt;
+          if (s.served > 0) { coachRef.current = false; endCoach(true); }
+        }
       }
       if (now - shown > 80) { shown = now; setView(structuredClone(s)); }
       if (now - saved > 3000 && !s.over) { saved = now; calls.current.onSave?.(); }
@@ -88,7 +108,7 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [def, rules, live]);
+  }, [def, rules, live, endCoach]);
   useEffect(() => { if (!view.over) overSent.current = false; }, [view.over]);
   useEffect(() => {
     const away = (e: Event) => { if (e.type === "pagehide" || document.hidden) { setHeld(true); calls.current.onSave?.(); } };
@@ -180,8 +200,9 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
   const boxes = open(def, rules.level).filter((s) => s.kind !== "cook");
   const slotCount = cookers.reduce((a, s) => a + (v.cells[s.id]?.length ?? 0), 0);
   const slot = Math.max(54, Math.min(80, Math.floor((W - 24 - cookers.length * 14) / Math.max(1, slotCount + cookers.length * 0.85))));
-  const ring = (key: string) => (hover === key ? "ring-4 ring-white scale-105" : valid.includes(key) ? "ring-2 ring-emerald-300" : "");
-  const tip = hints ? hint(def, rules, v) : "";
+  const step = coach ? coachStep(def, rules, v) : null;
+  const ring = (key: string) => (hover === key ? "ring-4 ring-white scale-105" : valid.includes(key) ? "ring-2 ring-emerald-300" : step?.key === key ? "ring-4 ring-amber-300 animate-pulse" : "");
+  const tip = hints && !coach ? hint(def, rules, v) : "";
   const popsAt = (where: string) => v.pops.filter((p) => p.where === where);
 
   return (
@@ -267,7 +288,7 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
         <div className="absolute inset-x-0 bottom-0 h-[120px] px-2 flex items-center justify-center gap-3.5" style={{ background: "linear-gradient(#94a3b8 0, #cbd5e1 6px, #64748b 7px, #475569 60%, #334155 100%)" }}>
           {cookers.map((st, ci) => (
             <div key={st.id} className="flex items-center gap-1 rounded-2xl p-1" style={{ background: "linear-gradient(#1f2937, #111827)", boxShadow: "0 6px 10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15)" }}>
-              <div data-tour={ci === 0 ? "cb-cooker" : undefined} data-spot={`station:${st.id}`} className="flex flex-col items-center justify-center rounded-xl bg-amber-100 text-slate-900 shadow" style={{ width: slot * 0.85, height: slot + 18 }}>
+              <div data-tour={ci === 0 ? "cb-cooker" : undefined} data-spot={`station:${st.id}`} className={`flex flex-col items-center justify-center rounded-xl bg-amber-100 text-slate-900 shadow ${ring(`station:${st.id}`)}`} style={{ width: slot * 0.85, height: slot + 18 }}>
                 <span className="leading-none" style={{ fontSize: slot * 0.5 }}>{itemOf(def, st.makes!).icon}</span>
                 <span className="text-[9px] font-black leading-tight text-center mt-0.5">{st.label}</span>
               </div>
@@ -296,6 +317,13 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
         </div>
 
         {tip && !stopped && <p className="absolute left-2 top-[152px] z-10 max-w-[460px] pointer-events-none"><span className="inline-block rounded-full bg-black/75 px-3 py-1 text-xs font-bold">{tip}</span></p>}
+        {step && !stopped && (
+          <div className="absolute left-2 top-[146px] z-20 max-w-[520px] flex items-center gap-2" onPointerDown={(e) => e.stopPropagation()}>
+            <span className="inline-flex items-center gap-2 rounded-2xl bg-amber-300 text-amber-950 px-3.5 py-2 text-sm font-black shadow-xl"><span className="text-xl leading-none">{step.icon}</span>{step.text}</span>
+            <button onClick={() => endCoach(false)} className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white/80">Skip</button>
+          </div>
+        )}
+        {coachDone && <p className="absolute inset-x-0 top-[100px] z-20 text-center pointer-events-none"><span className="inline-block rounded-2xl bg-emerald-500 px-4 py-2 text-lg font-black shadow-xl">✅ First customer served! Now the clock is running</span></p>}
         {v.combo > 1 && v.t - v.lastServe < 1.5 && <p className="absolute inset-x-0 top-[110px] text-center text-3xl font-black text-amber-300 drop-shadow pointer-events-none animate-bounce">Combo ×{v.combo}!</p>}
 
         {held && !paused && (
@@ -317,6 +345,36 @@ export function CounterBoard({ def, rules, live, theme, title, target, hints, st
       <style>{"@keyframes cb-in{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}"}</style>
     </div>
   );
+}
+
+/** The coach's next prompt on the first shift: what to touch (a spot key to light up) and what to do with it. */
+function coachStep(def: CounterDef, r: Rules, s: Live): { key: string | null; icon: string; text: string } {
+  const waiting = s.customers.filter((c) => c.state === "wait");
+  if (!waiting.length) return { key: null, icon: "🧍", text: "Your first customer is coming. Their order shows in a bubble." };
+  const want = waiting.flatMap((c) => c.order);
+  for (const [st, cs] of Object.entries(s.cells)) {
+    const i = cs.findIndex((c) => c.item === "burnt");
+    if (i >= 0) { const bin = def.stations.find((x) => x.kind === "bin"); return { key: bin ? `station:${bin.id}` : `cell:${st}:${i}`, icon: "🗑️", text: "Burnt! Drag it into the bin" }; }
+  }
+  const pi = s.plates.findIndex((p) => p.length && p.some((it) => want.includes(it)));
+  if (pi >= 0) {
+    const missing = waiting[0].order.filter((o) => !s.plates[pi].includes(o));
+    if (!missing.length) return { key: `cust:${waiting[0].id}`, icon: "👉", text: "Now drag the plate onto the customer" };
+  }
+  for (const [st, cs] of Object.entries(s.cells)) {
+    const i = cs.findIndex((c) => c.item && ready(s, c) && want.includes(c.item));
+    if (i >= 0) return { key: `cell:${st}:${i}`, icon: "🍽️", text: `${itemOf(def, cs[i].item!).icon} is ready! Drag it onto a plate` };
+  }
+  for (const [st, cs] of Object.entries(s.cells)) {
+    const i = cs.findIndex((c) => c.item && c.item !== "burnt" && !ready(s, c));
+    if (i >= 0) return { key: `cell:${st}:${i}`, icon: "⏳", text: "Cooking… wait till the ring turns green" };
+  }
+  const need = waiting[0].order.find((o) => !(pi >= 0 && s.plates[pi].includes(o))) ?? want[0];
+  const cooker = def.stations.find((x) => x.kind === "cook" && x.makes === need);
+  if (cooker) return { key: `station:${cooker.id}`, icon: "👆", text: `They want ${itemOf(def, need).icon}: tap the ${cooker.label.toLowerCase()} to cook it` };
+  const box = def.stations.find((x) => x.kind === "source" && x.makes === need);
+  if (box) return { key: `station:${box.id}`, icon: "👆", text: `Drag ${itemOf(def, need).icon} onto a plate` };
+  return { key: null, icon: "💡", text: hint(def, r, s) || "Serve the customer their order" };
 }
 
 /** What you're dragging, drawn once when the drag starts. */

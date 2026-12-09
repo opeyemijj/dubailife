@@ -136,7 +136,7 @@ function BigMissionsSheet({ data, username, onClose }: { data: MyBigMissions | n
                       </div>
                     ) : (
                       <div className="mt-3">
-                        <WhatsAppButton onClick={() => send(`${msg.trim()}\n\nTip: once you're in, invite 5 friends and you earn AED 125,000 too!`)} label="Invite friends who'll invite theirs" />
+                        <WhatsAppButton onClick={() => send(`${msg.trim()}\n\nTip: once you're in, invite 5 friends who stay and you earn AED 137,500 too!`)} label="Invite friends who'll invite theirs" />
                       </div>
                     )}
                 </div>
