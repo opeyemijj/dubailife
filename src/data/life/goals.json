@@ -248,6 +248,156 @@
       ]
     }
   ],
+  "tourist": {
+    "_note": "Tourist goals (owner, 2026-12-09): a visitor's trip instead of a resident's life; 'order' is the default (your hotel first, then any order), 'friends' is shared with the resident goals. Choosing them starts a 30-day visit (visas.json visit). 'lowMoney': below this the trip page (/lets-go) offers ways to earn (games, a party, invites) or a job. Mirrored in *_tourist_goals.sql like the rest.",
+    "lowMoney": 3000,
+    "pinned": [
+      "stay"
+    ],
+    "order": [
+      "stay",
+      "shop",
+      "party",
+      "yacht",
+      "sights",
+      "beach",
+      "friends"
+    ],
+    "goals": [
+      {
+        "id": "stay",
+        "icon": "🏨",
+        "title": "Check into your hotel",
+        "why": "Your base in Dubai: a room to sleep in between days out.",
+        "aed": 200,
+        "xp": 50,
+        "pillar": "wellbeing",
+        "steps": [
+          {
+            "id": "booked",
+            "title": "Book a room",
+            "done": "booked",
+            "href": "/hotels"
+          },
+          {
+            "id": "in",
+            "title": "Check in and go up to your room",
+            "done": "checkedIn",
+            "href": "/hotels"
+          }
+        ]
+      },
+      {
+        "id": "shop",
+        "icon": "🛍️",
+        "title": "Go on a shopping spree",
+        "why": "The Dubai Mall has every brand. Find a look for your nights out.",
+        "aed": 500,
+        "xp": 100,
+        "pillar": "wellbeing",
+        "steps": [
+          {
+            "id": "first",
+            "title": "Buy something to wear at The Dubai Mall",
+            "done": "shopped",
+            "href": "/place/dubai-mall"
+          },
+          {
+            "id": "three",
+            "title": "Buy three things to wear",
+            "done": "spree",
+            "href": "/place/dubai-mall"
+          }
+        ]
+      },
+      {
+        "id": "party",
+        "icon": "🪩",
+        "title": "Party at BLU Dubai",
+        "why": "Dance with real players and make your first friends in Dubai.",
+        "aed": 300,
+        "xp": 100,
+        "pillar": "wellbeing",
+        "steps": [
+          {
+            "id": "blu",
+            "title": "Go to BLU Dubai",
+            "done": "blu",
+            "href": "/place/blu-dubai"
+          },
+          {
+            "id": "friend",
+            "title": "Make a friend",
+            "done": "friend",
+            "href": "/explore"
+          }
+        ]
+      },
+      {
+        "id": "yacht",
+        "icon": "🛥️",
+        "title": "Go to a yacht party",
+        "why": "Sail out of Dubai Harbour with the skyline behind you.",
+        "aed": 500,
+        "xp": 100,
+        "pillar": "wellbeing",
+        "steps": [
+          {
+            "id": "board",
+            "title": "Board a yacht at Dubai Harbour",
+            "done": "yacht",
+            "href": "/place/dubai-harbour-marina"
+          }
+        ]
+      },
+      {
+        "id": "sights",
+        "icon": "🏙️",
+        "title": "See the sights",
+        "why": "The top of the tallest building in the world, then the desert.",
+        "aed": 1000,
+        "xp": 150,
+        "pillar": "learning",
+        "steps": [
+          {
+            "id": "burj",
+            "title": "Go up the Burj Khalifa",
+            "done": "burjTop",
+            "href": "/place/burj-khalifa"
+          },
+          {
+            "id": "dunes",
+            "title": "Go dune bashing in the desert",
+            "done": "dunes",
+            "href": "/dune"
+          }
+        ]
+      },
+      {
+        "id": "beach",
+        "icon": "🏖️",
+        "title": "Beach and water park day",
+        "why": "Sun, sea and the slides at Wild Wadi.",
+        "aed": 300,
+        "xp": 100,
+        "pillar": "wellbeing",
+        "steps": [
+          {
+            "id": "beach",
+            "title": "Spend a day at the beach",
+            "done": "beachDay",
+            "href": "/place/kite-beach"
+          },
+          {
+            "id": "slides",
+            "title": "Go to a water park",
+            "done": "waterpark",
+            "href": "/place/wild-wadi"
+          }
+        ]
+      }
+    ]
+  },
   "careers": {
     "_note": "What to study for each job on the board (by title): the course page, or the Driving Academy for a license. Shown when you don't qualify yet.",
     "Front desk host": {

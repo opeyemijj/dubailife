@@ -144,7 +144,8 @@ import {
 } from "@/lib/presence";
 import { matesInRoom, useBedspace } from "@/lib/bedspace";
 import { openPhone } from "@/components/layout/PhoneOverlay";
-import { useLifeLoop } from "@/lib/lifeLoop";
+import { syncLife, useLifeLoop } from "@/lib/lifeLoop";
+import { myStay } from "@/lib/hotels";
 import { WardrobeModal } from "@/components/avatar/WardrobeModal";
 import { getPendingVenue, clearPendingVenue } from "@/components/city/VenueDressCodeModal";
 import { gainSkill, lifeEvent } from "@/lib/life";
@@ -452,6 +453,16 @@ export default function HomePage() {
   }, [homesHere, citizen?.activeFlatId, partnersHere, here.city]);
   // Away from every home of mine (in a city where I have none): the room isn't shown, AwayFromHome is.
   const awayFromHome = here.city !== "dubai" && flats !== null && !activeFlat;
+  // A tourist (checked into a hotel at signup, owner 2026-12-09) has no home of their own: Home is their hotel
+  // room, or their trip page between stays. Once they become a resident (GoalSetup) this is their home again.
+  const touristNoHome = citizen?.arrivedAs === "tourist" && !!life && !life.blueprint && !life.hasHome && flats !== null && !flats.length && !partnerHomes.length;
+  useEffect(() => {
+    if (citizen?.arrivedAs === "tourist" && !life) { void syncLife(); return; }
+    if (!touristNoHome) return;
+    let live = true;
+    void myStay().then((r) => { if (live) router.replace(r.data ? `/hotel/${r.data.id}` : "/lets-go"); });
+    return () => { live = false; };
+  }, [citizen?.arrivedAs, life, touristNoHome, router]);
   // The partner whose home I'm in now (if it's theirs), and the first partner who moved me in (the shortcut to theirs).
   const guestShare = guestShares.find((h) => h.flat === activeFlat?.id) ?? null;
   const firstGuestShare = guestShares[0] ?? null;

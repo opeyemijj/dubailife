@@ -95,6 +95,8 @@ export interface Citizen {
   createdAt: string;
   /** Just signed up: making their home theirs comes first, then their goals. */
   decorFirst?: boolean;
+  /** Chose "I'll check into a hotel" when signing up (a visitor): their goals open on the tourist ones. */
+  arrivedAs?: "resident" | "tourist";
 }
 
 /** Fields the client may save into profiles.citizen (identity and wallet live in their own columns). */

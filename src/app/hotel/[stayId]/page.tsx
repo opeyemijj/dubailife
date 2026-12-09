@@ -14,9 +14,13 @@ import { gameAudio } from "@/utils/gameAudio";
 import { cityOfPlace } from "@/lib/city/cities";
 import { useCurrentCity } from "@/lib/city/presence";
 import { AwayCard } from "@/components/city/CityGate";
+import { openGoalSetup } from "@/components/goals/GoalSetup";
+import { useGoals } from "@/lib/goals";
 
-export default function StayPage({ params }: { params: Promise<{ stayId: string }> }) {
+export default function StayPage({ params, searchParams }: { params: Promise<{ stayId: string }>; searchParams: Promise<{ first?: string }> }) {
   const { stayId } = use(params);
+  // Just checked in from onboarding ("I'll check into a hotel"): the room first, then the trip goals.
+  const first = use(searchParams).first === "1";
   const id = Number(stayId);
   const { citizen } = useRequireCitizen();
   const router = useRouter();
@@ -26,6 +30,13 @@ export default function StayPage({ params }: { params: Promise<{ stayId: string 
   const [menu, setMenu] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const here = useCurrentCity();
+  const { status: goals } = useGoals(citizen?.id);
+  const [planned, setPlanned] = useState(false);
+  useEffect(() => {
+    const done = () => setPlanned(true);
+    window.addEventListener("dubai:goal-setup-completed", done);
+    return () => window.removeEventListener("dubai:goal-setup-completed", done);
+  }, []);
 
   const load = useCallback(async () => { const r = await stayById(id); setStay(r.data ?? null); }, [id]);
   useEffect(() => { const t = setTimeout(() => void load(), 0); const tick = setInterval(() => setNow(Date.now()), 60_000); return () => { clearTimeout(t); clearInterval(tick); }; }, [load]);
@@ -34,7 +45,7 @@ export default function StayPage({ params }: { params: Promise<{ stayId: string 
   if (stay === undefined) return <Lobby><p className="text-white/70">One moment…</p></Lobby>;
   // A stay in the other city: you check in (and sleep) where the hotel is.
   if (stay && here.ready && cityOfPlace(stay.place_id) !== here.city) return <AwayCard here={here.city} there={cityOfPlace(stay.place_id)} what={stay.hotel_name} />;
-  if (stay === null) return <Lobby><p className="font-black">We couldn&apos;t find that booking.</p><Link href="/hotels" className="inline-block mt-3 h-11 leading-[2.75rem] px-5 rounded-full bg-amber-400 text-slate-950 font-black">Book a suite</Link></Lobby>;
+  if (stay === null) return <Lobby><p className="font-black">We couldn&apos;t find that booking.</p><Link href="/hotels" className="inline-block mt-3 h-11 leading-[2.75rem] px-5 rounded-full bg-amber-400 text-slate-950 font-black">Book a room</Link></Lobby>;
   const suite = suiteOf(stay.suite);
   const over = stay.status === "checked_out" || Date.parse(stay.check_out_by) <= now;
 
@@ -106,6 +117,16 @@ export default function StayPage({ params }: { params: Promise<{ stayId: string 
         <button onClick={() => setMenu(true)} className="h-10 px-3 shrink-0 rounded-full bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1"><ConciergeBell className="w-4 h-4" /> Room service</button>
         <button onClick={() => void leave(true)} className="h-10 px-3 shrink-0 rounded-full bg-slate-950/85 text-white text-xs font-black">Check out</button>
       </div>
+      {/* A visitor's first look at the room, then their trip goals (GoalSetup opens on the tourist ones). */}
+      {(first || citizen?.arrivedAs === "tourist") && goals && !goals.order && !planned && (
+        <div className="absolute inset-x-3 bottom-[max(6.5rem,calc(env(safe-area-inset-bottom)+6rem))] z-40">
+          <div className="mx-auto max-w-sm rounded-3xl bg-white text-slate-900 p-4 shadow-2xl space-y-2">
+            <p className="text-lg font-black leading-tight">🎉 Welcome to Dubai, @{citizen?.username}!</p>
+            <p className="text-sm text-slate-600">Your room is ready. Look around, then plan your trip: shopping, a party at BLU, a yacht and the sights.</p>
+            <button onClick={() => openGoalSetup("tourist")} className="w-full h-12 rounded-2xl bg-amber-400 text-slate-950 font-black">🗺️ Plan my trip</button>
+          </div>
+        </div>
+      )}
       {toast && <div className="absolute top-20 left-1/2 -translate-x-1/2 z-50 rounded-full bg-slate-950/90 text-white px-4 py-2 text-sm font-bold max-w-[92vw] text-center">{toast}</div>}
       {menu && (
         <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Room service">

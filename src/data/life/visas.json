@@ -1,6 +1,12 @@
 {
   "_note": "Five-tier visa ladder (design spec section 11). Fictional in-game statuses, not immigration advice. Lengths and fines are mirrored in public.visa_days() / life_sync().",
   "overstayFinePerDay": 50,
+  "visit": {
+    "_note": "A tourist visit (tourist goals): 30 days from setting tourist goals; from 5 days before the end (or after it) extend by 30 days for the fee (before priceX) plus overstayFinePerDay for each day over, or become a resident. Mirrored in public.visit_rule() (*_tourist_goals.sql).",
+    "days": 30,
+    "fee": 500,
+    "opensDaysBefore": 5
+  },
   "tiers": [
     {
       "id": "VISIT",

@@ -6,12 +6,16 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { refreshCitizen } from "@/lib/citizenStore";
+import { reloadVisit } from "@/lib/visit";
 import GOALS from "@/data/life/goals.json";
 
 export { GOALS };
-export type Goal = (typeof GOALS.goals)[number];
+export type Goal = (typeof GOALS.goals)[number] | (typeof GOALS.tourist.goals)[number];
 export type GoalStep = Goal["steps"][number] & { href?: string; action?: string };
 export type GoalId = Goal["id"];
+/** Two sets of goals (owner, 2026-12-09): a resident's life (a home, a job, school…) or a tourist's trip (your hotel,
+ *  shopping, BLU, a yacht, the sights…). Either can be chosen, and changed later. */
+export type GoalPath = "resident" | "tourist";
 export interface GoalStatus {
   order: GoalId[] | null;
   setAt: string | null;
@@ -19,11 +23,22 @@ export interface GoalStatus {
   claimed: GoalId[];
 }
 
-export const goalOf = (id: string) => GOALS.goals.find((g) => g.id === id) as Goal | undefined;
+const ALL: Goal[] = [...GOALS.goals, ...GOALS.tourist.goals];
+export const goalOf = (id: string) => ALL.find((g) => g.id === id) as Goal | undefined;
 export const DEFAULT_ORDER = GOALS.goals.map((g) => g.id) as GoalId[];
+export const TOURIST_ORDER = GOALS.tourist.order as GoalId[];
+export const orderFor = (path: GoalPath) => (path === "tourist" ? TOURIST_ORDER : DEFAULT_ORDER);
+export const pinnedFor = (path: GoalPath): string[] => (path === "tourist" ? GOALS.tourist.pinned : GOALS.pinned);
+/** Which goals a plan is (a tourist's starts with the hotel), or null before there's a plan. */
+export const pathOf = (order: readonly string[] | null | undefined): GoalPath | null =>
+  !order?.length ? null : order[0] === GOALS.tourist.pinned[0] ? "tourist" : "resident";
+/** Is this player on the tourist goals? */
+export const isTourist = (s: GoalStatus | null | undefined) => pathOf(s?.order) === "tourist";
 
-/** Why an order can't be used (or null when it's fine): a home and a job first, a license before a car. */
+/** Why an order can't be used (or null when it's fine): a home and a job first, a license before a car (residents);
+ *  the hotel first (tourists). */
 export function orderProblem(order: string[]): string | null {
+  if (pathOf(order) === "tourist") return null;
   if (order[0] !== GOALS.pinned[0] || order[1] !== GOALS.pinned[1]) return "A home and a job come first.";
   for (const [later, first] of GOALS.after) {
     if (order.indexOf(later) < order.indexOf(first)) return `${goalOf(later)?.title} has to come after ${goalOf(first)?.title.toLowerCase()}.`;
@@ -42,7 +57,8 @@ export function currentGoal(s: GoalStatus | null): Goal | undefined {
 /** How far through your Dubai story you are: steps done across every goal (claimed goals count in full). */
 export function lifeProgress(s: GoalStatus | null) {
   let done = 0, all = 0;
-  for (const g of GOALS.goals) for (const st of g.steps) { all++; if (goalClaimed(s, g.id) || stepDone(s, st)) done++; }
+  const mine = (s?.order ?? DEFAULT_ORDER).map(goalOf).filter((g): g is Goal => !!g);
+  for (const g of mine) for (const st of g.steps) { all++; if (goalClaimed(s, g.id) || stepDone(s, st)) done++; }
   return all ? done / all : 0;
 }
 
@@ -50,6 +66,7 @@ const ERRORS: Record<string, string> = {
   bad_order: "That order doesn't work: a home and a job first, and a license before a car.",
   not_done: "Finish every step first.",
   already_claimed: "You've already collected this one.",
+  bad_goals: "That plan is missing a goal. Try again.",
 };
 const friendly = (m: string) => ERRORS[Object.keys(ERRORS).find((k) => m.includes(k)) ?? ""] ?? "Something went wrong. Try again.";
 
@@ -84,6 +101,8 @@ export function useGoals(me: string | null | undefined) {
 export async function setGoals(order: string[]) {
   const { error } = await supabase().rpc("set_goals", { p_order: order });
   if (error) return { error: friendly(error.message) };
+  // Tourist goals start a visit; resident goals end it.
+  void reloadVisit();
   await reloadGoals();
   return {};
 }

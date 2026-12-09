@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-09-tourist",
+      "date": "2026-12-09",
+      "title": "🧳 Visiting Dubai? Check into a hotel",
+      "body": "New players can move into a home or check into a hotel (Standard rooms from AED 600 a night). Tourists get trip goals instead of a job: a shopping spree, BLU, a yacht party, the Burj and the dunes.",
+      "url": "/lets-go"
+    },
+    {
       "id": "2026-12-09-first-shift-explore",
       "date": "2026-12-09",
       "title": "🗺️ First shift done? Explore Dubai",

@@ -25,6 +25,7 @@ import { MoveInWalk } from "@/components/onboarding/MoveInWalk";
 import { clearSignupDraft, updateSignupDraft, useSignupDraft } from "@/lib/signupDraft";
 import { ONBOARDING_STEPS, type OnboardingStep } from "@/lib/onboardingSteps";
 import { clearPendingVenue } from "@/components/city/VenueDressCodeModal";
+import { bookHotel, checkIn, HOTELS, hotelsIn } from "@/lib/hotels";
 
 
 const DEFAULT_LOOK: AvatarLookProps = { gender: "woman", preset: defaultPreset("woman"), bodyType: "Hourglass" };
@@ -50,6 +51,10 @@ const HOME_TAGS: Record<string, { label: string; cls: string }> = {
   villa: { label: "Expat Trap ⚠️", cls: "bg-rose-100 text-rose-700" },
 };
 
+/** "I'll check into a hotel" (owner, 2026-12-09: residents and tourists): the hotels shown first, then all of them. */
+const FIRST_HOTELS = ["address-downtown", "palace-downtown", "address-skyview", "grand-hyatt-dubai"];
+const DEFAULT_NIGHTS = 3;
+
 type Updater<T> = T | ((prev: T) => T);
 const resolve = <T,>(u: Updater<T>, prev: T): T => (typeof u === "function" ? (u as (p: T) => T)(prev) : u);
 
@@ -65,6 +70,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   const [announce, setAnnounce] = useState(true);
   // From the end of the walk until the next page is up (claiming a guest shift and loading home take seconds).
   const [leaving, setLeaving] = useState(false);
+  const [leaveLabel, setLeaveLabel] = useState("Opening your home…");
   const goIn = async () => {
     setLeaving(true);
     // Came from an invite: straight back to it, now that they're all set up.
@@ -100,6 +106,17 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
   // The home step is the Blueprint housing choice (src/data/life/blueprint.json).
   const selectedHome = BLUEPRINT.housing.some((h) => h.id === draft?.home) ? draft!.home! : DEFAULT_HOME;
   const setSelectedHome = (home: string) => updateSignupDraft({ home });
+  // Or a hotel: a visitor checks into a room (the Standard room unless they pick a suite) for a few nights.
+  const dubaiHotels = hotelsIn("dubai");
+  const firstHotels = FIRST_HOTELS.filter((id) => dubaiHotels.some((h) => h.id === id));
+  const hotelChoice = draft?.hotel;
+  const atHotel = !!hotelChoice?.on;
+  const selectedHotel = dubaiHotels.find((h) => h.id === hotelChoice?.place) ?? dubaiHotels.find((h) => h.id === firstHotels[0]) ?? dubaiHotels[0];
+  const selectedRoom = HOTELS.suites.find((r) => r.id === hotelChoice?.suite) ?? HOTELS.suites[0];
+  const selectedNights = (HOTELS.nights as number[]).includes(hotelChoice?.nights ?? 0) ? hotelChoice!.nights! : DEFAULT_NIGHTS;
+  const setHotel = (h: Partial<NonNullable<typeof hotelChoice>>) => updateSignupDraft((d) => ({ hotel: { on: true, ...d.hotel, ...h } }));
+  const [allHotels, setAllHotels] = useState(false);
+  const hotelTotal = selectedRoom.perNight * selectedNights;
 
   // Onboarding needs a signed-in account without a profile yet. Finished citizens go home;
   // unconfirmed sign-ups wait for their email; skipping past an unfinished personality step goes back.
@@ -133,7 +150,37 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
     }
   };
 
+  // A visitor: the account, then the room booked and checked into, then up to the room (no walk into a home).
+  const handleCheckIntoHotel = async () => {
+    if (!account || !selectedHotel) return;
+    setFinishing(true);
+    setFinishError(null);
+    const result = await createProfile({
+      username: account.username,
+      name: account.name,
+      balance: 50000,
+      game: { look, traits: selectedTraits, dream: selectedDream, home: `${selectedRoom.name}, ${selectedHotel.name}`, arrivedAs: "tourist", arrivalPost: announce },
+    });
+    if (!result.ok) {
+      setFinishing(false);
+      setFinishError(result.error);
+      return;
+    }
+    void sendVerification();
+    const booked = await bookHotel(selectedHotel.id, selectedHotel.name, selectedRoom.id, selectedNights);
+    if (booked.data) await checkIn(booked.data);
+    clearSignupDraft();
+    clearPendingVenue();
+    setLeaveLabel("Checking you in…");
+    setLeaving(true);
+    // An invite waits for nobody; otherwise up to the room (or the hotels, if the booking didn't go through).
+    const pending = pendingInvite();
+    if (pending) return router.push(`/i/${pending}`);
+    router.push(booked.data ? `/hotel/${booked.data}?first=1` : "/hotels");
+  };
+
   const handleFinishOnboarding = async () => {
+    if (atHotel) return handleCheckIntoHotel();
     if (!account) return;
     setFinishing(true);
     setFinishError(null);
@@ -143,7 +190,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
       username: account.username,
       name: account.name,
       balance: 50000,
-      game: { look, traits: selectedTraits, dream: selectedDream, home: `${home.label}, ${home.area.split(" · ")[0]}`, decorFirst: true, arrivalPost: announce },
+      game: { look, traits: selectedTraits, dream: selectedDream, home: `${home.label}, ${home.area.split(" · ")[0]}`, decorFirst: true, arrivedAs: "resident", arrivalPost: announce },
     });
     if (!result.ok) {
       setFinishing(false);
@@ -216,10 +263,10 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
               if (currentStep < 5) setCurrentStep(currentStep + 1);
               else void handleFinishOnboarding();
             }}
-            disabled={currentStep === 2 && selectedTraits.length !== 2}
+            disabled={(currentStep === 2 && selectedTraits.length !== 2) || (currentStep === 5 && (finishing || (atHotel && (!selectedHotel || hotelTotal > DEFAULT_BALANCE))))}
             className="px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white font-bold text-xs sm:text-sm transition-all shadow-sm active:scale-95"
           >
-            {currentStep === 5 ? "Move in" : "Next"}
+            {currentStep === 5 ? (atHotel ? "Check in" : "Move in") : "Next"}
           </button>
         </div>
       </div>
@@ -448,7 +495,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                   onClick={() => setCurrentStep(5)}
                   className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 active:scale-98 text-white font-black text-base rounded-2xl shadow-xl transition-all"
                 >
-                  Choose where to live
+                  Choose where you&apos;ll stay
                 </button>
               </>
             )}
@@ -458,14 +505,77 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
               <>
                 <div>
                   <h2 className="text-base font-black text-slate-900">
-                    Where will @{username} live?
+                    {atHotel ? `Where will @${username} stay?` : `Where will @${username} live?`}
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Everyone arrives with AED {DEFAULT_BALANCE.toLocaleString("en-US")}. Rent and living costs are taken each morning at 09:00 GST on days you play. You can change this later in your Blueprint.
+                    {atHotel
+                      ? `Everyone arrives with AED ${DEFAULT_BALANCE.toLocaleString("en-US")}. Visitors stay in a hotel and spend their days on fun: shopping, parties, yachts and the sights. You can move into a home later.`
+                      : `Everyone arrives with AED ${DEFAULT_BALANCE.toLocaleString("en-US")}. Rent and living costs are taken each morning at 09:00 GST on days you play. You can change this later in your Blueprint.`}
                   </p>
                 </div>
 
-                <div className="space-y-2.5">
+                {/* Living here or visiting (owner, 2026-12-09): a home, or "I'll check into a hotel". */}
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Living here or visiting">
+                  <button role="radio" aria-checked={!atHotel} onClick={() => updateSignupDraft((d) => ({ hotel: { ...d.hotel, on: false } }))}
+                    className={`rounded-2xl p-3 text-left border-2 transition-all ${!atHotel ? "border-emerald-500 bg-emerald-50/60" : "border-slate-100 bg-slate-50"}`}>
+                    <span className="block text-xl">🏠</span>
+                    <span className="block font-black text-sm text-slate-900">I&apos;m moving here</span>
+                    <span className="block text-[11px] text-slate-500 leading-snug">Rent a home, get a job</span>
+                  </button>
+                  <button role="radio" aria-checked={atHotel} onClick={() => setHotel({ on: true })}
+                    className={`rounded-2xl p-3 text-left border-2 transition-all ${atHotel ? "border-amber-500 bg-amber-50/60" : "border-slate-100 bg-slate-50"}`}>
+                    <span className="block text-xl">🏨</span>
+                    <span className="block font-black text-sm text-slate-900">I&apos;ll check into a hotel</span>
+                    <span className="block text-[11px] text-slate-500 leading-snug">Visit, shop and party</span>
+                  </button>
+                </div>
+
+                {atHotel && (
+                  <div className="space-y-2.5">
+                    {dubaiHotels.filter((h) => allHotels || firstHotels.includes(h.id) || h.id === selectedHotel?.id).map((h) => {
+                      const on = h.id === selectedHotel?.id;
+                      return (
+                        <button key={h.id} onClick={() => setHotel({ place: h.id })}
+                          className={`w-full text-left p-3 rounded-2xl border-2 transition-all flex items-start gap-2.5 ${on ? "border-amber-500 bg-amber-50/50 shadow-md" : "border-slate-100 bg-slate-50 hover:bg-slate-100/80"}`}>
+                          <span className="text-xl">🏨</span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block font-black text-xs sm:text-sm text-slate-900">{h.name}</span>
+                            <span className="block text-[11px] text-slate-500 leading-snug line-clamp-2">{h.blurb}</span>
+                          </span>
+                          {on && <Check className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />}
+                        </button>
+                      );
+                    })}
+                    {!allHotels && dubaiHotels.length > firstHotels.length && <button onClick={() => setAllHotels(true)} className="w-full py-2.5 rounded-2xl text-sm font-bold text-amber-700 bg-amber-50">Show all {dubaiHotels.length} hotels</button>}
+
+                    <p className="text-xs font-black uppercase tracking-wider text-slate-500 pt-1">Your room</p>
+                    {HOTELS.suites.map((r) => {
+                      const on = r.id === selectedRoom.id;
+                      return (
+                        <button key={r.id} onClick={() => setHotel({ suite: r.id })}
+                          className={`w-full text-left p-3 rounded-2xl border-2 transition-all ${on ? "border-amber-500 bg-amber-50/50" : "border-slate-100 bg-slate-50"}`}>
+                          <span className="flex items-center gap-2">
+                            <span className="text-lg">{r.icon}</span>
+                            <span className="flex-1 font-black text-xs sm:text-sm text-slate-900">{r.name}</span>
+                            <span className="font-black text-xs text-amber-700">AED {r.perNight.toLocaleString()}<span className="text-[10px] text-slate-500"> /night</span></span>
+                          </span>
+                          {on && <span className="block text-[11px] text-slate-500 leading-snug mt-1 pl-7">{r.blurb}</span>}
+                        </button>
+                      );
+                    })}
+                    <div className="flex items-center gap-2 pt-1">
+                      <p className="text-xs font-black uppercase tracking-wider text-slate-500">Nights</p>
+                      {HOTELS.nights.map((n) => <button key={n} onClick={() => setHotel({ nights: n })} className={`w-11 h-10 rounded-xl font-black text-sm ${selectedNights === n ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}>{n}</button>)}
+                    </div>
+                    <p className={`text-xs font-bold rounded-xl px-3 py-2 ${hotelTotal > DEFAULT_BALANCE ? "bg-rose-50 text-rose-700" : "bg-slate-50 text-slate-600"}`}>
+                      {hotelTotal > DEFAULT_BALANCE
+                        ? `That's AED ${hotelTotal.toLocaleString()}: more than the AED ${DEFAULT_BALANCE.toLocaleString("en-US")} you arrive with. Pick fewer nights or another room.`
+                        : `AED ${hotelTotal.toLocaleString()} for ${selectedNights} night${selectedNights === 1 ? "" : "s"}, paid when you check in. You'll have AED ${(DEFAULT_BALANCE - hotelTotal).toLocaleString()} left to enjoy Dubai.`}
+                    </p>
+                  </div>
+                )}
+
+                {!atHotel && <div className="space-y-2.5">
                   {BLUEPRINT.housing.filter((h) => allHomes || FIRST_HOMES.includes(h.id) || h.id === selectedHome).map((h) => {
                     const tag = HOME_TAGS[h.id] ?? { label: "Your choice", cls: "bg-slate-100 text-slate-700" };
                     const monthly = h.monthly + BASE_MONTHLY;
@@ -499,8 +609,8 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                     );
                   })}
                   {!allHomes && <button onClick={() => setAllHomes(true)} className="w-full py-2.5 rounded-2xl text-sm font-bold text-emerald-700 bg-emerald-50">Show all {BLUEPRINT.housing.length} homes</button>}
-                </div>
-                <p className="text-[11px] text-slate-500 text-center">&ldquo;Lasts&rdquo; = how long AED {DEFAULT_BALANCE.toLocaleString("en-US")} covers rent, a metro card, a basic phone plan and household bills with no income. Sustainability before luxury.</p>
+                </div>}
+                {!atHotel && <p className="text-[11px] text-slate-500 text-center">&ldquo;Lasts&rdquo; = how long AED {DEFAULT_BALANCE.toLocaleString("en-US")} covers rent, a metro card, a basic phone plan and household bills with no income. Sustainability before luxury.</p>}
 
                 <label className="flex items-start gap-3 rounded-2xl bg-slate-50 border border-slate-200 p-3 cursor-pointer">
                   <input type="checkbox" checked={announce} onChange={(e) => setAnnounce(e.target.checked)} className="mt-0.5 w-5 h-5 accent-emerald-600 shrink-0" />
@@ -509,11 +619,11 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
                 {finishError && <p role="alert" className="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">{finishError}</p>}
                 <button
                   onClick={handleFinishOnboarding}
-                  disabled={finishing}
+                  disabled={finishing || (atHotel && (!selectedHotel || hotelTotal > DEFAULT_BALANCE))}
                   className="w-full py-4 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 active:scale-98 text-white font-black text-base rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2"
                 >
                   {finishing ? <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden /> : <Sparkles className="w-4 h-4" />}
-                  <span>{finishing ? "Moving in…" : "Move in"}</span>
+                  <span>{atHotel ? (finishing ? "Checking in…" : `Check in · AED ${hotelTotal.toLocaleString()}`) : finishing ? "Moving in…" : "Move in"}</span>
                 </button>
               </>
             )}
@@ -537,7 +647,7 @@ export function OnboardingFlow({ step }: { step: OnboardingStep }) {
       {leaving && (
         <div className="fixed inset-0 z-[200] bg-stone-100 flex flex-col items-center justify-center gap-3 text-slate-700" role="status" aria-live="polite">
           <span className="w-10 h-10 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin" aria-hidden />
-          <span className="font-bold">Opening your home…</span>
+          <span className="font-bold">{leaveLabel}</span>
         </div>
       )}
     </div>

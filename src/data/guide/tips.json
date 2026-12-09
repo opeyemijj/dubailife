@@ -3,6 +3,13 @@
   "newDays": 21,
   "tips": [
     {
+      "id": "lets-go",
+      "where": "/lets-go",
+      "icon": "🧳",
+      "title": "Your trip",
+      "text": "Tap a big card to go straight there. Each trip goal pays AED and XP when it's done. Your visit lasts 30 days: extend it, or become a resident any time."
+    },
+    {
       "id": "explore",
       "where": "/explore",
       "icon": "🗺️",

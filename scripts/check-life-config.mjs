@@ -281,6 +281,19 @@ gneed("all goals", `all_goals text[] := array[${goals.goals.map((g) => `'${g.id}
 gneed("pinned", `p_order[1] <> '${goals.pinned[0]}' or p_order[2] <> '${goals.pinned[1]}'`);
 for (const [later, first] of goals.after) gneed(`order ${later}`, `array_position(p_order, '${later}') < array_position(p_order, '${first}')`);
 gneed("plan xp", `'career', ${goals.planXp}, 'goal:plan:'`);
+// Tourist goals (goals.json tourist): their steps, rewards and pillars, the set and the hotel first; the visit rule.
+for (const g of goals.tourist.goals) {
+  gneed(`steps ${g.id}`, `when '${g.id}' then array[${g.steps.map((s) => `'${s.done}'`).join(", ")}]`);
+  gneed(`reward ${g.id}`, `when '${g.id}' then array[${g.aed}, ${g.xp}]`);
+  if (g.pillar !== "career") gneed(`pillar ${g.id}`, `when '${g.id}' then '${g.pillar}'`);
+}
+gneed("tourist goals", `tourist_goals text[] := array[${goals.tourist.order.map((id) => `'${id}'`).join(", ")}]`);
+gneed("tourist first", `if p_order[1] = '${goals.tourist.pinned[0]}' then`);
+for (const id of goals.tourist.order) if (!goals.tourist.goals.some((g) => g.id === id) && !goals.goals.some((g) => g.id === id)) { bad++; console.error(`tourist goal ${id}: not in goals.json`); }
+{
+  const vv = visas.visit;
+  gneed("visit rule", `'{"days":${vv.days},"fee":${vv.fee},"finePerDay":${visas.overstayFinePerDay},"opensDaysBefore":${vv.opensDaysBefore}}'`);
+}
 gneed("save target", `select ${goals.save.months} * public.blueprint_monthly(p_user, blueprint)`);
 gneed("save fallback", `, ${goals.save.fallback})::bigint`);
 // Daily missions, the mystery box and savings (src/data/life/missions.json vs *_missions.sql).

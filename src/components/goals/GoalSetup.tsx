@@ -4,28 +4,36 @@
 // for new players, on next login for everyone else), and again whenever they choose to change the order.
 // Over the rooftop scene: straight to the goals in order (a home and a job first, a license before a car),
 // then a new plan heads straight out to the city. New players see it once they've decorated.
+// Two sets (owner, 2026-12-09): Resident (live and work here: the goals above) or Tourist (a visit: your hotel,
+// shopping, BLU, a yacht, the sights). A new resident goes on to their first job; a new tourist to "Let's go"
+// (/lets-go: shopping, a party, a yacht), never to work. A tourist who picks Resident later chooses a home first.
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Check, Lock, X } from "lucide-react";
-import { isNewCitizen, useCitizen } from "@/lib/citizenStore";
-import { DEFAULT_ORDER, goalClaimed, goalDone, goalOf, GOALS, orderProblem, setGoals, useGoals, type GoalId } from "@/lib/goals";
+import { isNewCitizen, updateCitizen, useCitizen } from "@/lib/citizenStore";
+import { goalClaimed, goalDone, goalOf, orderFor, orderProblem, pathOf, pinnedFor, setGoals, useGoals, type GoalId, type GoalPath } from "@/lib/goals";
 import { gameAudio } from "@/utils/gameAudio";
-import { useFirstShiftDone } from "@/lib/firstDay";
+import { noteShiftDone, useFirstShiftDone } from "@/lib/firstDay";
+import { BLUEPRINT, saveBlueprint, syncLife, useLifeLoop, type Blueprint } from "@/lib/lifeLoop";
+import { VISIT } from "@/lib/visit";
 import { POPUP, usePopupTurn, useScreenBusy } from "@/lib/popups";
 
 const PlanScene = dynamic(() => import("./PlanScene").then((m) => m.PlanScene), { ssr: false });
 
-/** Open the goal order to change it (from the Goals page or the Next step card). */
-export const openGoalSetup = () => window.dispatchEvent(new CustomEvent("dubai:goal-setup"));
+/** Open the goal order to change it (from the Goals page or the Next step card), on a set of goals if given. */
+export const openGoalSetup = (path?: GoalPath | unknown) =>
+  window.dispatchEvent(new CustomEvent("dubai:goal-setup", { detail: path === "tourist" || path === "resident" ? path : undefined }));
+/** The homes a tourist can choose from when they become a resident (as at signup). */
+const FIRST_HOMES = ["bed_space", "studio", "one_bedroom"];
 
 // Not over signup, the landing page or the account screens.
 const QUIET = /^\/($|onboarding|auth|reset-password|verify-email|s\/|admin)/;
 
 export function GoalSetup() {
   const { citizen } = useCitizen();
-  const path = usePathname() ?? "/";
+  const route = usePathname() ?? "/";
   const router = useRouter();
   const { status } = useGoals(citizen?.id);
   const [editing, setEditing] = useState(false);
@@ -33,11 +41,21 @@ export function GoalSetup() {
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  // Which set is showing: chosen here, or opened on one (the hotel room opens Tourist), else the plan's own set,
+  // else how they arrived (a home or a hotel).
+  const [picked, setPicked] = useState<GoalPath | null>(null);
+  // Becoming a resident without a home yet: a home to choose before the plan is saved.
+  const life = useLifeLoop();
+  const [home, setHome] = useState<string | null>(null);
+  useEffect(() => { if (editing && !life) void syncLife(); }, [editing, life]);
   // A new player before their first shift: the plan leads on to the first job (after moving in and decorating).
   const preShift = !useFirstShiftDone(citizen);
 
   useEffect(() => {
-    const open = () => { setEditing(true); setOrder(null); setNote(null); setDismissed(false); };
+    const open = (e: Event) => {
+      setEditing(true); setOrder(null); setNote(null); setDismissed(false); setHome(null);
+      setPicked(((e as CustomEvent).detail as GoalPath | undefined) ?? null);
+    };
     window.addEventListener("dubai:goal-setup", open);
     return () => window.removeEventListener("dubai:goal-setup", open);
   }, []);
@@ -45,17 +63,23 @@ export function GoalSetup() {
   const firstTime = !!status && !status.order;
   // Shown by itself the first time (it waits its turn, lib/popups); opened by the player to edit, straight away
   // (and nothing else opens over it meanwhile).
-  const autoShow = !editing && !dismissed && firstTime && !!citizen?.id && !QUIET.test(path)
+  const autoShow = !editing && !dismissed && firstTime && !!citizen?.id && !QUIET.test(route)
     && !(citizen?.decorFirst && isNewCitizen(citizen));
   const popupTurn = usePopupTurn("goal-setup", autoShow, POPUP.daily);
   useScreenBusy(editing);
   // A new player decorates first (src/components/home/MoveInGuide.tsx); the goals follow.
   if (citizen?.decorFirst && isNewCitizen(citizen) && firstTime && !editing) return null;
-  if (!citizen?.id || !status || QUIET.test(path) || !(firstTime || editing)) return null;
+  if (!citizen?.id || !status || QUIET.test(route) || !(firstTime || editing)) return null;
   if (dismissed && !editing) return null;
   if (!editing && !popupTurn) return null;
-  const list = order ?? status.order ?? DEFAULT_ORDER;
-  const pinned = (id: string) => (GOALS.pinned as string[]).includes(id);
+  const mine = pathOf(status.order);
+  const path: GoalPath = picked ?? mine ?? (citizen.arrivedAs === "tourist" ? "tourist" : "resident");
+  const list = order ?? (mine === path ? status.order : null) ?? orderFor(path);
+  const pins = pinnedFor(path);
+  const pinned = (id: string) => pins.includes(id);
+  // A tourist becoming a resident needs somewhere to live: a home to choose (the Blueprint), as at signup.
+  const needsHome = path === "resident" && !!life && !life.blueprint;
+  const choosePath = (p: GoalPath) => { if (p === path) return; gameAudio.playClickSound(); setPicked(p); setOrder(null); setNote(null); setHome(null); };
 
   const move = (i: number, d: -1 | 1) => {
     const next = list.slice();
@@ -67,23 +91,40 @@ export function GoalSetup() {
     setOrder(next);
   };
   const lock = async () => {
+    if (path === "resident" && mine === "tourist" && !life) { setNote("One moment…"); void syncLife(); return; }
+    if (needsHome && !home) { setNote("Choose a home first: you'll live there as a resident."); return; }
     setBusy(true);
+    if (needsHome && home) {
+      const err = await saveBlueprint({ ...(BLUEPRINT.default as Blueprint), housing: home });
+      if (err) { setBusy(false); setNote(err); return; }
+      const h = BLUEPRINT.housing.find((x) => x.id === home);
+      if (h) updateCitizen((c) => ({ ...c, home: `${h.label}, ${h.area.split(" · ")[0]}`, arrivedAs: "resident" }));
+    }
     const r = await setGoals(list);
     setBusy(false);
     if (r.error) { setNote(r.error); return; }
     gameAudio.playCoinSound();
-    // Keep user in their home (do not kick them to /explore)
-    close();
+    const switched = !!mine && mine !== path;
+    close(path === "tourist" ? (firstTime || switched ? "/lets-go" : null) : switched ? "/home" : undefined);
   };
-  const close = () => {
+  /** `to`: where a new plan goes next (null: stay here; undefined: a new resident's first job, as before). */
+  const close = (to?: string | null) => {
     setEditing(false);
     setOrder(null);
     setDismissed(true);
+    setPicked(null);
     if (typeof window !== "undefined") {
       try { localStorage.setItem("dubai_goals_configured", "true"); } catch {}
       window.dispatchEvent(new CustomEvent("dubai:goal-setup-completed"));
     }
-    if (preShift && !path.startsWith("/first-job")) router.push("/first-job");
+    if (to) {
+      // A tourist's trip starts with fun, not a shift: the first day's quiet time ends here as it does after a shift.
+      if (to === "/lets-go") noteShiftDone();
+      if (!route.startsWith(to)) router.push(to);
+      return;
+    }
+    if (to === null) return;
+    if (preShift && path === "resident" && !route.startsWith("/first-job")) router.push("/first-job");
   };
   return (
     <div className="fixed inset-0 z-[205] bg-slate-950 text-white" role="dialog" aria-modal="true" aria-label="Your Dubai plan">
@@ -95,21 +136,52 @@ export function GoalSetup() {
             <div className="px-1 flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-xl font-black leading-tight">
-                  {firstTime ? "Let's get busy in Dubai! What are your goals?" : "Put your goals in order"}
+                  {firstTime ? (path === "tourist" ? "Your Dubai trip! What do you want to do?" : "Let's get busy in Dubai! What are your goals?") : "Put your goals in order"}
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {firstTime ? "Put them in the order you want. " : ""}A home and a job come first. Move the rest with the arrows.
+                  {firstTime ? "Put them in the order you want. " : ""}{path === "tourist" ? "Your hotel comes first." : "A home and a job come first."} Move the rest with the arrows.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={close}
+                onClick={() => close(null)}
                 className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
+            {/* Living here or visiting: the resident goals or the tourist ones. */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1" role="radiogroup" aria-label="Resident or tourist">
+              {([["resident", "🏙️ Resident", "Live and work here"], ["tourist", "🧳 Tourist", "Visit and have fun"]] as const).map(([id, label, sub]) => (
+                <button key={id} role="radio" aria-checked={path === id} onClick={() => choosePath(id)}
+                  className={`rounded-xl px-2 py-1.5 text-left transition-colors ${path === id ? "bg-white shadow-sm" : "text-slate-500"}`}>
+                  <span className="block text-sm font-black leading-tight">{label}</span>
+                  <span className="block text-[10px] font-semibold leading-tight">{sub}</span>
+                </button>
+              ))}
+            </div>
+            {mine === "tourist" && path === "resident" && (
+              <p className="text-[11px] font-semibold text-slate-600 px-1">Becoming a resident ends your visit: you&apos;ll rent a home and can get a job.</p>
+            )}
+            {mine === "resident" && path === "tourist" && (
+              <p className="text-[11px] font-semibold text-slate-600 px-1">As a tourist you&apos;re here on a {VISIT.days}-day visit. Your home and job stay yours.</p>
+            )}
+            {needsHome && (
+              <div className="space-y-1 px-0.5">
+                <p className="text-xs font-black text-slate-700">Where will you live?</p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {BLUEPRINT.housing.filter((h) => FIRST_HOMES.includes(h.id)).map((h) => (
+                    <button key={h.id} onClick={() => { setHome(h.id); setNote(null); }}
+                      className={`rounded-xl p-2 text-left border-2 ${home === h.id ? "border-teal-500 bg-teal-50" : "border-slate-100 bg-slate-50"}`}>
+                      <span className="block text-lg leading-none">{h.icon}</span>
+                      <span className="block text-[11px] font-black leading-tight mt-1">{h.label}</span>
+                      <span className="block text-[10px] text-slate-500">AED {h.monthly.toLocaleString()}/mo</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <ol className="space-y-1.5 overflow-y-auto pr-1">
               {list.map((id, i) => {
                 const g = goalOf(id)!;
@@ -122,7 +194,7 @@ export function GoalSetup() {
                     <span className="flex-1 min-w-0 text-sm font-bold leading-tight">{g.title}</span>
                     {fixed ? <Lock className="w-4 h-4 text-teal-600 mr-2" aria-label="Fixed" /> : (
                       <span className="flex gap-1">
-                        <button aria-label={`Move ${g.title} up`} disabled={i <= GOALS.pinned.length} onClick={() => move(i, -1)} className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center disabled:opacity-30"><ArrowUp className="w-4 h-4" /></button>
+                        <button aria-label={`Move ${g.title} up`} disabled={i <= pins.length} onClick={() => move(i, -1)} className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center disabled:opacity-30"><ArrowUp className="w-4 h-4" /></button>
                         <button aria-label={`Move ${g.title} down`} disabled={i === list.length - 1} onClick={() => move(i, 1)} className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center disabled:opacity-30"><ArrowDown className="w-4 h-4" /></button>
                       </span>
                     )}
@@ -134,7 +206,7 @@ export function GoalSetup() {
             <div className="flex gap-2 pt-1">
               <button
                 type="button"
-                onClick={close}
+                onClick={() => close(null)}
                 className="h-12 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 font-black text-slate-700 transition-colors cursor-pointer"
               >
                 {editing ? "Cancel" : "Set later"}
@@ -144,7 +216,10 @@ export function GoalSetup() {
                 disabled={busy}
                 className="flex-1 h-12 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-black disabled:opacity-60 transition-colors cursor-pointer"
               >
-                {busy ? "Saving…" : editing && status.order ? "Save my order" : preShift ? "Lock in my plan · now my first job" : "Lock in my plan"}
+                {busy ? "Saving…" : editing && status.order && mine === path ? "Save my order"
+                  : path === "tourist" ? (firstTime || mine !== path ? "Lock in my trip · let's go!" : "Save my order")
+                  : mine === "tourist" ? "Become a resident"
+                  : preShift ? "Lock in my plan · now my first job" : "Lock in my plan"}
               </button>
             </div>
           </div>

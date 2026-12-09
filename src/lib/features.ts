@@ -81,6 +81,7 @@ export const FEATURES: Feature[] = [
   { id: "wallet", name: "Wallet", icon: "💳", home: "me", go: "/wallet", keywords: ["money", "aed", "balance", "bank", "add money"] },
   { id: "store", name: "Store", icon: "🛍️", home: "me", go: "/store", keywords: ["shop", "buy", "frames", "tags", "emotes", "cosmetics"] },
   { id: "goals", name: "Goals", icon: "🎯", home: "me", go: "/goals", keywords: ["missions", "daily", "vault"] },
+  { id: "trip", name: "Your trip", icon: "🧳", home: "me", go: "/lets-go", keywords: ["tourist", "visit", "holiday", "hotel", "shopping", "yacht", "party", "visa", "let's go"], blurb: "A visitor's Dubai" },
   { id: "todo", name: "To do", icon: "✅", home: "me", go: "discover:do", keywords: ["things to do", "activities", "ideas"] },
   { id: "skills", name: "Skills", icon: "⭐", home: "me", go: "life:skills", keywords: ["level", "xp"] },
   { id: "album", name: "Album", icon: "📖", home: "me", go: "/album", keywords: ["stickers", "collection", "cards"] },

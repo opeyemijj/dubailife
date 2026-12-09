@@ -119,6 +119,16 @@
       "keywords": ["visa", "overstay", "expire", "residency", "golden visa"]
     },
     {
+      "id": "visit", "icon": "🛬", "title": "Your visit is ending",
+      "why": "As a tourist you're on a 30-day visit. From 5 days before the end you can extend it; after the end, AED 50 is added for each day over.",
+      "steps": [
+        { "text": "Extend your visit by 30 days from your trip page.", "cta": "My trip", "go": "/lets-go" },
+        { "text": "Or move here as a resident: choose a home, then a job if you want one. Your trip goals stay done.", "cta": "My trip", "go": "/lets-go" },
+        { "text": "Low on money? Play games for prizes, host a party or invite friends.", "cta": "Play", "go": "/play" }
+      ],
+      "keywords": ["tourist", "visit", "extend", "overstay", "hotel", "trip"]
+    },
+    {
       "id": "broke", "icon": "💸", "title": "Running out of money",
       "why": "Dubai, Abu Dhabi and Doha are expensive. Your Blueprint (rent, commute, phone) and your daily bills (your homes' upkeep, cars, children) come out each day you play.",
       "steps": [

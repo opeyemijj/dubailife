@@ -26,6 +26,8 @@ export interface SignupDraft {
   traits?: string[];
   dream?: string;
   home?: string;
+  /** "I'll check into a hotel" instead of a home: which hotel, room and nights. */
+  hotel?: { on: boolean; place?: string; suite?: string; nights?: number };
 }
 
 const KEY = "dubai_signup_draft";

@@ -21,11 +21,12 @@ export const SUITE_SPOTS = {
   bed: [1.5, -3.75] as [number, number],
 };
 
-export function SuiteExtras({ active, gold = false }: { active?: string | null; gold?: boolean }) {
+/** `standard`: the Standard room, with the TV corner and the minibar but no jacuzzi or spa. */
+export function SuiteExtras({ active, gold = false, standard = false }: { active?: string | null; gold?: boolean; standard?: boolean }) {
   return (
     <group>
-      <Jacuzzi on={active === "jacuzzi"} gold={gold} />
-      <Spa on={active === "massage" || active === "steam"} steam={active === "steam"} />
+      {!standard && <Jacuzzi on={active === "jacuzzi"} gold={gold} />}
+      {!standard && <Spa on={active === "massage" || active === "steam"} steam={active === "steam"} />}
       <GamingLounge on={active === "games"} />
       <Minibar gold={gold} />
     </group>

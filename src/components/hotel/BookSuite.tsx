@@ -39,14 +39,14 @@ export function BookSuite({ placeId, hotel, onClose }: { placeId: string; hotel:
 
   return (
     <ModalPortal>
-      <div className="fixed inset-0 z-[230] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={`Book a suite at ${hotel}`}>
+      <div className="fixed inset-0 z-[230] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={`Book a room at ${hotel}`}>
         <div className="absolute inset-0 bg-slate-950/60" onClick={onClose} aria-hidden />
         <div className="relative w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-white text-slate-900 rounded-t-[28px] sm:rounded-[28px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3 shadow-2xl">
           <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><X className="w-4 h-4" /></button>
           <div className="pr-8">
             <p className="text-xs font-black uppercase tracking-widest text-amber-600">🏨 {hotel}</p>
-            <h2 className="text-2xl font-black leading-tight">Book a luxury suite</h2>
-            <p className="text-sm text-slate-600">Every suite has a king bed, a jacuzzi on the terrace, a spa room and a gaming lounge. Check in and it&apos;s yours to live in.</p>
+            <h2 className="text-2xl font-black leading-tight">Book a room or a suite</h2>
+            <p className="text-sm text-slate-600">A Standard room for a visit, or a luxury suite with a king bed, a jacuzzi on the terrace, a spa room and a gaming lounge. Check in and it&apos;s yours to live in.</p>
           </div>
           <div className="space-y-2">
             {HOTELS.suites.map((s) => (

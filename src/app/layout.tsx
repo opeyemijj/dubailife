@@ -53,6 +53,7 @@ import { LogoutConfirm } from "@/components/layout/LogoutConfirm";
 import { BackToParty } from "@/components/invite/BackToParty";
 import { LiveSpaceBanner } from "@/components/social/LiveSpaceBanner";
 import { GoalSetup } from "@/components/goals/GoalSetup";
+import { VisitReminder } from "@/components/goals/VisitReminder";
 import { DecorJobAlert } from "@/components/home/DecorJobAlert";
 import { LabourAlert } from "@/components/love/LabourAlert";
 import { NextStep } from "@/components/goals/NextStep";
@@ -363,6 +364,7 @@ export default function RootLayout({
           <TourHost />
           <FineNotice />
           <GoalSetup />
+          <VisitReminder />
           <DecorFirstNudge />
           <DecorJobAlert />
           <LabourAlert />

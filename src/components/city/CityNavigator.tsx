@@ -31,7 +31,7 @@ import { reloadServices } from "@/lib/cityServices";
 import { openPhone } from "@/components/layout/PhoneOverlay";
 import Link from "next/link";
 import { BookSuite } from "@/components/hotel/BookSuite";
-import { myStay, type Stay } from "@/lib/hotels";
+import { HOTELS, myStay, type Stay } from "@/lib/hotels";
 import { CITIES, cityOfPlace, type CityId } from "@/lib/city/cities";
 
 export type TravelMode = "walk" | "taxi" | "metro" | "direct" | "drive";
@@ -350,19 +350,19 @@ function PlaceIntro({ place, onPick }: { place: Place; onPick: (v: Venue) => voi
   );
 }
 
-/** At a hotel: book a luxury suite here (or go back up to the one you're staying in). */
+/** At a hotel: book a room or a luxury suite here (or go back up to the one you're staying in). */
 function HotelStayButton({ place }: { place: Place }) {
   const [open, setOpen] = useState(false);
   const [stay, setStay] = useState<Stay | null>(null);
   useEffect(() => { void myStay().then((r) => setStay(r.data ?? null)); }, []);
   if (stay && stay.place_id === place.id) {
-    return <Link href={`/hotel/${stay.id}`} className="w-full flex items-center gap-3 rounded-2xl bg-amber-400 text-slate-950 p-3 font-black">🛎️ <span className="flex-1">Go up to your suite · room {stay.room}</span>›</Link>;
+    return <Link href={`/hotel/${stay.id}`} className="w-full flex items-center gap-3 rounded-2xl bg-amber-400 text-slate-950 p-3 font-black">🛎️ <span className="flex-1">Go up to your {stay.suite === "standard" ? "room" : "suite"} · room {stay.room}</span>›</Link>;
   }
   return (
     <>
       <button onClick={() => setOpen(true)} className="w-full flex items-center gap-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 p-3 text-left">
         <span className="text-2xl">🛏️</span>
-        <span className="flex-1"><span className="block font-black">Book a luxury suite</span><span className="block text-xs font-semibold text-slate-800/80">King bed, jacuzzi, spa room and gaming lounge, from AED 25,000 a night</span></span>
+        <span className="flex-1"><span className="block font-black">Book a room or a suite</span><span className="block text-xs font-semibold text-slate-800/80">Rooms from AED {Math.min(...HOTELS.suites.map((s) => s.perNight)).toLocaleString()} a night · suites with a jacuzzi, spa and gaming lounge</span></span>
         <span className="font-black">›</span>
       </button>
       {open && <BookSuite placeId={place.id} hotel={place.name} onClose={() => setOpen(false)} />}

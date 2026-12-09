@@ -1,6 +1,7 @@
 "use client";
 
-// Hotels: every hotel on the map, each with its luxury suites to book (BookSuite), and your current stay at the top.
+// Hotels: every hotel on the map, each with its rooms to book (the Standard room and the luxury suites: BookSuite),
+// and your current stay at the top.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -31,7 +32,7 @@ export default function HotelsPage() {
           <Link href={CITIES[city].path} className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center" aria-label="Back to the map"><ArrowLeft className="w-4 h-4" /></Link>
           <div className="flex-1">
             <h1 className="text-2xl font-black leading-tight">Hotels</h1>
-            <p className="text-xs text-white/60">Luxury suites from AED {from.toLocaleString()} a night</p>
+            <p className="text-xs text-white/60">Rooms from AED {from.toLocaleString()} a night · luxury suites too</p>
           </div>
         </header>
 
@@ -40,12 +41,12 @@ export default function HotelsPage() {
             <p className="text-xs font-black uppercase tracking-widest">Your stay</p>
             <p className="text-lg font-black">{suiteOf(stay.suite)?.icon} {suiteOf(stay.suite)?.name}</p>
             <p className="text-sm font-semibold">{stay.hotel_name} · room {stay.room} · {timeLeft(stay)}</p>
-            <p className="mt-2 font-black">{stay.status === "booked" ? "Check in ›" : "Go up to your suite ›"}</p>
+            <p className="mt-2 font-black">{stay.status === "booked" ? "Check in ›" : `Go up to your ${stay.suite === "standard" ? "room" : "suite"} ›`}</p>
           </Link>
         )}
 
         <section className="rounded-3xl bg-white/[0.06] border border-white/10 p-4 space-y-1.5">
-          <p className="font-black">Every suite has</p>
+          <p className="font-black">Every luxury suite has</p>
           <p className="text-sm text-white/75">🛏️ a king bed · 🛁 a jacuzzi on the terrace · 💆 a spa room with massage and steam · 🎮 a gaming lounge · 🍾 a minibar · 🛎️ room service</p>
         </section>
 

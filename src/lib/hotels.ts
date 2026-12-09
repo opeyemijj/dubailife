@@ -27,6 +27,13 @@ export const ALL_HOTELS = PLACES.filter((p) => p.kind === "hotel").sort((a, b) =
 export const hotelsIn = (city: CityId) => city === "dubai" ? ALL_HOTELS
   : placesWithPrefix(CITIES[city].prefix).filter((p) => p.kind === "hotel").sort((a, b) => a.name.localeCompare(b.name));
 export const suiteOf = (id: string) => HOTELS.suites.find((s) => s.id === id);
+/** The Standard room (a visitor's room) vs the luxury suites. */
+export const isStandard = (suite: string) => suite === "standard";
+/** What you can do in the room: a suite has everything; the Standard room has its own few (suites.json). */
+export const activitiesOf = (suite: string) => {
+  const own = (suiteOf(suite) as { activities?: string[] } | undefined)?.activities;
+  return own ? HOTELS.activities.filter((a) => own.includes(a.id)) : HOTELS.activities;
+};
 
 const ERR: Record<string, string> = {
   not_in_city: "This hotel is in another city. Fly there first to book or check in.",

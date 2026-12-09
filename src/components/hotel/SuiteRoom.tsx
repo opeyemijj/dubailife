@@ -10,7 +10,7 @@ import type { AvatarLookProps } from "@/components/avatar/roster";
 import { ApartmentRoom } from "@/components/home/ApartmentRoom";
 import { MoveStick } from "@/components/street/StreetWorld";
 import { SUITE_SPOTS, SuiteExtras } from "./SuiteExtras";
-import { HOTELS, type SuiteActivity } from "@/lib/hotels";
+import { activitiesOf, isStandard, type SuiteActivity } from "@/lib/hotels";
 import { boostNeed, type NeedKey } from "@/lib/citizenStore";
 import { gameAudio } from "@/utils/gameAudio";
 import type { AvatarAnimation } from "@/components/avatar/CitizenAvatar";
@@ -37,7 +37,8 @@ export function SuiteRoom({ look, suite, onToast }: { look?: AvatarLookProps; su
   // Sleeping is in the bed itself (the room engine walks you there and lays you down); everything else gets you up.
   const [seat, setSeat] = useState<{ n: number; sit: boolean; on: "chair" | "bed" } | undefined>(undefined);
   const inBed = useRef(false);
-  const gold = suite !== "deluxe";
+  const gold = suite !== "deluxe" && !isStandard(suite);
+  const activities = activitiesOf(suite);
 
   const run = (a: SuiteActivity) => {
     gameAudio.playClickSound();
@@ -52,7 +53,7 @@ export function SuiteRoom({ look, suite, onToast }: { look?: AvatarLookProps; su
     onToast(`${a.icon} ${a.label}: +${a.amount} ${a.need}${also ? `, +${also.amount} ${also.need}` : ""}`);
     timer.current = setTimeout(() => setDoing(null), 8000);
   };
-  const current = HOTELS.activities.find((a) => a.id === doing);
+  const current = activities.find((a) => a.id === doing);
 
   return (
     <div className="fixed inset-0">
@@ -61,13 +62,13 @@ export function SuiteRoom({ look, suite, onToast }: { look?: AvatarLookProps; su
         view={view}
         look={look}
         homeStyle={{ floor: gold ? "black-marble" : "white-marble", wall: gold ? "#2a2520" : "#f5f1ea", panels: true, ceiling: "coffered", bedding: "#f8fafc" }}
-        extras={<SuiteExtras active={doing} gold={gold} />}
+        extras={<SuiteExtras active={doing} gold={gold} standard={isStandard(suite)} />}
         stick={stick}
         focus={focus}
         goTo={focus && doing !== "sleep" ? { n: focus.n, at: STAND_AT[doing ?? ""] ?? focus.at } : undefined}
         seatCall={seat}
         myAnimation={current && current.id !== "sleep" ? ANIM[current.animation] : undefined}
-        loadingLabel="Going up to your suite…"
+        loadingLabel={isStandard(suite) ? "Going up to your room…" : "Going up to your suite…"}
       />
       {view === "inside" && (
         <div className="absolute left-4 bottom-[max(7.5rem,calc(env(safe-area-inset-bottom)+7rem))] z-30">
@@ -76,11 +77,11 @@ export function SuiteRoom({ look, suite, onToast }: { look?: AvatarLookProps; su
       )}
       <button onClick={() => setView(view === "above" ? "inside" : "above")}
         className="absolute right-3 top-1/2 -translate-y-1/2 z-30 h-11 px-4 rounded-full bg-slate-950/85 text-white text-xs font-black shadow-lg">
-        {view === "above" ? "🚶 Walk inside" : "🏠 See the whole suite"}
+        {view === "above" ? "🚶 Walk inside" : isStandard(suite) ? "🏠 See the whole room" : "🏠 See the whole suite"}
       </button>
       <div className="absolute inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30">
         <div className="mx-auto max-w-xl flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          {HOTELS.activities.map((a) => (
+          {activities.map((a) => (
             <button key={a.id} onClick={() => run(a)}
               className={`shrink-0 rounded-2xl px-3 py-2 text-left shadow-lg ${doing === a.id ? "bg-amber-400 text-slate-950" : "bg-white/95 text-slate-900"}`}>
               <span className="block text-xl leading-none">{a.icon}</span>
