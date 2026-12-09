@@ -14,7 +14,7 @@ import { DailyMissions } from "@/components/goals/DailyMissions";
 import { FunGoals } from "@/components/goals/FunGoals";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { currentGoal, DEFAULT_ORDER, goalClaimed, goalDone, goalOf, lifeProgress, stepDone, useGoals, type Goal } from "@/lib/goals";
+import { currentGoal, DEFAULT_ORDER, goalAed, goalClaimed, goalDone, goalOf, lifeProgress, stepDone, useGoals, type Goal } from "@/lib/goals";
 
 export default function GoalsPage() {
   return <Suspense><Goals /></Suspense>;
@@ -73,7 +73,7 @@ function Goals() {
                     <span className="flex-1 min-w-0">
                       <span className="block font-black leading-tight">{g.title}</span>
                       <span className={`block text-xs ${open ? "text-slate-500" : "text-white/50"}`}>
-                        {claimed ? "Reached" : ready ? "Ready to collect 🎁" : `${done}/${g.steps.length} steps · AED ${g.aed.toLocaleString()} + ${g.xp} XP`}
+                        {claimed ? "Reached" : ready ? "Ready to collect 🎁" : `${done}/${g.steps.length} steps · AED ${goalAed(g).toLocaleString()} + ${g.xp} XP`}
                       </span>
                     </span>
                     <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} />

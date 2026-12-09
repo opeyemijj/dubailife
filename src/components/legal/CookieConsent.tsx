@@ -32,18 +32,36 @@ export function useConsent(): Consent | null | undefined {
 }
 export const openCookieSettings = () => window.dispatchEvent(new CustomEvent("dubai:cookie-settings"));
 
+/** A dialog on screen (sign-up, log in…): the banner waits until it's closed instead of covering it. */
+function useDialogOpen(active: boolean) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const check = () => setOpen([...document.querySelectorAll('[role="dialog"], [aria-modal="true"]')].some((el) => (el as HTMLElement).getClientRects().length > 0));
+    const mo = new MutationObserver(check);
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["role", "aria-modal", "class", "style"] });
+    const t = setTimeout(check, 0);
+    return () => { mo.disconnect(); clearTimeout(t); };
+  }, [active]);
+  return active && open;
+}
+
 export function CookieConsent() {
   const consent = useConsent();
   const [reopened, setReopened] = useState(false);
+  // Only watched while the banner is waiting for an answer.
+  const dialog = useDialogOpen(consent === null && !reopened);
   useEffect(() => {
     const open = () => setReopened(true);
     window.addEventListener("dubai:cookie-settings", open);
     return () => window.removeEventListener("dubai:cookie-settings", open);
   }, []);
   if (consent === undefined || (consent !== null && !reopened)) return null;
+  // Phones: at the top, so it never covers "Get started"; and never over a dialog (unless reopened on purpose).
+  if (dialog && !reopened) return null;
   const choose = (c: Consent) => { setConsent(c); setReopened(false); };
   return (
-    <div className="fixed inset-x-3 bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+5.5rem))] sm:left-auto sm:right-4 sm:bottom-4 sm:w-[24rem] z-[240] rounded-3xl bg-slate-950/95 text-white border border-white/10 shadow-2xl p-4 space-y-3" role="region" aria-label="Cookie choice">
+    <div className="fixed inset-x-3 top-[max(4.75rem,calc(env(safe-area-inset-top)+4.75rem))] sm:top-auto sm:left-auto sm:right-4 sm:bottom-4 sm:w-[24rem] z-[240] rounded-3xl bg-slate-950/95 text-white border border-white/10 shadow-2xl p-4 space-y-3" role="region" aria-label="Cookie choice">
       <p className="text-sm font-black">🍪 Cookies</p>
       <p className="text-xs text-white/75 leading-relaxed">
         We use essential cookies to keep you signed in and remember your settings. With your OK we also use Microsoft

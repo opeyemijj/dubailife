@@ -107,6 +107,9 @@ export function GoalSetup() {
     const switched = !!mine && mine !== path;
     close(path === "tourist" ? (firstTime || switched ? "/lets-go" : null) : switched ? "/home" : undefined);
   };
+  // "Set later" or ✕: a new player still goes on to what comes next (a resident's first shift, a tourist's trip page);
+  // anyone else just closes it.
+  const skip = () => close(path === "tourist" ? (firstTime ? "/lets-go" : null) : undefined);
   /** `to`: where a new plan goes next (null: stay here; undefined: a new resident's first job, as before). */
   const close = (to?: string | null) => {
     setEditing(false);
@@ -144,7 +147,7 @@ export function GoalSetup() {
               </div>
               <button
                 type="button"
-                onClick={() => close(null)}
+                onClick={skip}
                 className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 aria-label="Close"
               >
@@ -206,7 +209,7 @@ export function GoalSetup() {
             <div className="flex gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => close(null)}
+                onClick={skip}
                 className="h-12 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 font-black text-slate-700 transition-colors cursor-pointer"
               >
                 {editing ? "Cancel" : "Set later"}

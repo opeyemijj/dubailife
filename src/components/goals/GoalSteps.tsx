@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronRight } from "lucide-react";
 import { openLife } from "@/components/life/LifeHub";
-import { claimGoal, goalClaimed, goalDone, stepDone, type Goal, type GoalStatus, type GoalStep } from "@/lib/goals";
+import { claimGoal, goalAed, goalClaimed, goalDone, stepDone, type Goal, type GoalStatus, type GoalStep } from "@/lib/goals";
 import { gameAudio } from "@/utils/gameAudio";
 
 export function GoalSteps({ goal, status, onClaimed, onGo }: { goal: Goal; status: GoalStatus; onClaimed?: (r: { aed: number; xp: number }) => void; onGo?: () => void }) {
@@ -49,7 +49,7 @@ export function GoalSteps({ goal, status, onClaimed, onGo }: { goal: Goal; statu
       })}
       {ready && (
         <button onClick={claim} disabled={busy} className="w-full h-12 rounded-2xl bg-amber-400 text-slate-950 font-black disabled:opacity-60 animate-[pulse_1.6s_ease-in-out_infinite]">
-          {busy ? "Collecting…" : `🎁 Collect AED ${goal.aed.toLocaleString()} + ${goal.xp} XP`}
+          {busy ? "Collecting…" : `🎁 Collect AED ${goalAed(goal).toLocaleString()} + ${goal.xp} XP`}
         </button>
       )}
       {claimed && <p className="text-center text-xs font-black text-teal-700">✓ Goal reached. Reward collected.</p>}

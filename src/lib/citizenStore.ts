@@ -13,6 +13,7 @@ import type { Accessory } from "@/lib/city/types";
 import { supabase } from "@/lib/supabase/client";
 import type { LifeState } from "@/lib/life";
 import { popupsActive } from "@/lib/popups";
+import { ONBOARDING_STEPS } from "@/lib/onboardingSteps";
 
 export interface InventoryItem {
   uid: string;
@@ -179,6 +180,8 @@ async function loadSession() {
     return;
   }
   signedOutOnPurpose = false;
+  // This device has had an account: a signed-out visit to a page asks them to log in (not to sign up).
+  try { localStorage.setItem(HAD_ACCOUNT, "1"); } catch { /* storage blocked */ }
   const fresh = toCitizen(row as ProfileRow, user.email);
   // Re-reading the same account (e.g. after a purchase) only refreshes server-owned fields; local game
   // state may hold changes that haven't been saved yet and must not be rolled back.
@@ -213,13 +216,22 @@ export function useCitizen(): CitizenState {
 }
 
 /** Like useCitizen, but sends signed-out visitors directly to the log-in popup. */
+/** Set once an account has been signed in on this device. */
+const HAD_ACCOUNT = "dl_had_account";
+
+/** For pages that need an account. Signed up but not finished: back to onboarding. Signed out: log in if this
+ *  device has had an account, otherwise sign up (a newcomer from a shared link has no account to log in to), or
+ *  the landing page after logging out on purpose. */
 export function useRequireCitizen(): CitizenState {
   const router = useRouter();
   const current = useCitizen();
   useEffect(() => {
     if (!current.hydrated || current.isLoggedIn) return;
-    router.replace("/?login=true");
-  }, [current.hydrated, current.isLoggedIn, router]);
+    if (current.needsOnboarding) { router.replace(`/onboarding/${ONBOARDING_STEPS[0]}`); return; }
+    let had = false;
+    try { had = !!localStorage.getItem(HAD_ACCOUNT); } catch { /* storage blocked */ }
+    router.replace(signedOutOnPurpose ? "/" : had ? "/?login=true" : "/?signup=true");
+  }, [current.hydrated, current.isLoggedIn, current.needsOnboarding, router]);
   return current;
 }
 

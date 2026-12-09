@@ -8,7 +8,9 @@
 -- 3. A tourist's visit: 30 days from setting tourist goals. Near the end (5 days or less) or after it, extend it by
 --    30 days for a fee (AED 500 before price_x()) plus AED 50 for each day overstayed (visas.json overstayFinePerDay),
 --    or become a resident (set resident goals: the visit ends).
--- 4. Daily missions for a tourist: games, friends and messages; never "apply for a job".
+-- 4. Daily missions for a tourist: games, friends and messages; never "apply for a job". A resident who works the
+--    first job's food shifts counts as working (their mission is a shift, not "apply"), and a food shift or any game
+--    counts for the shift and game missions and the "Play a game" goal step.
 -- Goals mirror src/data/life/goals.json, the room src/data/hotels/suites.json, the visit src/data/life/visas.json
 -- (scripts/check-life-config.mjs).
 
@@ -127,7 +129,12 @@ language sql stable security definer set search_path = public as $$
     'burjTop', exists (select 1 from fun_log where user_id = me.id and kind = 'attraction' and place = 'burj-khalifa'),
     'dunes', exists (select 1 from level_runs where user_id = me.id and game = 'dune' and ended_at is not null),
     'beachDay', exists (select 1 from fun_log where user_id = me.id and kind = 'beach'),
-    'waterpark', exists (select 1 from fun_log where user_id = me.id and kind = 'waterpark')
+    'waterpark', exists (select 1 from fun_log where user_id = me.id and kind = 'waterpark'),
+    -- "Play a game": any game, not only the multiplayer ones (the level games, the café and kitchens, the Burj).
+    'game', exists (select 1 from game_results where user_id = me.id)
+         or exists (select 1 from level_runs where user_id = me.id and ended_at is not null)
+         or exists (select 1 from cafe_shifts where user_id = me.id and ended_at is not null)
+         or exists (select 1 from landmark_runs where user_id = me.id and ended_at is not null)
   ) from me
 $$;
 grant execute on function public.goal_checks() to authenticated;
@@ -226,7 +233,10 @@ begin
   end if;
   select g into cur from player_goals p, unnest(p.goal_order) with ordinality as o(g, n)
     where p.user_id = p_user and not exists (select 1 from goal_claims c where c.user_id = p_user and c.goal_id = o.g) order by o.n limit 1;
-  working := exists (select 1 from venture_staff where user_id = p_user);
+  -- Working: a job on the board, or the first job's food shifts (Karak House, KFC, McDonald's).
+  working := exists (select 1 from venture_staff where user_id = p_user)
+          or exists (select 1 from cafe_shifts where user_id = p_user and ended_at is not null)
+          or exists (select 1 from level_runs where user_id = p_user and game in ('kfc', 'mcd') and ended_at is not null);
   has_car := public.has_licence(p_user) and (exists (select 1 from owned_cars where user_id = p_user and coalesce(impounded_until < now(), true))
              or exists (select 1 from car_rentals where user_id = p_user and returned_at is null and ends_at > now()));
   dating := exists (select 1 from relationships where p_user in (man_id, woman_id) and status in ('dating', 'engaged', 'married'));
@@ -247,3 +257,30 @@ begin
   end loop;
   return array[m1, m2, m3];
 end $function$;
+
+/** Whether a daily mission is done on game day d: as before, and a food shift counts as a shift, any game as a game. */
+create or replace function public.mission_done(p_user uuid, p_mission text, d integer)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  select case p_mission
+    when 'shift' then exists (select 1 from venture_staff where user_id = p_user and last_shift_day = d)
+                   or exists (select 1 from cafe_shifts where user_id = p_user and ended_at is not null and public.life_day(ended_at) = d)
+                   or exists (select 1 from level_runs where user_id = p_user and game in ('kfc', 'mcd') and ended_at is not null and public.life_day(ended_at) = d)
+    when 'apply' then exists (select 1 from job_applications where user_id = p_user and public.life_day(created_at) = d)
+                   or exists (select 1 from venture_staff where user_id = p_user and public.life_day(hired_at) = d)
+    when 'lesson' then exists (select 1 from score_events where user_id = p_user and source like 'lesson:%' and public.life_day(created_at) = d)
+    when 'driving' then exists (select 1 from score_events where user_id = p_user and source like 'driving-theory:%' and public.life_day(created_at) = d)
+                     or exists (select 1 from driving_progress where user_id = p_user and d in (public.life_day(eye_passed_at), public.life_day(theory_passed_at), public.life_day(yard_passed_at), public.life_day(issued_at)))
+    when 'drive' then exists (select 1 from car_parkings where user_id = p_user and public.life_day(parked_at) = d)
+    when 'friend' then exists (select 1 from friendships where p_user in (user_id, friend_id) and public.life_day(created_at) = d)
+    when 'message' then exists (select 1 from messages where from_id = p_user and public.life_day(created_at) = d)
+    when 'game' then exists (select 1 from game_results where user_id = p_user and public.life_day(created_at) = d)
+                  or exists (select 1 from level_runs where user_id = p_user and ended_at is not null and public.life_day(ended_at) = d)
+                  or exists (select 1 from cafe_shifts where user_id = p_user and ended_at is not null and public.life_day(ended_at) = d)
+                  or exists (select 1 from landmark_runs where user_id = p_user and ended_at is not null and public.life_day(ended_at) = d)
+    when 'date' then exists (select 1 from love_dates_counted c join relationships r on r.id = c.relationship_id where p_user in (r.man_id, r.woman_id) and c.day = d)
+    else false end
+$function$;

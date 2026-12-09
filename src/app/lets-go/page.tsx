@@ -14,7 +14,7 @@ import { useRequireCitizen } from "@/lib/citizenStore";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { GoalSteps } from "@/components/goals/GoalSteps";
 import { openGoalSetup } from "@/components/goals/GoalSetup";
-import { GOALS, goalClaimed, goalDone, goalOf, isTourist, stepDone, TOURIST_ORDER, useGoals, type Goal, type GoalStep } from "@/lib/goals";
+import { GOALS, goalAed, goalClaimed, goalDone, goalOf, isTourist, stepDone, TOURIST_ORDER, useGoals, type Goal, type GoalStep } from "@/lib/goals";
 import { myStay, suiteOf, timeLeft, type Stay } from "@/lib/hotels";
 import { extendVisit, FINE_PER_DAY, useVisit, VISIT } from "@/lib/visit";
 import { goFeature } from "@/lib/featureGo";
@@ -194,7 +194,7 @@ export default function LetsGoPage() {
                       <span className="flex-1 min-w-0">
                         <span className="block font-black leading-tight">{g.title}</span>
                         <span className={`block text-xs ${open ? "text-slate-500" : "text-white/50"}`}>
-                          {claimed ? "Done" : ready ? "Ready to collect 🎁" : `${done}/${g.steps.length} · AED ${g.aed.toLocaleString()} + ${g.xp} XP`}
+                          {claimed ? "Done" : ready ? "Ready to collect 🎁" : `${done}/${g.steps.length} · AED ${goalAed(g).toLocaleString()} + ${g.xp} XP`}
                         </span>
                       </span>
                       <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} />

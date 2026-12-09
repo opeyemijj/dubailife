@@ -7,6 +7,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { refreshCitizen } from "@/lib/citizenStore";
 import { reloadVisit } from "@/lib/visit";
+import { paidAmount } from "@/lib/earnings";
 import GOALS from "@/data/life/goals.json";
 
 export { GOALS };
@@ -25,6 +26,8 @@ export interface GoalStatus {
 
 const ALL: Goal[] = [...GOALS.goals, ...GOALS.tourist.goals];
 export const goalOf = (id: string) => ALL.find((g) => g.id === id) as Goal | undefined;
+/** The AED a goal actually pays (the game's money pays a share: lib/earnings, as claim_goal does). */
+export const goalAed = (g: Pick<Goal, "id" | "aed">) => paidAmount(g.aed, `goal:${g.id}`);
 export const DEFAULT_ORDER = GOALS.goals.map((g) => g.id) as GoalId[];
 export const TOURIST_ORDER = GOALS.tourist.order as GoalId[];
 export const orderFor = (path: GoalPath) => (path === "tourist" ? TOURIST_ORDER : DEFAULT_ORDER);
@@ -111,7 +114,9 @@ export async function claimGoal(id: string) {
   if (error) return { error: friendly(error.message) };
   void refreshCitizen();
   await reloadGoals();
-  return { data: data as { aed: number; xp: number } };
+  // What reached the wallet (the server reports the goal's amount before the game's share).
+  const r = data as { aed: number; xp: number };
+  return { data: { ...r, aed: paidAmount(r.aed, `goal:${id}`) } };
 }
 
 /** A board job's monthly pay (paid weekly, on Fridays). */
