@@ -29,13 +29,38 @@ interface TopRow {
   total?: number; gifts?: number; drops?: number;
   /** Which week they're on the list for: this_week, last_week, weeks_ago:N, month, ever, or active (filling up). */
   period?: string; placeId?: string | null;
+  /** On the chat tab when nobody's online this minute: when they were last in the game. */
+  lastSeen?: string | null;
 }
 
 const RPC: Record<TopTab, string> = { week: "top_users_week", rich: "richest_users", givers: "big_givers_week", online: "online_players" };
 async function loadTop(tab: TopTab): Promise<TopRow[]> {
   const { data } = await supabase().rpc(RPC[tab], tab === "online" ? { p_limit: 30 } : { p_limit: 10 });
-  return (data ?? []) as TopRow[];
+  const rows = (data ?? []) as TopRow[];
+  return tab === "online" && !rows.length ? recentlyOnline() : rows;
 }
+/** Nobody online this minute (owner, 2026-12-10: the list looked broken): players who were in the game in the last
+ *  day and are happy to chat, newest first, so there's always someone to message. Blocked either way are left out. */
+async function recentlyOnline(): Promise<TopRow[]> {
+  const db = supabase();
+  const { data: auth } = await db.auth.getUser();
+  const me = auth.user?.id;
+  if (!me) return [];
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const [{ data: people }, { data: blocks }] = await Promise.all([
+    db.from("profiles").select("id, username, look:citizen->look, last_seen").gte("last_seen", since).eq("chat_off", false).neq("id", me)
+      .order("last_seen", { ascending: false }).limit(20),
+    db.from("user_blocks").select("blocker_id, blocked_id").or(`blocker_id.eq.${me},blocked_id.eq.${me}`),
+  ]);
+  const blocked = new Set((blocks ?? []).map((b) => (b.blocker_id === me ? b.blocked_id : b.blocker_id) as string));
+  return ((people ?? []) as { id: string; username: string; look: AvatarLookProps | null; last_seen: string }[])
+    .filter((p) => p.username && !blocked.has(p.id))
+    .map((p) => ({ id: p.id, username: p.username, look: p.look, lastSeen: p.last_seen }));
+}
+const agoText = (iso: string) => {
+  const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60_000));
+  return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
+};
 
 /** Send a friend request, or accept theirs. Returns the status now. */
 export async function addFriend(id: string): Promise<FriendStatus> {
@@ -53,6 +78,7 @@ const whenOf = (period?: string) =>
 /** Why they're on the list, in a few words. */
 function reason(r: TopRow, tab: TopTab): string {
   if (tab === "online") {
+    if (r.lastSeen) return `Online ${agoText(r.lastSeen)} · message them`;
     const place = r.placeId ? getPlace(r.placeId)?.name : null;
     return place ? `Available to chat · at ${place}` : "Available to chat";
   }
@@ -134,7 +160,7 @@ export function TopUsersList({ start = "week", dark = false, onAdded }: { start?
             className={`h-10 rounded-xl text-[13px] font-black ${tab === id ? (id === "online" ? "bg-emerald-500 text-white" : "bg-amber-400 text-slate-950") : muted}`}>{label}</button>
         ))}
       </div>
-      <p className={`text-xs ${muted}`}>{note ?? INTRO[tab]}</p>
+      <p className={`text-xs ${muted}`}>{tab === "online" && others[0]?.lastSeen ? "Nobody's online this minute. These players were in the city today and are happy to chat: send a message and they'll see it when they're back." : note ?? INTRO[tab]}</p>
       {tab === "online" && <ChatSwitch dark={dark} />}
       {rows === null ? (
         <p className={`text-center py-6 text-sm ${muted}`}>Loading…</p>
@@ -153,7 +179,7 @@ export function TopUsersList({ start = "week", dark = false, onAdded }: { start?
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={rosterThumb(presetFor(r.look ?? { gender: "woman" }))} alt="" className="w-10 h-10 rounded-full object-cover object-top bg-slate-300"
                   style={styles[r.id]?.frame ? { boxShadow: `0 0 0 2.5px ${frameColour(styles[r.id]?.frame)}` } : undefined} />
-                {tab === "online" && <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" />}
+                {tab === "online" && !r.lastSeen && <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" />}
               </Link>
               <span className="flex-1 min-w-0">
                 <Link href={`/u/${r.username}`} className="block font-black truncate hover:underline"><span className={tagStyle(styles[r.id]?.tag) ? "rounded-full px-2 py-0.5" : ""} style={tagStyle(styles[r.id]?.tag) ?? undefined}>@{r.username}</span>{tab === "givers" && i < 3 && r.period === "this_week" && <span className="ml-1.5 align-middle rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800">💛 Generous</span>}</Link>

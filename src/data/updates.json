@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-10-chat-list",
+      "date": "2026-12-10",
+      "title": "💬 Always someone to chat with",
+      "body": "When nobody's online this minute, Available to chat now shows the players who were in the city today. Message them and they'll see it when they're back. The draw shows how many friends you've invited, even at 0.",
+      "url": "/top?tab=online"
+    },
+    {
       "id": "2026-12-10-first-shift-trip",
       "date": "2026-12-10",
       "title": "🚕 Get to your first shift by taxi, metro or on foot",

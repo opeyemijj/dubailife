@@ -92,7 +92,8 @@ function DrawSheet({ data, username, onClose }: { data: MyDraw | null; username:
               ))}
             </div>
             <p className="mt-2 text-lg font-black">
-              {joined > 0 ? <>You&apos;ve brought <span className="text-emerald-300">{joined} friend{joined === 1 ? "" : "s"}</span> · {toGo} more to go</> : <>{toGo} friends to go</>}
+              {/* Always the count, 0 too (owner, 2026-12-10), and "…" until it's loaded. */}
+              {data ? <>You&apos;ve invited <span className="text-emerald-300">{joined} friend{joined === 1 ? "" : "s"}</span> · {toGo} more to go</> : <>Counting your friends…</>}
             </p>
             <p className="mt-0.5 text-xs font-bold text-slate-300">
               {entries > 0 ? `🎉 ${entries} entr${entries === 1 ? "y" : "ies"} in the draw · ${toGo} more for another` : `${DRAW.target} friends = your entry`}
