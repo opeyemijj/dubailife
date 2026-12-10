@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-11-verify-email",
+      "date": "2026-12-11",
+      "title": "📧 Verify your email, get AED 5,000",
+      "body": "Tap the link we email you and AED 5,000 lands in your wallet. Already verified? Collect it from the card on the map. In the January Draw, friends now count once they verify their email.",
+      "url": "/explore"
+    },
+    {
       "id": "2026-12-11-no-inbox-wait",
       "date": "2026-12-11",
       "title": "🔑 No more waiting for a confirmation email",

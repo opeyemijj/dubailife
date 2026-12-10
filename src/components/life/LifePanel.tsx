@@ -658,7 +658,7 @@ function EmailRow() {
         <span className="text-xl">📧</span>
         <span className="flex-1 min-w-0">
           <span className="block font-bold">{st.verified ? "Email verified" : "Verify your email"}</span>
-          <span className="block text-xs text-slate-500 truncate">{st.email}{st.verified ? "" : " · needed for prizes and invite rewards"}</span>
+          <span className="block text-xs text-slate-500 truncate">{st.email}{st.verified ? "" : st.reward ? ` · get AED ${st.reward.toLocaleString()}, and it’s needed for prizes and invite rewards` : " · needed for prizes and invite rewards"}</span>
         </span>
         {st.verified ? <span className="text-xs font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">✓</span>
           : <button onClick={async () => setNote((await sendVerification()).text)} className="text-xs font-black px-3 py-1.5 rounded-full bg-amber-500 text-white">{st.sentAt ? "Resend" : "Send link"}</button>}

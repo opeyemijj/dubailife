@@ -9,7 +9,8 @@ import DRAW from "@/data/social/draw.json";
 import { supabase } from "@/lib/supabase/client";
 
 export { DRAW };
-export interface MyDraw { joined: number; pending: number; entries: number; open: boolean }
+/** joined: friends who count (signed up with your link and verified their email); pending: signed up, not verified yet. */
+export interface MyDraw { joined: number; pending: number; entries: number; open: boolean; meVerified?: boolean }
 
 export const drawOpen = (now = Date.now()) => now >= Date.parse(DRAW.startsAt) && now <= Date.parse(DRAW.endsAt);
 /** Returning players see it: accounts older than returningAfterHours. */

@@ -182,6 +182,19 @@
         { "text": "Meanwhile, play a different game: each one has its own lives.", "cta": "Open Play", "go": "/play" }
       ],
       "keywords": ["lives", "hearts", "life", "out of lives", "game over"]
+    },
+    {
+      "id": "verify-email",
+      "icon": "📧",
+      "title": "Verify your email",
+      "why": "A verified email keeps your account safe, lets you reset your password, and is needed for the real-money draw, invite rewards and prizes. It also pays AED 5,000, once.",
+      "steps": [
+        { "text": "Open Me, then Settings, and tap Send link next to your email (or Send me the link on the card that pops up)." },
+        { "text": "Open the email from noreply@mydubailife.app and tap the link. Can't see it? Look in spam or promotions and mark it not spam." },
+        { "text": "Verified before you finished setting up? The card on the map lets you collect your AED 5,000." },
+        { "text": "Inviting friends for the draw? They count once they verify their email: remind them, it pays them AED 5,000 too." }
+      ],
+      "keywords": ["email", "verify", "verification", "confirm", "link", "spam", "draw", "not counting", "reward"]
     }
   ]
 }

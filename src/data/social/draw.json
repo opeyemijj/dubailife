@@ -1,10 +1,11 @@
 {
-  "_note": "The invite draw for returning players (components/draw/DrawPopup, admin: /admin/draw). Invite friends on WhatsApp with your link (?ref=you); a friend counts once they sign up with it during the campaign and play joinMinutes (0 since 20270302000000_invite_draw_counts.sql: from sign-up, no email check). Every `target` friends is one entry; the winner is drawn at random by entries after endsAt (admin_draw_pick). The prize is real money (AED, paid by bank transfer after ID checks: /prize-rules#draw). returningAfterHours: who sees the popup (accounts older than this). Mirrored exactly by draw_config() in the newest *_invite_draw*.sql, checked by scripts/check-life-config.mjs.",
+  "_note": "The invite draw for returning players (components/draw/DrawPopup, admin: /admin/draw). Invite friends on WhatsApp with your link (?ref=you); a friend counts once they sign up with it during the campaign and play joinMinutes (0: from sign-up) and, with verifiedFriends (back on 2026-12-11, 20270309001400_verify_email_reward.sql), verify their email; the winner must be verified too. Every `target` friends is one entry; the winner is drawn at random by entries after endsAt (admin_draw_pick). The prize is real money (AED, paid by bank transfer after ID checks: /prize-rules#draw). returningAfterHours: who sees the popup (accounts older than this). Mirrored exactly by draw_config() in the newest *_invite_draw*.sql, checked by scripts/check-life-config.mjs.",
   "id": "jan-2027",
   "title": "January Draw",
   "prizeAed": 5000,
   "target": 10,
   "joinMinutes": 0,
+  "verifiedFriends": true,
   "startsAt": "2026-11-27T00:00:00+04:00",
   "endsAt": "2027-01-31T23:59:59+04:00",
   "drawDate": "31 January 2027",

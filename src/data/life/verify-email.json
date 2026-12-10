@@ -1,0 +1,5 @@
+{
+  "_note": "The reward for verifying your email (owner, 2026-12-11): paid once, in full (ref app_bonus:, a new-player reward in earnings.json fullPay), when the link is opened. Mirrored exactly by verify_reward_rule() in the newest *_verify_email_reward.sql, checked by scripts/check-life-config.mjs.",
+  "aed": 5000,
+  "ref": "app_bonus:verify-email"
+}

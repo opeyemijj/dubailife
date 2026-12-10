@@ -199,9 +199,17 @@ for (const d of cars.dealers) cneed(`stock ${d.id}`, `when p_place = '${d.id}' a
 // The invite draw (src/data/social/draw.json → draw_config()).
 {
   const d = JSON.parse(readFileSync("src/data/social/draw.json", "utf8"));
-  const m = latestDef("draw_config").match(/select '(\{.*?\})'::jsonb/)?.[1];
-  const want = { id: d.id, prizeAed: d.prizeAed, target: d.target, joinMinutes: d.joinMinutes, startsAt: d.startsAt, endsAt: d.endsAt };
+  const dc = latestDef("draw_config"), m = dc.slice(dc.indexOf("function public.draw_config(")).match(/select '(\{.*?\})'::jsonb/)?.[1];
+  const want = { id: d.id, prizeAed: d.prizeAed, target: d.target, joinMinutes: d.joinMinutes, ...(d.verifiedFriends !== undefined ? { verifiedFriends: d.verifiedFriends } : {}), startsAt: d.startsAt, endsAt: d.endsAt };
   if (!m || JSON.stringify(JSON.parse(m)) !== JSON.stringify(want)) { bad++; console.error("invite draw: differs from SQL"); }
+}
+// The verify-email reward (src/data/life/verify-email.json → verify_reward_rule()).
+{
+  const v = JSON.parse(readFileSync("src/data/life/verify-email.json", "utf8"));
+  const vr = latestDef("verify_reward_rule"), m = vr.slice(vr.indexOf("function public.verify_reward_rule(")).match(/select '(\{.*?\})'::jsonb/)?.[1];
+  if (!m || JSON.stringify(JSON.parse(m)) !== JSON.stringify({ aed: v.aed, ref: v.ref })) { bad++; console.error("verify-email reward: differs from SQL"); }
+  const fp = JSON.parse(readFileSync("src/data/life/earnings.json", "utf8")).fullPay;
+  if (!fp.some((x) => v.ref.startsWith(x))) { bad++; console.error("verify-email reward: ref isn't full pay in earnings.json"); }
 }
 // Earnings: what the game pays outside invites and parties (src/data/life/earnings.json → earn_rule()).
 {

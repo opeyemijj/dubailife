@@ -2,6 +2,8 @@
 
 // Opens the link from the verification email. Works signed in or not, on any device.
 
+import VERIFY from "@/data/life/verify-email.json";
+import { useServerHas } from "@/lib/serverReady";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -11,6 +13,7 @@ import { useCitizen } from "@/lib/citizenStore";
 
 function Verify() {
   const token = useSearchParams().get("token") ?? "";
+  const paid = useServerHas("verify");
   const { citizen } = useCitizen();
   const [state, setState] = useState<"checking" | "ok" | "expired" | "invalid">("checking");
   const [name, setName] = useState("");
@@ -27,7 +30,7 @@ function Verify() {
           {state === "checking" ? "Checking your link…" : state === "ok" ? "Email verified!" : state === "expired" ? "This link has expired" : "This link doesn't work"}
         </h1>
         <p className="text-sm text-slate-300">
-          {state === "ok" ? `Thanks${name ? `, @${name}` : ""}. Your account is safer, and you're now eligible for tournament prizes and invite rewards.`
+          {state === "ok" ? `Thanks${name ? `, @${name}` : ""}.${paid && name ? ` AED ${VERIFY.aed.toLocaleString()} is in your wallet (once per account).` : ""} Your account is safer, and you can now win the real-money draw, tournament prizes and invite rewards.`
             : state === "checking" ? "One moment."
             : "Verification links work once, for 24 hours. Send yourself a new one below."}
         </p>

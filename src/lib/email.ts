@@ -4,7 +4,7 @@
 
 import { supabase } from "@/lib/supabase/client";
 
-export interface EmailStatus { email: string | null; verified: boolean; sentAt: string | null }
+export interface EmailStatus { email: string | null; verified: boolean; sentAt: string | null; reward?: number; rewarded?: boolean }
 
 export async function emailStatus(): Promise<EmailStatus | null> {
   const { data } = await supabase().rpc("my_email_status");
@@ -21,6 +21,13 @@ export async function sendVerification(): Promise<{ ok: boolean; text: string }>
     case "too_soon": return { ok: false, text: "We just sent one. Wait a minute before asking again." };
     default: return { ok: false, text: "That's the most emails for today. Try again tomorrow." };
   }
+}
+
+/** Verified, reward not paid yet (verified before setup was finished, or before the reward): collect it. */
+export async function claimVerifyReward(): Promise<{ ok: boolean; text: string }> {
+  const { error } = await supabase().rpc("claim_verify_reward");
+  if (!error) return { ok: true, text: "Paid! It's in your wallet." };
+  return { ok: false, text: /already_paid/.test(error.message) ? "You've already collected it." : /not_verified/.test(error.message) ? "Verify your email first." : "Couldn't pay it. Try again." };
 }
 
 export async function verifyEmail(token: string): Promise<{ ok: boolean; username?: string; error?: "expired" | "invalid" }> {

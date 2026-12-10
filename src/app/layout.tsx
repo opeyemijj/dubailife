@@ -54,6 +54,7 @@ import { BackToParty } from "@/components/invite/BackToParty";
 import { LiveSpaceBanner } from "@/components/social/LiveSpaceBanner";
 import { GoalSetup } from "@/components/goals/GoalSetup";
 import { VisitReminder } from "@/components/goals/VisitReminder";
+import { VerifyEmailCard } from "@/components/legal/VerifyEmailCard";
 import { DecorJobAlert } from "@/components/home/DecorJobAlert";
 import { LabourAlert } from "@/components/love/LabourAlert";
 import { NextStep } from "@/components/goals/NextStep";
@@ -365,6 +366,7 @@ export default function RootLayout({
           <FineNotice />
           <GoalSetup />
           <VisitReminder />
+          <VerifyEmailCard />
           <DecorFirstNudge />
           <DecorJobAlert />
           <LabourAlert />

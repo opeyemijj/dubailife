@@ -46,7 +46,8 @@ const sections: Section[] = [
           {" "}{DRAW.drawDate} (23:59:59 GST), and the winner is drawn after it closes.
         </p>
         <ul>
-          <li>Share your own invite link (on WhatsApp or anywhere else). A friend counts as soon as they sign up with your link during the draw (friends who signed up with your link since the draw opened all count).</li>
+          <li>Share your own invite link (on WhatsApp or anywhere else). A friend counts once they have signed up with your link during the draw and verified their email address (friends who signed up with your link since the draw opened all count once they verify).</li>
+          <li>To win, your own email address must be verified too: the prize is real money.</li>
           <li>Every {DRAW.target} friends who count is one entry; there&apos;s no limit on entries. The winner is picked at random, each entry one chance.</li>
           <li>Friends must be real, different people with their own accounts. Accounts made by you or for you, bought or fake sign-ups, and any attempt to cheat the count disqualify you and every entry you have.</li>
           <li>Who can take part, checking the winner&apos;s ID and paying the prize follow the rules above and below, as for the tournament. If the winner can&apos;t be verified within 14 days, another winner is drawn.</li>

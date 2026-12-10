@@ -16,6 +16,9 @@ import { openWhatsApp } from "@/lib/bigMissions";
 import { DRAW, DRAW_EVENT, DRAW_SESSION_KEY, drawOpen, isReturning, logInvite, refreshDraw, useDraw, type MyDraw } from "@/lib/draw";
 import { gameAudio } from "@/utils/gameAudio";
 import { InviteCodeCard } from "@/components/invite/InviteCodeCard";
+import { sendVerification } from "@/lib/email";
+import VERIFY from "@/data/life/verify-email.json";
+import { useServerHas } from "@/lib/serverReady";
 
 /** Pages it never opens by itself on: the back office, signing in and setting up, and the legal pages. */
 const QUIET = /^\/(admin|auth|onboarding|verify-email|reset-password|privacy|terms|cookies|prize-rules|community-guidelines|delete-account|unsubscribe|legal|dev)\b/;
@@ -61,6 +64,7 @@ function DrawSheet({ data, username, onClose }: { data: MyDraw | null; username:
   // The count as it is now, not as it was at the last check (a friend may have just joined).
   const { citizen } = useCitizen();
   useEffect(() => { if (citizen?.id) void refreshDraw(citizen.id); }, [citizen?.id]);
+  const verifyOn = useServerHas("verify");
   const joined = data?.joined ?? 0, pending = data?.pending ?? 0, entries = data?.entries ?? 0;
   const inThisRound = joined % DRAW.target, toGo = DRAW.target - inThisRound;
   const whatsapp = () => { gameAudio.playClickSound(); logInvite("whatsapp"); openWhatsApp(DRAW.message, username); };
@@ -93,13 +97,19 @@ function DrawSheet({ data, username, onClose }: { data: MyDraw | null; username:
             </div>
             <p className="mt-2 text-lg font-black">
               {/* Always the count, 0 too (owner, 2026-12-10), and "…" until it's loaded. */}
-              {data ? <>You&apos;ve invited <span className="text-emerald-300">{joined} friend{joined === 1 ? "" : "s"}</span> · {toGo} more to go</> : <>Counting your friends…</>}
+              {data ? <><span className="text-emerald-300">{joined} friend{joined === 1 ? "" : "s"}</span> count{joined === 1 ? "s" : ""} · {toGo} more to go</> : <>Counting your friends…</>}
             </p>
             <p className="mt-0.5 text-xs font-bold text-slate-300">
               {entries > 0 ? `🎉 ${entries} entr${entries === 1 ? "y" : "ies"} in the draw · ${toGo} more for another` : `${DRAW.target} friends = your entry`}
-              {pending > 0 ? ` · ${pending} still joining` : ""}
             </p>
+            {/* Friends count once they've verified their email (owner, 2026-12-11), which also pays them. */}
+            {verifyOn && pending > 0 && (
+              <p className="mt-2 rounded-xl bg-amber-300/15 px-3 py-2 text-xs font-bold text-amber-100">
+                ⏳ {pending} friend{pending === 1 ? " has" : "s have"} joined but still need{pending === 1 ? "s" : ""} to verify their email to count. Remind them: it gives them AED {VERIFY.aed.toLocaleString()} in the game too.
+              </p>
+            )}
           </div>
+          {verifyOn && data && data.meVerified === false && <VerifyMe />}
 
           {/* The one thing to do. */}
           <button onClick={whatsapp} className="mt-4 w-full h-16 rounded-2xl bg-[#25D366] text-white text-lg font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/50 active:scale-[0.98]">
@@ -111,10 +121,26 @@ function DrawSheet({ data, username, onClose }: { data: MyDraw | null; username:
           <button onClick={later} className="mt-1 w-full h-10 text-xs font-bold text-slate-400">Maybe later</button>
 
           <p className="mt-2 text-[11px] text-slate-500">
-            A friend counts as soon as they sign up with your link. Free to enter, {DRAW.title} closes {DRAW.drawDate}. <Link href="/prize-rules#draw" className="underline">Rules</Link>
+            {verifyOn ? "A friend counts once they sign up with your link and verify their email. To win, verify yours too." : "A friend counts as soon as they sign up with your link."} Free to enter, {DRAW.title} closes {DRAW.drawDate}. <Link href="/prize-rules#draw" className="underline">Rules</Link>
           </p>
         </div>
       </div>
     </ModalPortal>
+  );
+}
+
+/** To win the real-money prize your own email must be verified (owner, 2026-12-11). */
+function VerifyMe() {
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="mt-3 rounded-2xl bg-sky-400/15 ring-1 ring-sky-300/30 p-3 text-left">
+      <p className="text-sm font-black text-sky-100">📧 Verify your email to be able to win</p>
+      <p className="text-xs text-sky-100/80">The prize is real money, so the winner&apos;s email must be verified. You get AED {VERIFY.aed.toLocaleString()} in the game for it too.</p>
+      {note ? <p className="mt-2 text-xs font-bold text-white">{note}</p> : (
+        <button disabled={busy} onClick={async () => { setBusy(true); setNote((await sendVerification()).text); setBusy(false); }}
+          className="mt-2 h-9 px-4 rounded-full bg-sky-400 text-slate-950 text-xs font-black disabled:opacity-60">{busy ? "Sending…" : "Send me the link"}</button>
+      )}
+    </div>
   );
 }
