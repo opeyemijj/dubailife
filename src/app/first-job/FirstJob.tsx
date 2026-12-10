@@ -57,19 +57,9 @@ export function FirstJob() {
     noteShiftDone();
     router.push("/explore");
   };
-  // The ride there is optional: straight into the shift unless they'd like the taxi or metro first.
-  const [ride, setRide] = useState(false);
-
+  // Getting there is part of the first day (owner, 2026-12-10): a taxi, the metro or a walk, every time.
   const pick = (id: JobId) => {
     gameAudio.playClickSound();
-    if (signedIn && !ride) {
-      const j = FIRST_JOBS.find((x) => x.id === id);
-      if (!j) return;
-      const at = firstJobSpot(j);
-      updateCitizen((c) => ({ ...c, location: { ...at, placeId: j.place } }));
-      router.push(firstShiftHref(j.href));
-      return;
-    }
     setTrip(id);
   };
   // In the shop: a player is now there on the map too, then the real shift; a guest plays it here.
@@ -105,7 +95,7 @@ export function FirstJob() {
             <h1 className="text-2xl font-black leading-tight">Work your first job now</h1>
           </div>
         </header>
-        <p className="text-sm text-slate-600">Earn your first money in Dubai. Pick a place: a shift takes about 2 minutes and you&apos;re paid by how well you serve.</p>
+        <p className="text-sm text-slate-600">Earn your first money in Dubai. Pick a place, then get there by taxi, metro or on foot. A shift takes about 2 minutes and you&apos;re paid by how well you serve.</p>
         <div className="space-y-3">
           {FIRST_JOBS.map((j) => (
             <button key={j.id} onClick={() => pick(j.id)} className="w-full flex items-center gap-4 rounded-3xl bg-white p-4 text-left shadow-md active:scale-[0.99] transition-transform">
@@ -129,12 +119,6 @@ export function FirstJob() {
         </button>
         {signedIn && (
           <button onClick={notNow} className="w-full h-11 rounded-2xl text-sm font-bold text-slate-500 hover:bg-white/60">Not now · explore Dubai first</button>
-        )}
-        {signedIn && (
-          <label className="flex items-center justify-center gap-2 text-xs font-bold text-slate-500">
-            <input type="checkbox" checked={ride} onChange={(e) => setRide(e.target.checked)} className="w-4 h-4 accent-emerald-600" />
-            🚕 Take a taxi or the metro there first
-          </label>
         )}
       </div>
 
