@@ -4,7 +4,7 @@
 // costs, what it pays, boosters), "keep going?" when you run out, out of lives, and the money at the end. The game
 // itself only plays the level: it's given the run and reports back when you're stuck, win or quit.
 
-import { noteShiftDone } from "@/lib/firstDay";
+import { guestPay, noteShiftDone } from "@/lib/firstDay";
 import { useCallback, useEffect, useState } from "react";
 import { useMoney } from "@/lib/money";
 import { LG, boostersOf, continuePrice, errorText, lgContinue, lgFinish, lgRefill, lgStart, lgState, type LevelState, type PuzzleGame, type RunResult, type RunStart } from "@/lib/levelGames";
@@ -109,7 +109,7 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
   return (
     <main className="fixed inset-0 z-[70] bg-slate-950 text-white select-none touch-none">
       {run && <Play key={run.run} run={run} continues={continues} paused={stuckAt !== null || !!result || busy}
-        stuck={(m) => { if (nextPrice === null) void finish(false, 0, m); else setStuckAt(m); }}
+        stuck={(m) => { if (nextPrice === null || demo) void finish(false, 0, m); else setStuckAt(m); }}
         won={(st, m) => void finish(true, st, m)} quit={(m) => void finish(false, 0, m)}
         saveKey={saveKey} leave={() => { setRun(null); setStuckAt(null); void load(); }} />}
 
@@ -120,7 +120,7 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
             <div className="flex items-center justify-between">
               <button onClick={onClose} className="rounded-full bg-black/30 px-3 py-1.5 text-xs font-black">← Back</button>
               {state && <LivesPill lives={state.lives} max={state.max} nextAt={state.nextAt} />}
-              {state && <span className="rounded-full bg-black/30 px-2.5 py-1 text-xs font-black">💳 {money(state.balance)}</span>}
+              {state && !demo && <span className="rounded-full bg-black/30 px-2.5 py-1 text-xs font-black">💳 {money(state.balance)}</span>}
             </div>
             <div className="text-center"><p className="text-5xl">{icon}</p><h1 className="text-3xl font-black">{title}</h1>
               {state && <p className="text-sm text-white/70">Level {state.level} · {Object.values(state.stars).reduce((a, b) => a + b, 0)} ⭐ · a 🎁 chest every {LG.chest.every} levels</p>}</div>
@@ -151,7 +151,10 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
           <h2 className="text-center text-2xl font-black">Level {pick}</h2>
           <p className="text-center text-sm text-white/70">{describe(pick)}</p>
           <ul className="text-xs text-white/70 space-y-1 rounded-2xl bg-black/20 p-3">{rules.map((r) => <li key={r}>{r}</li>)}</ul>
-          {state.paidToday < state.dailyPaid ? (
+          {/* A guest's first shift (demo, owner 2026-12-11): just the game, nothing to buy. */}
+          {demo ? (
+            <p className="rounded-2xl bg-black/25 p-3 text-center text-sm text-white/80">💰 You&apos;re paid by how well you do: aim for ⭐⭐⭐.</p>
+          ) : state.paidToday < state.dailyPaid ? (
             <div className="rounded-2xl bg-black/25 p-3 text-xs space-y-1">
               <p className="font-black text-sm">💰 The money</p>
               <p className="text-white/75">Entry <b className="text-white">{money(g.entry.base + g.entry.perLevel * pick)}</b> · win up to <b className="text-emerald-300">{money(Math.round((g.reward.base + g.reward.perLevel * pick) * g.starsX[2] * (pick < state.level ? g.replayX : 1)))}</b> with ⭐⭐⭐</p>
@@ -159,14 +162,16 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
               {pick < state.level && <p className="text-amber-200">A level you&apos;ve beaten pays {Math.round(g.replayX * 100)}%.</p>}
             </div>
           ) : <p className="text-center text-xs text-white/60">Practice: no entry, no pay. Losing still costs a ❤️.</p>}
-          <p className="text-sm font-black">Boosters</p>
-          <BoosterPicker game={game} owned={state.boosters} picked={picked} balance={balance - cost(pick)}
-            onToggle={(id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))} />
+          {!demo && <>
+            <p className="text-sm font-black">Boosters</p>
+            <BoosterPicker game={game} owned={state.boosters} picked={picked} balance={balance - cost(pick)}
+              onToggle={(id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))} />
+          </>}
           {error && <p className="text-center text-sm font-bold text-rose-300">{error}</p>}
           <button disabled={busy || balance < cost(pick)} onClick={() => void start(pick)} className={`w-full h-14 rounded-2xl ${tone.accent} ${tone.accentText} text-lg font-black disabled:opacity-40`}>
-            Play ▶{cost(pick) ? ` · ${money(cost(pick))}` : ""}
+            Play ▶{cost(pick) && !demo ? ` · ${money(cost(pick))}` : ""}
           </button>
-          <GetAed need={cost(pick)} balance={balance} />
+          {!demo && <GetAed need={cost(pick)} balance={balance} />}
         </Sheet>
       )}
 
@@ -184,7 +189,10 @@ export function LevelShell({ game, title, icon, tone, areas, areaEvery = 20, des
         <Sheet tone={tone}>
           <p className="text-center text-5xl">{result.won ? "⭐".repeat(result.stars) : "💥"}</p>
           <h2 className="text-center text-2xl font-black">{result.won ? (result.stars === 3 ? "Perfect!" : "Level cleared!") : "Level failed"}</h2>
-          {result.paid ? (
+          {/* A guest: the pay that waits for their account (the same as on the "You're hired!" card next). */}
+          {demo ? (
+            <p className="rounded-2xl bg-emerald-500/20 text-emerald-100 text-center p-3 text-lg font-black">💰 Your pay: {money(guestPay({ stars: result.won ? result.stars : 0, aed: Number(result.reward ?? 0) }))}</p>
+          ) : result.paid ? (
             <MoneyLines net={result.net} lines={[{ label: "Reward", aed: result.reward }, { label: "Mistakes", aed: -result.fines }, { label: "Entry", aed: -result.stake }]} />
           ) : <p className="text-center text-xs text-white/60">Practice: nothing paid or charged.</p>}
           {result.chest && <p className="rounded-2xl bg-fuchsia-500/25 text-fuchsia-100 text-center p-2 text-sm font-black">🎁 Chest for level {result.chest.level}: {money(result.chest.aed)} and one of each booster!</p>}

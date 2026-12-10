@@ -11,7 +11,7 @@
 // order for café tournaments, races and events. Upgrades are bought with AED. Pause any time; a shift left mid-way can
 // be continued for 24 hours.
 
-import { noteShiftDone } from "@/lib/firstDay";
+import { guestPay, noteShiftDone } from "@/lib/firstDay";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCitizen } from "@/lib/citizenStore";
 import { supabase } from "@/lib/supabase/client";
@@ -208,7 +208,8 @@ export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () 
   const over = () => {
     if (!shift) return;
     const c = live.current.coins;
-    if (starsFor(c) === 0 && c >= shift.target * NEAR_TARGET && continuePrice(shift.continues) !== null) setPhase("continue"); else finish();
+    // A guest's first shift (demo) has nothing to buy (owner, 2026-12-11): no overtime offer, straight to the result.
+    if (!demo && starsFor(c) === 0 && c >= shift.target * NEAR_TARGET && continuePrice(shift.continues) !== null) setPhase("continue"); else finish();
   };
   const overtime = async () => {
     if (!shift || busy) return;
@@ -253,7 +254,7 @@ export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () 
               onRefill={async () => { try { await lgRefill("karak", !!demo); gameAudio.playConfirmSound(); void load(); } catch (x) { setError(errorText(x as { message?: string })); } }} />
           ) : (
             <>
-              <div className="flex items-center justify-between"><LivesPill lives={state.lives} max={state.max} nextAt={state.nextAt} /><span className="text-xs font-black text-white/70">💳 {money(state.balance)}</span></div>
+              <div className="flex items-center justify-between"><LivesPill lives={state.lives} max={state.max} nextAt={state.nextAt} />{!demo && <span className="text-xs font-black text-white/70">💳 {money(state.balance)}</span>}</div>
               <p className="text-center text-5xl">☕</p>
               <h1 className="text-center text-3xl font-black">Karak Rush · Day {state.day}</h1>
               <p className="text-center text-sm text-white/70">Serve as many customers as you can in {Math.round(CFG.shiftSeconds / 60 * 10) / 10} minutes. Target: {state.target} coins for ⭐, {Math.ceil(state.target * 1.5)} for ⭐⭐, {state.target * 2} for ⭐⭐⭐.</p>
@@ -264,7 +265,10 @@ export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () 
                 </button>
               )}
               <MenuToday day={state.day} />
-              {state.paidToday < state.dailyPaid ? (
+              {/* A guest's first shift: just the game, paid by how well they serve (no stock, boosters or upgrades to buy). */}
+              {demo ? (
+                <p className="rounded-2xl bg-black/25 p-3 text-center text-sm text-white/80">💰 You&apos;re paid by how well you serve: aim for ⭐⭐⭐. Burnt food and customers who walk out cost you.</p>
+              ) : state.paidToday < state.dailyPaid ? (
                 <div className="rounded-2xl bg-black/25 p-3 text-xs space-y-1">
                   <p className="font-black text-sm">💰 The money</p>
                   <p className="text-white/75">Stock for today: <b className="text-white">{money(state.stock)}</b>, paid when you open.</p>
@@ -273,15 +277,17 @@ export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () 
                   <p className="text-white/50">No stars = you lose a ❤️ life. {state.dailyPaid - state.paidToday} paid shifts left today.</p>
                 </div>
               ) : <p className="text-center text-xs text-white/60">You&apos;ve had today&apos;s paid shifts: these ones are free practice (no stock, no pay).</p>}
-              <p className="text-sm font-black">Boosters for this shift</p>
-              <BoosterPicker game="karak" owned={state.boosters} picked={picked} balance={state.balance - (state.paidToday < state.dailyPaid ? state.stock : 0)}
-                onToggle={(id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))} />
+              {!demo && <>
+                <p className="text-sm font-black">Boosters for this shift</p>
+                <BoosterPicker game="karak" owned={state.boosters} picked={picked} balance={state.balance - (state.paidToday < state.dailyPaid ? state.stock : 0)}
+                  onToggle={(id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))} />
+              </>}
               {error && <p className="text-center text-sm font-bold text-rose-300">{error}</p>}
               <button disabled={busy} onClick={() => void start()} className="w-full h-14 rounded-2xl bg-amber-400 text-amber-950 text-lg font-black disabled:opacity-50">
-                Open the café ▶{state.paidToday < state.dailyPaid ? ` · ${money(state.stock + picked.reduce((a, id) => a + ((state.boosters[id] ?? 0) > 0 ? 0 : CFG.boosters.find((b) => b.id === id)?.aed ?? 0), 0))}` : ""}
+                Open the café ▶{!demo && state.paidToday < state.dailyPaid ? ` · ${money(state.stock + picked.reduce((a, id) => a + ((state.boosters[id] ?? 0) > 0 ? 0 : CFG.boosters.find((b) => b.id === id)?.aed ?? 0), 0))}` : ""}
               </button>
-              {state.balance < state.stock && state.paidToday < state.dailyPaid && <a href="/wallet" className="block text-center rounded-2xl bg-emerald-500 text-emerald-950 py-3 text-sm font-black">💳 Not enough for stock · Get AED</a>}
-              <Upgrades state={state} onBought={() => void load()} />
+              {!demo && state.balance < state.stock && state.paidToday < state.dailyPaid && <a href="/wallet" className="block text-center rounded-2xl bg-emerald-500 text-emerald-950 py-3 text-sm font-black">💳 Not enough for stock · Get AED</a>}
+              {!demo && <Upgrades state={state} onBought={() => void load()} />}
               <button onClick={onClose} className="w-full text-sm font-bold text-white/50">Back</button>
             </>
           )}
@@ -303,7 +309,10 @@ export function KarakRush({ onClose, reno = {}, demo, onResult }: { onClose: () 
           <div className="grid grid-cols-3 gap-2 text-center">
             <Stat k="Served" v={String(result.served)} /><Stat k="Coins" v={String(result.coins)} /><Stat k="Walked out" v={String(lost)} />
           </div>
-          {result.paid !== false && result.net !== undefined ? (
+          {/* A guest: the pay that waits for their account (the same as on the "You're hired!" card next). */}
+          {demo ? (
+            <p className="rounded-2xl bg-emerald-500/20 text-emerald-100 text-center p-3 text-lg font-black">💰 Your pay: {money(guestPay({ stars: result.stars, aed: result.aed }))}</p>
+          ) : result.paid !== false && result.net !== undefined ? (
             <MoneyLines net={result.net} lines={[
               { label: "Takings", aed: result.takings ?? 0 },
               { label: "Burnt & binned food", aed: -(result.waste ?? 0) },
