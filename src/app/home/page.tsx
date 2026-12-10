@@ -8,7 +8,7 @@ import { DecoratorSheet, DecoratorStatus } from "@/components/home/Decorator";
 import { useCleanScreen } from "@/lib/cleanScreen";
 import { usePhoneButtonHere } from "@/lib/phoneButtons";
 import { MoveInGuide } from "@/components/home/MoveInGuide";
-import { useFirstShiftDone } from "@/lib/firstDay";
+import { firstShiftWorked, useFirstShiftDone } from "@/lib/firstDay";
 import { openGoalSetup } from "@/components/goals/GoalSetup";
 import { useTourPending } from "@/components/guide/Walkthrough";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -590,7 +590,8 @@ export default function HomePage() {
   // every time (not only on day 1), and locking them in (or Set later) goes to the first shift (/first-job).
   const finishDecorFirst = () => {
     updateCitizen((c) => ({ ...c, decorFirst: false }));
-    openGoalSetup(undefined, { next: "/first-job" });
+    // Already worked the first shift (as a guest before signing up, owner 2026-12-11): the goals lead out to the map.
+    openGoalSetup(undefined, { next: firstShiftWorked() ? "/explore" : "/first-job" });
   };
   useEffect(() => {
     if (!decorFirst || !decorated) return;

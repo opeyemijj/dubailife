@@ -245,7 +245,7 @@ export function GoalSetup() {
                 {busy ? "Saving…" : editing && status.order && mine === path ? "Save my order"
                   : path === "tourist" ? (firstTime || mine !== path ? "Lock in my trip · let's go!" : "Save my order")
                   : mine === "tourist" ? "Become a resident"
-                  : preShift || next ? "Lock in my plan · now my first job" : "Lock in my plan"}
+                  : next === "/explore" ? "Lock in my plan · explore Dubai" : preShift || next ? "Lock in my plan · now my first job" : "Lock in my plan"}
               </button>
             </div>
           </div>

@@ -276,10 +276,11 @@ export function LandingOverlay({
             </div>
           ) : (
             <div className="space-y-2">
-              {/* The way in (owner, 2026-12-09): a short sign-up, then moving in, then the first job straight away.
-                  (It was a guest shift first, with the sign-up after it.) */}
+              {/* The way in (owner, 2026-12-11): a quick first job, no account needed (a taxi, the metro or a walk to
+                  Karak House, KFC or McDonald's, then the shift), and the sign-up after it to collect the pay. Other
+                  jobs ask for the account first. (2026-12-09 to 12-10 it was the sign-up first.) */}
               <button
-                onClick={handleOpenSignUp}
+                onClick={() => router.push("/first-job")}
                 className="w-full py-3.5 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-98 text-white font-black text-base shadow-lg shadow-emerald-500/25 transition-all"
               >
                 Get started · free
@@ -307,6 +308,8 @@ export function LandingOverlay({
                   <span>Google</span>
                 </button>
               </div>
+              {/* Straight to the account, for anyone who'd rather (nothing from before is lost). */}
+              <button onClick={handleOpenSignUp} className="w-full text-xs font-bold text-slate-500 hover:text-slate-700">Create a free account first</button>
             </div>
           )}
 
