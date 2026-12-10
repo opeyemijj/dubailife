@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useOnlineCount, formatOnline } from "@/lib/presence";
-import { getCitizenState, isUsernameTaken, logIn, resendConfirmation, signInWithOAuthProvider, type OAuthProvider, signUpWithEmail, type Citizen } from "@/lib/citizenStore";
+import { getCitizenState, isUsernameTaken, logIn, signInWithOAuthProvider, type OAuthProvider, signUpWithEmail, type Citizen } from "@/lib/citizenStore";
 import { useSignupDraft, updateSignupDraft, type SignupForm } from "@/lib/signupDraft";
 
 interface LandingOverlayProps {
@@ -91,7 +91,6 @@ export function LandingOverlay({
   const [authError, setAuthError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [moreLinks, setMoreLinks] = useState(false);
-  const [resent, setResent] = useState(false);
 
   // Login form state
   const [loginIdentifier, setLoginIdentifier] = useState("");
@@ -155,11 +154,13 @@ export function LandingOverlay({
     }
   };
 
-  const handleResend = async () => {
-    const result = await resendConfirmation(email.trim());
-    if (result.ok) setResent(true);
-    else setAuthError(result.error);
-  };
+  // Signed out after making the account here: its email, ready to log in with.
+  const accountEmail = draft?.account?.email ?? "";
+  useEffect(() => {
+    if (!awaitingEmail || !accountEmail) return;
+    const t = setTimeout(() => setLoginIdentifier((v) => v || accountEmail), 0);
+    return () => clearTimeout(t);
+  }, [awaitingEmail, accountEmail]);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -420,20 +421,28 @@ export function LandingOverlay({
           )}
 
           {authTab === "signup" && awaitingEmail ? (
-            <div className="text-center space-y-3 py-2">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-3xl">📧</div>
-              <h3 className="text-lg font-black text-slate-900">Check your inbox</h3>
-              <p className="text-sm text-slate-600">
-                We sent a confirmation link to <strong className="text-slate-900">{email || "your email"}</strong>. Open it to continue to your avatar — your choices so far are saved.
-              </p>
+            /* Account made on this device, but signed out (another browser, an app's built-in browser, cleared
+               cookies…). Sign-up sends no email any more (accounts are confirmed at once), so this is a log-in to
+               carry on, not "check your inbox" (owner, 2026-12-11: players were waiting for an email that never came). */
+            <form onSubmit={handleLoginSubmit} className="space-y-3 text-left">
+              <div className="text-center space-y-1">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-3xl">🔑</div>
+                <h3 className="text-lg font-black text-slate-900">Your account is ready</h3>
+                <p className="text-sm text-slate-600">Log in to carry on to your avatar. Your choices so far are saved.</p>
+              </div>
+              <input value={loginIdentifier} onChange={(e) => setLoginIdentifier(e.target.value)} placeholder="Email or @username" autoComplete="username" aria-label="Email or username"
+                className="w-full h-12 rounded-2xl bg-slate-50 border border-slate-200 px-4 font-bold text-slate-900 outline-none focus:border-emerald-500" />
+              <input type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} placeholder="Password" autoComplete="current-password" aria-label="Password" autoFocus
+                className="w-full h-12 rounded-2xl bg-slate-50 border border-slate-200 px-4 font-bold text-slate-900 outline-none focus:border-emerald-500" />
               {authError && <p role="alert" className="text-xs font-bold text-rose-600">{authError}</p>}
-              <button onClick={handleResend} disabled={resent} className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-black text-sm">
-                {resent ? "Email sent again ✓" : "Resend confirmation email"}
+              <button type="submit" disabled={busy || !loginIdentifier.trim() || !loginPassword} className="w-full py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-black text-sm">
+                {busy ? "Logging in…" : "Log in and carry on"}
               </button>
-              <button onClick={() => setAuthTab("login")} className="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
-                Already confirmed? Log in
-              </button>
-            </div>
+              <div className="flex justify-between text-xs font-bold">
+                <button type="button" onClick={() => router.push("/?login=true&forgot=1", { scroll: false })} className="text-slate-500 hover:text-slate-800">Forgot password?</button>
+                <button type="button" onClick={() => { updateSignupDraft({ account: undefined }); router.replace("/?signup=true", { scroll: false }); }} className="text-slate-500 hover:text-slate-800">Not you? Start again</button>
+              </div>
+            </form>
           ) : authTab === "signup" ? (
             /* CREATE ACCOUNT FORM */
             <form onSubmit={handleSignUpSubmit} className="space-y-4 text-left">

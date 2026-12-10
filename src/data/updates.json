@@ -2,6 +2,13 @@
   "_note": "What's new, newest first. Each update can be sent once as a push notification to every player from the back office (/admin/push). Title up to 80 characters, body up to 240 (the database refuses longer), url a page in the game. Add one for every change players will notice.",
   "updates": [
     {
+      "id": "2026-12-11-no-inbox-wait",
+      "date": "2026-12-11",
+      "title": "🔑 No more waiting for a confirmation email",
+      "body": "Signed out halfway through joining? You no longer see \"Check your inbox\": your account is ready, so just log in and carry on to your avatar. Your choices are saved.",
+      "url": "/?login=true"
+    },
+    {
       "id": "2026-12-11-try-first",
       "date": "2026-12-11",
       "title": "🍳 Try a shift before you sign up",
